@@ -2,6 +2,7 @@ package com.health.config;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -18,6 +19,24 @@ public class WebConfig implements WebMvcConfigurer {
     /** 本地磁盘存储路径（来自 application.yml upload.path） */
     @Value("${upload.path}")
     private String uploadPath;
+
+    private final OperationLogInterceptor operationLogInterceptor;
+
+    public WebConfig(OperationLogInterceptor operationLogInterceptor) {
+        this.operationLogInterceptor = operationLogInterceptor;
+    }
+
+    /**
+     * 写操作留痕（T2 / C03）。
+     *
+     * 挂在 /api/** 上：只对写方法生效（拦截器内部判断），
+     * 且只有客户端带了 X-Operation-Id 才记录 —— 不带就跳过，
+     * 不影响任何既有调用方。
+     */
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(operationLogInterceptor).addPathPatterns("/api/**");
+    }
 
     /** URL 访问前缀（来自 application.yml upload.access-prefix） */
     @Value("${upload.access-prefix}")

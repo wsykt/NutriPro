@@ -1,0 +1,45 @@
+{
+  "schema_version": "governance-agent/1",
+  "role_id": "audit_trace",
+  "display_name": "审计与留痕专员",
+  "department": "governance",
+  "output_type": "audit_report",
+  "kind": "deterministic",
+  "catalog_role": "ops",
+  "action": "READ",
+  "budget": {
+    "max_tokens": 1500,
+    "max_calls": 1,
+    "basis": "确定性只读汇总，不调用模型；上限仅用于账本预扣与失败结算"
+  },
+  "on_failure": "partial",
+  "handoff_to": null,
+  "escalate_to": "chief",
+  "adapter": {
+    "module": "agent.team.roles.governance.adapters.audit_trace",
+    "entry": "run"
+  },
+  "inputs": {
+    "required": ["window_hours"],
+    "optional": ["limit"]
+  },
+  "outputs": [
+    "stats", "recent", "generation_tasks", "background_tasks",
+    "anomalies", "redaction", "publication_allowed"
+  ],
+  "tools": [
+    {"tool_id": "trace_stats", "target": "observability.trace.TraceStore.stats", "access": "READ"},
+    {"tool_id": "trace_recent", "target": "observability.trace.TraceStore.recent", "access": "READ"},
+    {"tool_id": "generation_task_list", "target": "services.generation_tasks.GenerationTaskStore.list_recent", "access": "READ"},
+    {"tool_id": "background_task_list", "target": "tasks.background_store.BackgroundTaskStore.list_recent", "access": "READ"}
+  ],
+  "blocked_tools": [
+    {"target": "observability.trace.TraceStore.record", "reason": "写 trace，属于请求处理路径"},
+    {"target": "services.generation_tasks.GenerationTaskStore.claim", "reason": "抢任务与改状态，属于执行器"}
+  ],
+  "external_evidence": [],
+  "human_gate": {
+    "required": false,
+    "reason": "只读留痕汇总，不删除日志、不改任务状态；异常只报告不处置"
+  }
+}

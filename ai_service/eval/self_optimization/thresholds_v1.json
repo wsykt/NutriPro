@@ -1,0 +1,11 @@
+{
+  "suite": "evidence_percent_bound",
+  "version": 1,
+  "description": "受控自优化独立评测阈值。候选改动不得修改本文件。",
+  "thresholds": {
+    "case_pass_rate": 1.0,
+    "max_false_positive_rate": 0.0,
+    "min_recall": 1.0,
+    "require_improvement": true
+  }
+}

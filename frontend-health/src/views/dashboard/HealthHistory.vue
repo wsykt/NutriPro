@@ -142,11 +142,13 @@
 import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { gsap } from 'gsap'
+import { calcBmi, bmiBand } from '@/utils/bodyMetrics'
 import {
   Home, UsersRound, BookOpen, NotebookPen, Save, Check, Plus,
   HeartPulse, Droplet, Activity, Weight
 } from 'lucide-vue-next'
 import { useUserStore } from '@/stores/user'
+import { useToast } from '@/composables/useToast'
 
 const userStore = useUserStore()
 const router = useRouter()
@@ -173,19 +175,15 @@ const saveType = ref('血压')
 const saveVal = ref('')
 const saveDate = ref('')
 const saveNote = ref('')
-const toastMsg = ref('')
-const toastErr = ref(false)
+// Toast 逻辑已收敛到 @/composables/useToast（各页 CSS class 保持不变）
+const { toastMsg, toastErr, showToast } = useToast()
 
 function typeMeta(t: string) {
   return TYPES.find(x => x.t === t) || { t, icon: BookOpen, unit: '', ph: '' }
 }
 
 // ---------- 工具 ----------
-function popToast(msg: string, isErr = false) {
-  toastMsg.value = msg
-  toastErr.value = isErr
-  setTimeout(() => { if (toastMsg.value === msg) toastMsg.value = '' }, 3200)
-}
+// Toast 逻辑（含定时器清理）已收敛到 @/composables/useToast
 function goHome() { router.push('/dashboard/home') }
 function goHub() { router.push({ path: '/dashboard/hub', query: { group: 'user' } }) }
 function todayStr(): string {
@@ -282,7 +280,7 @@ const groupedRecords = computed<Array<{ d: string; items: HealthRecord[] }>>(() 
 const timelineRef = ref<HTMLElement | null>(null)
 function saveRecord() {
   const v = saveVal.value.trim()
-  if (!v) { popToast('请输入记录数值', true); return }
+  if (!v) { showToast('请输入记录数值', true); return }
   const d = saveDate.value || todayStr()
   const note = saveNote.value.trim()
   records.value.unshift({ id: Date.now(), d, t: saveType.value, v, note })
@@ -290,7 +288,7 @@ function saveRecord() {
   persist()
   saveVal.value = ''
   saveNote.value = ''
-  popToast('已保存 · ' + saveType.value + ' ' + v + ' 入档')
+  showToast('已保存 · ' + saveType.value + ' ' + v + ' 入档')
   nextTick(() => {
     gsap.fromTo(timelineRef.value?.querySelectorAll('.tl-item') || [],
       { opacity: 0, y: 10 },
@@ -315,9 +313,9 @@ const ovWeight = computed(() => {
 const ovBmi = computed<{ v: string; cls: string }>(() => {
   const h = Number(userStore.user?.height), w = parseFloat(ovWeight.value)
   if (!Number.isFinite(h) || h <= 0 || !Number.isFinite(w) || w <= 0) return { v: '—', cls: '' }
-  const bmi = w / Math.pow(h / 100, 2)
-  const cls = bmi < 18.5 ? '偏瘦' : bmi < 24 ? '正常范围' : bmi < 28 ? '偏胖' : '肥胖'
-  return { v: bmi.toFixed(1), cls }
+  const bmi = calcBmi(w, h)          // 统一公式（原来此处连取整都没有）
+  if (bmi == null) return { v: '—', cls: '' }
+  return { v: bmi.toFixed(1), cls: bmiBand(bmi) ?? '' }
 })
 
 // ---------- 入场动效 ----------

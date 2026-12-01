@@ -6,21 +6,13 @@
       <div class="db-glow db-glow--2" aria-hidden="true"></div>
 
       <div class="db-top">
-        <div class="star-crumbs">
-          <span class="crumb-wrap">
-            <button class="crumb-node" @click="goHome">
-              <span class="nd"><LayoutGrid :size="12" /></span>首页
-            </button>
-          </span>
-          <span class="crumb-wrap">
-            <span class="crumb-link"></span>
-            <button class="crumb-node" @click="goHub"><span class="nd"><Utensils :size="12" /></span>饮食管理</button>
-          </span>
-          <span class="crumb-wrap">
-            <span class="crumb-link"></span>
-            <span class="crumb-node hot"><span class="nd"><Search :size="13" /></span>食物查询</span>
-          </span>
-        </div>
+        <StarCrumbs
+            hub-label="饮食管理"
+            hub-group="diet"
+            :hub-icon="Utensils"
+            leaf-label="食物查询"
+            :leaf-icon="Search"
+            allow-shrink />
         <div class="db-top-right">
           <span class="db-date"><BookOpen :size="12" />星表收录 <b>{{ allFoods.length }}</b> 种</span>
         </div>
@@ -163,17 +155,15 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
-import { useRouter } from 'vue-router'
 import { gsap } from 'gsap'
-import {
-  LayoutGrid, Utensils, Search, X, RefreshCw, BookOpen, Sparkles,
+import { Search, X, RefreshCw, BookOpen, Sparkles, Utensils,
   Wheat, Beef, Fish, Carrot, Apple, Milk, Droplet, Layers
 } from 'lucide-vue-next'
 import { FOOD_CATEGORY_ORDER } from '@/constants'
 import { useUserStore } from '@/stores/user'
 import { api } from '@/api'
+import StarCrumbs from '@/components/StarCrumbs.vue'
 
-const router = useRouter()
 const userStore = useUserStore()
 
 const keyword = ref('')
@@ -182,8 +172,6 @@ const foodLoading = ref(false)
 const allFoods = ref<any[]>([])
 const selectedFood = ref<any | null>(null)
 
-function goHome() { router.push('/dashboard/home') }
-function goHub() { router.push({ path: '/dashboard/hub', query: { group: 'diet' } }) }
 
 // ---- 分类 → 星球图标 ----
 const CATEGORY_ICONS: Record<string, any> = {
@@ -419,29 +407,6 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 10px;
-}
-.star-crumbs { display: flex; align-items: center; }
-.crumb-wrap { display: flex; align-items: center; }
-.crumb-link { width: 42px; height: 0; border-top: 1.5px dashed rgba(184, 134, 59, 0.45); margin: 0 5px; }
-.crumb-node {
-  display: inline-flex; align-items: center; gap: 7px;
-  font-size: 11.5px; color: #8C7A5E;
-  background: none; border: none; padding: 0;
-  font-family: inherit; letter-spacing: 0.04em;
-}
-.crumb-node .nd {
-  width: 22px; height: 22px; border-radius: 50%;
-  border: 1px solid rgba(217, 162, 74, 0.4); color: #8C7A5E;
-  display: flex; align-items: center; justify-content: center;
-  background: rgba(24, 19, 12, 0.9); transition: 0.25s;
-}
-button.crumb-node { cursor: pointer; transition: color 0.25s ease; }
-button.crumb-node:hover { color: #E8B973; }
-.crumb-node.hot { color: #F6EAD6; font-weight: 700; }
-.crumb-node.hot .nd {
-  color: #E8B973; border-color: #E8B973;
-  background: radial-gradient(circle at 34% 30%, #3A2E1B, #1A140C 72%);
-  box-shadow: 0 0 14px rgba(217, 162, 74, 0.45);
 }
 .db-top-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 .db-date {

@@ -1,0 +1,101 @@
+{
+  "ingested": false,
+  "purpose": "小批文献待审概述；不代表新增两篇独立于存量的研究，不覆盖旧卡。",
+  "entries": [
+    {
+      "id": "pmid-29466592-dietfits-summary-v1",
+      "pmid": "29466592",
+      "doi": "10.1001/jama.2018.0245",
+      "title": "DIETFITS：健康低脂与健康低碳水饮食的12个月减重比较",
+      "publisher": "JAMA",
+      "edition": "2018",
+      "study_design": "随机对照试验",
+      "population_tags": [
+        "18—50岁无糖尿病超重或肥胖成人"
+      ],
+      "text": "DIETFITS随机试验纳入609名18—50岁、无糖尿病、BMI为28—40的成人。健康低脂组与健康低碳水组在12个月的体重变化未发现显著组间差异。本研究不能证明两种饮食在所有人群、所有结局上等效，也不能直接用于糖尿病患者的加餐或用药决策。",
+      "limitations": "本轮依据原始研究摘要及原刊检索结果核对；全文、补充材料及更正内容尚未逐项复核。不把减重结局当成血糖或长期心血管结局。",
+      "kind": "source_excerpt",
+      "source_id": "PMID:29466592",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/29466592/",
+      "content_hash": "ce991f1ad122121a715b5e88dd30c91596ddf64e06b6fbdebcba8d6d2aa935fa",
+      "review_status": "pending_review",
+      "version": 1,
+      "derived_from": [
+        "PMID:29466592",
+        "doi:10.1001/jama.2018.0245"
+      ],
+      "evidence_type": "research_paper",
+      "representation": "human_written_chinese_summary",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "topic_tags": [
+        "文献扩充",
+        "研究适用边界"
+      ],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "verification": {
+        "checked_at": "2026-10-24",
+        "access_level": "abstract_and_primary_search_results",
+        "checked_urls": [
+          "https://pubmed.ncbi.nlm.nih.gov/29466592/",
+          "https://jamanetwork.com/journals/jama/fullarticle/2673150"
+        ],
+        "full_text_review_complete": false,
+        "correction_retraction_check_complete": false
+      }
+    },
+    {
+      "id": "pmid-34459569-ssass-summary-v1",
+      "pmid": "34459569",
+      "doi": "10.1056/NEJMoa2105675",
+      "title": "SSaSS：中国农村高风险人群的代盐与卒中结局",
+      "publisher": "New England Journal of Medicine",
+      "edition": "2021",
+      "study_design": "开放标签整群随机试验",
+      "population_tags": [
+        "既往卒中或60岁及以上且高血压的中国农村人群"
+      ],
+      "text": "SSaSS在中国农村600个村开展整群随机试验，共20995人；研究对象为有卒中史者，或60岁及以上且有高血压者。研究代盐含75%氯化钠和25%氯化钾。与普通盐相比，代盐组卒中发生率较低。该结果不等于所有人均可自行换用含钾盐，也不能据此停用降压药。",
+      "limitations": "本轮核对PubMed原始研究摘要；未完成全文排除条件、肾功能及药物亚组核验。不得把整体安全性结果解释为肾病或特殊用药人群绝对安全。",
+      "kind": "source_excerpt",
+      "source_id": "PMID:34459569",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/34459569/",
+      "content_hash": "6777748959a8d469b2a710acd8cf5c036f445b515d58a5506c17ec2a19b17e47",
+      "review_status": "pending_review",
+      "version": 1,
+      "derived_from": [
+        "PMID:34459569",
+        "doi:10.1056/NEJMoa2105675"
+      ],
+      "evidence_type": "research_paper",
+      "representation": "human_written_chinese_summary",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "topic_tags": [
+        "文献扩充",
+        "研究适用边界"
+      ],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "verification": {
+        "checked_at": "2026-10-24",
+        "access_level": "abstract_and_primary_search_results",
+        "checked_urls": [
+          "https://pubmed.ncbi.nlm.nih.gov/34459569/"
+        ],
+        "full_text_review_complete": false,
+        "correction_retraction_check_complete": false
+      }
+    }
+  ]
+}

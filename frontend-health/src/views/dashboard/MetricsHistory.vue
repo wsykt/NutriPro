@@ -160,6 +160,9 @@ import {
 } from 'lucide-vue-next'
 import { useUserStore } from '@/stores/user'
 import { api } from '@/api'
+import { calcBmi as calcBmiRaw, calcBmr as calcBmrRaw } from '@/utils/bodyMetrics'
+import { useToast } from '@/composables/useToast'
+import { writeFailureText } from '@/utils/apiError'
 
 const userStore = useUserStore()
 const router = useRouter()
@@ -189,8 +192,8 @@ const range = ref(30)
 const predDays = ref(14)
 const loading = ref(false)
 const saving = ref(false)
-const toastMsg = ref('')
-const toastErr = ref(false)
+// Toast 逻辑已收敛到 @/composables/useToast（各页 CSS class 保持不变）
+const { toastMsg, toastErr, showToast } = useToast()
 const showDelete = ref(false)
 
 const form = reactive<{ recordDate: string; age: number | null; height: number | null; weight: number | null }>({
@@ -201,13 +204,10 @@ const form = reactive<{ recordDate: string; age: number | null; height: number |
 })
 
 // ---------- 工具 ----------
-function popToast(msg: string, isErr = false) {
-  toastMsg.value = msg
-  toastErr.value = isErr
-  setTimeout(() => { if (toastMsg.value === msg) toastMsg.value = '' }, 3200)
-}
+// Toast 逻辑（含定时器清理）已收敛到 @/composables/useToast
 function errMsg(e: any) {
-  return e?.response?.data?.message || e?.message || '操作失败'
+  // 失败必须说清"有没有写入 + 下一步"；表单/记录保留，可直接再次提交
+  return writeFailureText(e)
 }
 function goHome() { router.push('/dashboard/home') }
 function goHub() { router.push({ path: '/dashboard/hub', query: { group: 'user' } }) }
@@ -256,18 +256,12 @@ const latest = computed<MetricRecord | null>(() =>
 
 // ---------- BMR / BMI ----------
 function calcBmr(w?: number | null, h?: number | null, age?: number | null): number | null {
-  const W = Number(w), H = Number(h), A = Number(age)
-  if (!Number.isFinite(W) || !Number.isFinite(H) || !Number.isFinite(A) || W <= 0 || H <= 0) return null
-  const gender = String(userStore.user?.gender || userStore.user?.sex || '男')
-  const isFemale = gender.includes('女') || gender.toLowerCase() === 'f' || gender.toLowerCase() === 'female'
-  return Math.round(10 * W + 6.25 * H - 5 * A + (isFemale ? -161 : 5))
+  // 性别取自用户档案；认不出时返回 null（不默认按男性），与后端口径一致
+  const gender = userStore.user?.gender ?? userStore.user?.sex ?? null
+  return calcBmrRaw(w, h, age, gender)
 }
 function calcBmi(r?: MetricRecord | null): number | null {
-  if (!r) return null
-  const w = Number(r.weight), h = Number(r.height)
-  if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) return null
-  const hm = h / 100
-  return Math.round((w / (hm * hm)) * 10) / 10
+  return calcBmiRaw(r?.weight, r?.height)
 }
 
 // ---------- 星轨带数据球 ----------
@@ -283,7 +277,7 @@ const stations = computed(() => {
   ]
 })
 function pickMetric(k: 'w' | 'h' | 'bmi' | 'bmr') {
-  if (k === 'bmr') { popToast('BMR 由身高 / 体重 / 年龄实时计算，不参与切换'); return }
+  if (k === 'bmr') { showToast('BMR 由身高 / 体重 / 年龄实时计算，不参与切换'); return }
   metric.value = k
 }
 const metricName = computed(() => METRIC_META[metric.value].name)
@@ -492,7 +486,7 @@ function onChartClick(e: MouseEvent) {
   form.weight = r.weight
   form.height = r.height
   form.age = r.age
-  popToast('已载入 ' + r.recordDate.slice(5) + ' 快照 · 修改后点击「写入快照」')
+  showToast('已载入 ' + r.recordDate.slice(5) + ' 快照 · 修改后点击「写入快照」')
   gsap.fromTo(fblockRef.value, { scale: 0.985 }, { scale: 1, duration: 0.4, ease: 'back.out(2)', clearProps: 'transform' })
 }
 
@@ -501,28 +495,28 @@ const formDateExists = computed(() =>
   !!form.recordDate && records.value.some(r => r.recordDate === form.recordDate)
 )
 async function saveSnapshot() {
-  if (!form.recordDate) { popToast('请先选择日期', true); return }
+  if (!form.recordDate) { showToast('请先选择日期', true); return }
   const w = form.weight, h = form.height
-  if (w == null || !Number.isFinite(w) || w < 20 || w > 300) { popToast('请输入 20 ~ 300 的体重', true); return }
-  if (h == null || !Number.isFinite(h) || h < 80 || h > 250) { popToast('请输入 80 ~ 250 的身高', true); return }
+  if (w == null || !Number.isFinite(w) || w < 20 || w > 300) { showToast('请输入 20 ~ 300 的体重', true); return }
+  if (h == null || !Number.isFinite(h) || h < 80 || h > 250) { showToast('请输入 80 ~ 250 的身高', true); return }
   const exists = formDateExists.value
   saving.value = true
   try {
     const payload: any = { recordDate: form.recordDate, weight: fix1(w), height: fix1(h) }
     if (form.age != null && Number.isFinite(form.age)) payload.age = fixInt(form.age)
     await api.metrics.save(payload)
-    popToast(exists ? '同日快照已更新 · 趋势线上的星被重新校准' : '新快照已写入 · 趋势线新增一颗星')
+    showToast(exists ? '同日快照已更新 · 趋势线上的星被重新校准' : '新快照已写入 · 趋势线新增一颗星')
     await loadData()
     gsap.fromTo(fblockRef.value, { scale: 1 }, { scale: 1.015, duration: 0.18, yoyo: true, repeat: 1, clearProps: 'transform' })
   } catch (e: any) {
-    popToast(errMsg(e), true)
+    showToast(errMsg(e), true)
   } finally {
     saving.value = false
   }
 }
 function askDelete() {
   if (!form.recordDate) return
-  if (!formDateExists.value) { popToast('该日期暂无快照', true); return }
+  if (!formDateExists.value) { showToast('该日期暂无快照', true); return }
   showDelete.value = true
 }
 async function confirmDelete() {
@@ -530,10 +524,10 @@ async function confirmDelete() {
   showDelete.value = false
   try {
     await api.metrics.deleteByDate(form.recordDate)
-    popToast('已删除 ' + form.recordDate.slice(5) + ' 的快照 · 星已熄灭')
+    showToast('已删除 ' + form.recordDate.slice(5) + ' 的快照 · 星已熄灭')
     await loadData()
   } catch (e: any) {
-    popToast(errMsg(e), true)
+    showToast(errMsg(e), true)
   }
 }
 

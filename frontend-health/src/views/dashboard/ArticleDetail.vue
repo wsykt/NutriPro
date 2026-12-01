@@ -1,8 +1,17 @@
 <template>
   <div v-if="loading" class="py-24 text-center text-morandi-lightText text-sm">加载中...</div>
 
+  <!-- 加载失败（服务异常 / 无权限 / 网络失败）：与"文章不存在"分开，给可执行下一步 -->
+  <div v-else-if="loadErrorMsg" class="py-24 text-center px-6" role="alert">
+    <p class="text-morandi-lightText max-w-xl mx-auto leading-relaxed">{{ loadErrorMsg }}</p>
+    <div class="mt-4 flex items-center justify-center gap-3">
+      <button @click="load" class="px-4 py-2 rounded-xl bg-morandi-accent text-white text-sm hover:opacity-90">重新加载</button>
+      <button @click="goBack" class="text-morandi-accent text-sm hover:underline">返回列表</button>
+    </div>
+  </div>
+
   <div v-else-if="!article" class="py-24 text-center">
-    <p class="text-morandi-lightText">文章不存在</p>
+    <p class="text-morandi-lightText">文章不存在或已下线</p>
     <button @click="goBack" class="mt-4 text-morandi-accent text-sm hover:underline">返回列表</button>
   </div>
 
@@ -14,7 +23,7 @@
         <div class="flex-1 min-w-0">
 
           <!-- 返回 / 操作栏 -->
-          <div class="flex items-center justify-between mb-6">
+          <div class="no-print flex items-center justify-between mb-6">
             <button @click="goBack" class="inline-flex items-center gap-1.5 text-sm text-morandi-lightText hover:text-morandi-accent transition">
               <ArrowLeft class="w-4 h-4" />
               返回文章列表
@@ -22,11 +31,16 @@
             <div class="flex items-center gap-2">
               <button
                 @click="toggleLike"
-                :class="['p-2 rounded-xl border transition-all duration-200', liked ? 'bg-red-50 text-red-500 border-red-200' : 'border-morandi-soft text-morandi-lightText hover:bg-red-50 hover:border-red-200 hover:text-red-500']"
+                :disabled="usingDemo"
+                :title="usingDemo ? '演示内容不支持收藏' : '收藏'"
+                :class="['p-2 rounded-xl border transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed', liked ? 'bg-red-50 text-red-500 border-red-200' : 'border-morandi-soft text-morandi-lightText hover:bg-red-50 hover:border-red-200 hover:text-red-500']"
               >
                 <Heart :class="['w-4 h-4', liked ? 'fill-current' : '']" />
               </button>
-              <button @click="handleShare" class="p-2 rounded-xl border border-morandi-soft text-morandi-lightText hover:bg-morandi-soft/40 hover:text-morandi-text transition">
+              <button @click="printPage" :disabled="usingDemo" :title="usingDemo ? '演示内容不支持导出' : '打印 / 导出 PDF'" class="p-2 rounded-xl border border-morandi-soft text-morandi-lightText hover:bg-morandi-soft/40 hover:text-morandi-text transition disabled:opacity-40 disabled:cursor-not-allowed">
+                <Printer class="w-4 h-4" />
+              </button>
+              <button @click="handleShare" :disabled="usingDemo" :title="usingDemo ? '演示内容不支持分享' : '分享'" class="p-2 rounded-xl border border-morandi-soft text-morandi-lightText hover:bg-morandi-soft/40 hover:text-morandi-text transition disabled:opacity-40 disabled:cursor-not-allowed">
                 <Share2 class="w-4 h-4" />
               </button>
               <button @click="showReport = !showReport" class="p-2 rounded-xl border border-morandi-soft text-morandi-lightText hover:bg-amber-50 hover:border-amber-200 hover:text-amber-600 transition">
@@ -35,8 +49,20 @@
             </div>
           </div>
 
+          <!-- 演示内容强提示：断网回退 mock 时必须与真实文章区分 -->
+          <div v-if="usingDemo" class="no-print mb-6 flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-900" role="status">
+            <Info class="w-4 h-4 mt-0.5 shrink-0 text-amber-600" />
+            <div class="text-xs leading-relaxed">
+              <b>当前显示的是演示内容</b>
+              <span class="block text-amber-800/80 mt-0.5">
+                后端暂时不可用，本文为内置演示稿，不是你的真实阅读数据。网络恢复后请刷新页面查看真实文章。
+                演示内容不支持收藏、打印导出与分享。<template v-if="relatedUsingDemo"> 下方“相关阅读”同样是演示内容。</template>
+              </span>
+            </div>
+          </div>
+
           <!-- 举报面板 -->
-          <div v-if="showReport" class="mb-6 bg-amber-50 border border-amber-200 rounded-2xl p-5">
+          <div v-if="showReport" class="no-print mb-6 bg-amber-50 border border-amber-200 rounded-2xl p-5">
             <div v-if="reportSubmitted" class="flex items-center gap-2 text-morandi-accent text-sm">
               <CheckCircle class="w-4 h-4" />
               已提交，我们会尽快核实，谢谢反馈
@@ -87,7 +113,7 @@
               <p class="mt-2 text-base text-morandi-lightText leading-relaxed">{{ displaySummary }}</p>
 
               <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-morandi-lightText">
-                <span class="inline-flex items-center gap-1.5"><Calendar class="w-3.5 h-3.5" />{{ formatDate(article.createdAt) }}</span>
+                <span class="inline-flex items-center gap-1.5"><Calendar class="w-3.5 h-3.5" />{{ formatDateOnly(article.createdAt) }}</span>
                 <span class="inline-flex items-center gap-1.5"><FileText class="w-3.5 h-3.5" />{{ displayWordCount }} 字</span>
                 <span class="inline-flex items-center gap-1.5"><Eye class="w-3.5 h-3.5" />{{ article.viewsCount?.toLocaleString?.() ?? article.viewsCount }} 阅读</span>
                 <span class="inline-flex items-center gap-1.5"><Heart class="w-3.5 h-3.5" />{{ article.likesCount }} 收藏</span>
@@ -98,7 +124,7 @@
             <!-- 正文区 -->
             <div ref="contentRef" class="px-6 md:px-10 py-8 md:py-10">
               <!-- 移动端篇幅切换 -->
-              <div class="lg:hidden mb-6">
+              <div class="no-print lg:hidden mb-6">
                 <div class="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-morandi-gray border border-morandi-soft/60">
                   <button
                     v-for="t in LEN_TABS"
@@ -116,6 +142,15 @@
                   </button>
                 </div>
               </div>
+
+              <!-- 封面：按分类取图，未登记的分类不留空白 -->
+              <figure v-if="figure" class="art-hero">
+                <img :src="figure.src" :alt="figure.alt" loading="lazy" decoding="async" />
+                <figcaption>
+                  <span>{{ figure.caption }}</span>
+                  <i>{{ figure.credit }}</i>
+                </figcaption>
+              </figure>
 
               <!-- 卡片化正文内容 -->
               <div v-if="contentCards.length" class="space-y-4">
@@ -216,6 +251,7 @@
             <h3 class="text-base font-bold text-morandi-text mb-4 flex items-center gap-2">
               <Sparkles class="w-4 h-4 text-morandi-accent" />
               同主题其它篇幅
+              <span v-if="relatedUsingDemo" class="text-[10px] font-semibold px-2 py-0.5 rounded-full border border-amber-300 bg-amber-50 text-amber-700">演示内容</span>
             </h3>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <button
@@ -241,7 +277,7 @@
         </div>
 
         <!-- ============ 右侧跟随栏 ============ -->
-        <aside class="hidden lg:block w-60 flex-shrink-0">
+        <aside class="no-print hidden lg:block w-60 flex-shrink-0">
           <ArticleSidebar
             :current-len="currentLen"
             :toc="toc"
@@ -258,7 +294,8 @@
     <Teleport to="body">
       <div
         v-if="termTooltip.show"
-        class="fixed z-[100] max-w-xs p-4 rounded-xl bg-white shadow-2xl border border-morandi-soft pointer-events-auto"
+        class="term-tooltip fixed z-[100] max-w-xs p-4 rounded-xl bg-white shadow-2xl border border-morandi-soft pointer-events-auto"
+        role="tooltip"
         :style="{ top: termTooltip.y + 'px', left: termTooltip.x + 'px' }"
         @mouseenter="keepTooltip"
         @mouseleave="hideTooltip"
@@ -270,6 +307,12 @@
           <span class="text-sm font-bold text-morandi-text">{{ termTooltip.term }}</span>
         </div>
         <p class="text-xs text-morandi-lightText leading-relaxed">{{ termTooltip.def }}</p>
+        <button
+          class="mt-2 text-[11px] text-morandi-accent hover:underline"
+          @click="openGlossary(termTooltip.raw)"
+        >
+          完整释义与相关文章 →
+        </button>
       </div>
     </Teleport>
   </div>
@@ -281,18 +324,23 @@ import { useRoute, useRouter } from 'vue-router'
 import {
   ArrowLeft, Eye, Heart, Share2, Flag, AlertTriangle, Calendar,
   BookMarked, ChevronRight, ChevronUp, ChevronDown, CheckCircle, FileText,
-  Sparkles, Star, Tag, Users, Info, BookA
+  Sparkles, Star, Tag, Users, Info, BookA, Printer
 } from 'lucide-vue-next'
 import { api } from '@/api'
+import { formatDateOnly } from '@/utils/date'
 import {
-  fetchArticleDetail, fetchRelatedArticles, parseSources,
+  fetchRelatedArticlesWithSource, findMockArticle, parseSources,
+  canFallbackToDemo,
   LEN_LABEL,
   type Article, type LengthType
 } from '@/api/articleMock'
+import { readFailureText } from '@/utils/apiError'
 import {
   LEN_BADGE, LEN_TABS, lenIcon,
   GLOSSARY, renderMarkdown, linkTermsAndRefs
 } from '@/utils/articleRendering'
+import { articleFigure } from '@/utils/articleMedia'
+import { useTableColumnHighlight } from '@/composables/useTableColumnHighlight'
 import ArticleSidebar from './ArticleSidebar.vue'
 
 const route = useRoute()
@@ -300,6 +348,11 @@ const router = useRouter()
 
 const article = ref<Article | null>(null)
 const loading = ref(false)
+const loadErrorMsg = ref('')
+/** 当前正文是否为演示稿（断网 / 后端不可用时的 mock 回退），必须在界面上明示。 */
+const usingDemo = ref(false)
+/** 相关阅读是否来自演示稿。 */
+const relatedUsingDemo = ref(false)
 const currentLen = ref<LengthType>('medium')
 const liked = ref(false)
 const showReport = ref(false)
@@ -308,6 +361,8 @@ const reportDetail = ref('')
 const reportSubmitted = ref(false)
 const showSources = ref(true)
 const contentRef = ref<HTMLElement | null>(null)
+// 表格列高亮（正文跨多张折叠卡片，事件委托挂在共同父容器上）
+useTableColumnHighlight(contentRef)
 const toc = ref<{ id: string; text: string; level: number }[]>([])
 const relatedArticles = ref<Article[]>([])
 const activeId = ref('')
@@ -316,22 +371,42 @@ const cardExpanded = ref<Record<string, boolean>>({})
 // 其他篇幅 Tab（除当前篇幅外）
 const otherTabs = computed(() => LEN_TABS.filter(t => t.key !== currentLen.value))
 
+// 封面：按分类取图（登记表在 utils/articleMedia.ts），未登记的分类返回 null → 不渲染
+const figure = computed(() => articleFigure(article.value?.category))
+
 // ===== 术语 Tooltip =====
-const termTooltip = ref({ show: false, term: '', def: '', x: 0, y: 0 })
+const termTooltip = ref({ show: false, term: '', raw: '', def: '', x: 0, y: 0 })
 let hideTimer: any = null
 
-function showTermTooltip(term: string, event: MouseEvent) {
+// 锚点元素：滚动时据此重新定位（而不是直接关掉浮层）
+let tooltipAnchor: HTMLElement | null = null
+
+/** 依据锚点位置算浮层坐标（上下翻转 + 左右夹取，避免出屏） */
+function positionTooltip(anchor: HTMLElement) {
+  const rect = anchor.getBoundingClientRect()
+  const tooltipW = 320
+  let x = rect.left + rect.width / 2 - tooltipW / 2
+  x = Math.max(8, Math.min(x, window.innerWidth - tooltipW - 8))
+  let y = rect.bottom + 8
+  if (y + 160 > window.innerHeight) y = rect.top - 168
+  termTooltip.value = { ...termTooltip.value, x, y }
+}
+
+function showTermTooltip(term: string, event: Event) {
   clearTimeout(hideTimer)
   const entry = GLOSSARY[term]
   if (!entry) return
-  const rect = (event.target as HTMLElement).getBoundingClientRect()
+  const anchor = event.target as HTMLElement
+  if (!anchor) return
+  tooltipAnchor = anchor
+  const rect = anchor.getBoundingClientRect()
   const tooltipW = 320
   let x = rect.left + rect.width / 2 - tooltipW / 2
   x = Math.max(8, Math.min(x, window.innerWidth - tooltipW - 8))
   let y = rect.bottom + 8
   if (y + 160 > window.innerHeight) y = rect.top - 168
   const displayTerm = entry.alias ? `${term}（${entry.alias}）` : term
-  termTooltip.value = { show: true, term: displayTerm, def: entry.def, x, y }
+  termTooltip.value = { show: true, term: displayTerm, raw: term, def: entry.def, x, y }
 }
 function keepTooltip() { clearTimeout(hideTimer) }
 function hideTooltip() {
@@ -339,26 +414,66 @@ function hideTooltip() {
 }
 
 // ===== 数据加载 =====
+// 快速切换文章 / 返回重进时，只认最后一次请求的结果，避免迟到响应覆盖当前页
+let loadSeq = 0
 async function load() {
   const id = Number(route.params.id)
   if (!id) return
+  const seq = ++loadSeq
   loading.value = true
+  loadErrorMsg.value = ''
+  usingDemo.value = false
+  relatedUsingDemo.value = false
+  article.value = null
   try {
-    const data = await fetchArticleDetail(id)
+    // 站内详情同样只认公开版本：撤回/下线后按 ID 直接访问必须显示"文章不存在"，
+    // 不能走 mock 兜底把同 ID 的旧演示内容复活（mock 只用于网络不可用时的离线演示）。
+    let data: any = null
+    try {
+      data = await api.article.detail(id)
+    } catch (e: any) {
+      // 404/403 是真实结论，不许用演示稿顶替；
+      // 只有后端不可用（5xx / 断网）才回退离线演示，并在页面上显著标注
+      if (e?.response?.status === 404) {
+        data = null
+      } else if (canFallbackToDemo(e)) {
+        // 已经确认后端不可用，直接用本地演示稿，不再打一次必然失败的请求
+        data = findMockArticle(id)
+        usingDemo.value = !!data
+      } else {
+        if (seq === loadSeq) loadErrorMsg.value = readFailureText(e, '文章详情')
+        return
+      }
+    }
+    if (seq !== loadSeq) return
     article.value = data
     if (article.value) currentLen.value = article.value.lengthType || 'medium'
     if (article.value?.topicGroupId) {
-      fetchRelatedArticles(article.value.topicGroupId, article.value?.id).then(list => {
-        relatedArticles.value = list
+      const groupId = article.value.topicGroupId
+      fetchRelatedArticlesWithSource(groupId, article.value?.id).then(r => {
+        if (seq !== loadSeq) return
+        relatedArticles.value = r.articles
+        relatedUsingDemo.value = r.source === 'mock'
+      }).catch(() => {
+        // 相关阅读拿不到就空着，不伪造推荐
+        if (seq !== loadSeq) return
+        relatedArticles.value = []
+        relatedUsingDemo.value = false
       })
     } else {
       relatedArticles.value = []
     }
+  } catch (e: any) {
+    if (seq === loadSeq) loadErrorMsg.value = readFailureText(e, '文章详情')
   } finally {
-    loading.value = false
+    if (seq === loadSeq) loading.value = false
   }
 }
-onMounted(load)
+onMounted(() => {
+  load()
+  document.addEventListener('pointerdown', onDocPointerDown, true)
+  window.addEventListener('scroll', onDocScroll, true)
+})
 watch(() => route.params.id, load)
 
 // ===== 内容显示 =====
@@ -522,17 +637,66 @@ function setupObserver() {
   nextTick(pick)
 }
 
-// ===== 术语事件绑定 =====
+function openGlossary(term: string) {
+  if (!term) return
+  termTooltip.value.show = false
+  router.push({ path: '/dashboard/knowledge/glossary', query: { t: term } })
+}
+
+// ===== 术语事件绑定 =====// ===== 术语事件绑定 =====
 function bindTermEvents() {
   if (!contentRef.value) return
   const terms = contentRef.value.querySelectorAll('.term-mark')
   terms.forEach(el => {
     const term = (el as HTMLElement).dataset.term
     if (!term) return
-    el.addEventListener('mouseenter', (e: Event) => showTermTooltip(term, e as MouseEvent))
+    el.addEventListener('mouseenter', (e: Event) => showTermTooltip(term, e))
     el.addEventListener('mouseleave', hideTooltip)
-    el.addEventListener('click', (e: Event) => showTermTooltip(term, e as MouseEvent))
+    // 点击直接进术语库（浮层里也有入口）；悬停/聚焦仍看浮层
+    el.addEventListener('click', () => openGlossary(term))
+    // 键盘：Tab 能聚焦，回车/空格打开，Esc 关闭。
+    // 原来只有 mouseenter/click —— 键盘和读屏用户完全打不开释义。
+    el.addEventListener('focus', (e: Event) => showTermTooltip(term, e))
+    el.addEventListener('blur', hideTooltip)
+    el.addEventListener('keydown', (e: Event) => {
+      const ke = e as KeyboardEvent
+      if (ke.key === 'Enter' || ke.key === ' ') {
+        ke.preventDefault()
+        openGlossary(term)
+      } else if (ke.key === 'Escape') {
+        termTooltip.value.show = false
+      }
+    })
   })
+}
+
+/**
+ * 点空白处 / 滚动页面时关闭释义浮层。
+ *
+ * 浮层是 fixed 定位、坐标在打开时算好就不再更新，页面一滚就「飘」到别处；
+ * 触屏上又没有 mouseleave，点别处原本关不掉。两个问题一起收掉。
+ */
+function onDocPointerDown(e: Event) {
+  if (!termTooltip.value.show) return
+  const t = e.target as HTMLElement | null
+  if (t && (t.closest('.term-mark') || t.closest('.term-tooltip'))) return
+  termTooltip.value.show = false
+}
+/**
+ * 滚动时**重新定位**而不是关闭。
+ *
+ * 曾经写成「一滚就关」，结果键盘用户按 Tab 聚焦术语时，浏览器会自动把它滚进
+ * 视口 —— 这个滚动事件立刻把刚打开的浮层关掉了，focus 打开等于无效。
+ * 现在跟随锚点重算坐标；锚点已从文档里移除才关。
+ */
+function onDocScroll() {
+  if (!termTooltip.value.show) return
+  if (!tooltipAnchor || !document.contains(tooltipAnchor)) {
+    termTooltip.value.show = false
+    tooltipAnchor = null
+    return
+  }
+  positionTooltip(tooltipAnchor)
 }
 
 // ===== 引用角标事件 =====
@@ -556,7 +720,12 @@ function bindCiteEvents() {
   })
 }
 
-onUnmounted(() => spyCleanup?.())
+onUnmounted(() => {
+  spyCleanup?.()
+  document.removeEventListener('pointerdown', onDocPointerDown, true)
+  window.removeEventListener('scroll', onDocScroll, true)
+  clearTimeout(hideTimer)
+})
 
 // ===== 导航 =====
 function switchLen(len: LengthType) {
@@ -598,12 +767,21 @@ function goBack() { router.push('/dashboard/articles') }
 function goDetail(id: number) { router.push(`/dashboard/article-detail/${id}`) }
 
 function toggleLike() {
+  // 演示稿的 id 在后端不存在，点赞会写进一条虚假收藏
+  if (usingDemo.value || !article.value) return
   liked.value = !liked.value
-  if (liked.value && article.value) {
+  if (liked.value) {
     api.article.like(article.value.id).catch(() => {})
   }
 }
+/** 打印 / 导出 PDF：样式走 styles/print.css（折叠卡片会全部展开） */
+function printPage() {
+  if (usingDemo.value) return
+  window.print()
+}
+
 function handleShare() {
+  if (usingDemo.value) return
   if (navigator.share) {
     navigator.share({ title: article.value?.title, url: window.location.href })
   } else {
@@ -613,10 +791,6 @@ function handleShare() {
 function submitReport() {
   reportSubmitted.value = true
   setTimeout(() => { showReport.value = false; reportSubmitted.value = false }, 2000)
-}
-function formatDate(d: any): string {
-  if (!d) return ''
-  return String(d).replace(/T.*$/, '').replace(/-/g, '-')
 }
 </script>
 
@@ -642,6 +816,18 @@ function formatDate(d: any): string {
 
 <style>
 /* ===== 文章正文样式 ===== */
+/* 封面：高度固定 + cover，避免不同图比例把正文顶得忽上忽下 */
+.art-hero { margin: 0 0 1.5rem; }
+.art-hero img {
+  display: block; width: 100%; height: clamp(180px, 26vw, 320px);
+  object-fit: cover; border-radius: 1rem; background: #f3f4f6;
+}
+.art-hero figcaption {
+  display: flex; justify-content: space-between; gap: 1rem;
+  margin-top: 0.5rem; font-size: 0.75rem; line-height: 1.7; color: #6b7280;
+}
+.art-hero figcaption i { flex: 0 0 auto; font-style: normal; color: #9ca3af; }
+
 .article-body {
   font-size: 15px;
   color: #2d3142;
@@ -656,6 +842,17 @@ function formatDate(d: any): string {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   word-break: break-word;
+
+  /* 表格/插图共用样式在 styles/prose.css，这里只给本页配色 */
+  --tbl-line: #e5e7eb;
+  --tbl-col: #eceff1;
+  --tbl-col-strong: #cfd8d3;
+  --tbl-hl: rgba(47, 93, 74, .05);
+  --tbl-strong: #d1d5db;
+  --tbl-head-bg: #f9fafb;
+  --tbl-card: #ffffff;
+  --tbl-hover: #fafafa;
+  --tbl-muted: #6b7280;
 }
 .article-body h1 {
   font-size: 1.6rem; font-weight: 800; margin: 1.5rem 0 1rem;
@@ -705,11 +902,8 @@ function formatDate(d: any): string {
   border-radius: 0 0.6rem 0.6rem 0; color: #4b5563;
   font-size: 0.95rem;
 }
-.article-body .table-wrap { overflow-x: auto; margin: 1.1rem 0; border-radius: 0.75rem; border: 1px solid #e5e7eb; }
-.article-body table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-.article-body th { background: #f9fafb; padding: 0.625rem 1rem; text-align: left; font-weight: 700; border-bottom: 1px solid #e5e7eb; color: #1f2937; }
-.article-body td { padding: 0.625rem 1rem; border-bottom: 1px solid #f3f4f6; color: #4b5563; }
-.article-body tr:nth-child(even) { background: #fafafa; }
+/* 表格：样式统一在 styles/prose.css，这里不再覆盖（原来这里另写了一套圆角灰底，
+   和展厅的细线版式并存，改一处另一处不动） */
 .article-body .code-block { background: #1e293b; color: #e2e8f0; padding: 1rem; border-radius: 0.5rem; overflow-x: auto; margin: 1rem 0; font-size: 0.875rem; }
 .article-body .code-block code { background: none; color: inherit; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
 
@@ -741,10 +935,17 @@ function formatDate(d: any): string {
   vertical-align: middle;
   opacity: 0.85;
 }
-.term-mark:hover {
+.term-mark:hover,
+.term-mark:focus-visible {
   background: rgba(67, 176, 134, 0.2);
   color: #274d3d;
   border-bottom-color: #274d3d;
+}
+/* 键盘聚焦时给一个清晰的焦点环：正文里元素小，默认 outline 太细看不清 */
+.term-mark:focus-visible {
+  outline: 2px solid #43B086;
+  outline-offset: 2px;
+  border-radius: 3px;
 }
 
 /* ===== 引用角标 ===== */

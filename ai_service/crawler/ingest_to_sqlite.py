@@ -168,6 +168,24 @@ def validate_item(name: str, category: str,
                     name, f"{field_name}={val} 超出合理范围 [{lo}, {hi}]",
                     field_name, val)
 
+    # 5. **跨字段一致性**：能量必须与三大宏量自洽（Atwater 4/4/9）
+    #
+    # 只做单字段值域是不够的——线上库正是这样混进了大批脏数据：
+    #   菠菜 168kcal（真实≈28）、藕 358kcal（真实 47）、豆浆 163kcal（真实 31），
+    #   它们全都落在 calorie ∈ (0, 3000) 里，单字段校验一个都拦不住。
+    # 这里加一道物理约束：蛋白/碳水 4 kcal/g、脂肪 9 kcal/g，
+    # 标称热量与反算值相差 >30% 且 >15kcal 的，必然是数据错了（详见
+    # agent/food_quality.py 的双阈值说明，绝对值阈值用于避免误伤低热量蔬菜）。
+    kcal = nutrients.get("calorie")
+    macros = (nutrients.get("protein"), nutrients.get("carb"), nutrients.get("fat"))
+    if kcal and all(v is not None for v in macros):
+        from agent.food_quality import check_nutrition, SUSPECT
+        chk = check_nutrition(kcal, macros[0], macros[1], macros[2],
+                              category=category)
+        if chk["verdict"] == SUSPECT:
+            return False, ValidationFailure(
+                name, f"能量与宏量不自洽：{chk['reason']}", "calorie", kcal)
+
     return True, None
 
 

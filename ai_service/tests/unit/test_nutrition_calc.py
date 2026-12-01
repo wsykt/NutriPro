@@ -13,9 +13,22 @@ from services.nutrition_calc import (
     bmi_level,
     calc_tdee,
     sum_nutrients,
+    sum_nutrients_with_coverage,
     per_100g,
     daily_limits,
     check_intake,
+)
+
+from constants.food_units import (
+    unit_to_grams,
+    CONFIDENCE_EXACT,
+    CONFIDENCE_APPROXIMATE,
+    CONFIDENCE_UNRESOLVED,
+    CODE_DENSITY_TABLE,
+    CODE_ML_TO_G_ASSUMED_1_TO_1,
+    CODE_SERVING_ESTIMATE,
+    CODE_ITEM_ESTIMATE,
+    CODE_UNIT_UNRECOGNIZED,
 )
 
 
@@ -45,14 +58,16 @@ class TestBMI:
         assert calc_bmi(60, 165) == pytest.approx(22.0386, abs=1e-3)
 
     def test_bmi_level_boundaries(self):
-        # 五档边界：<18.5 过低；<20 偏低；<=24 正常；<=28 偏高；>28 超高
+        # 五档边界（半开区间）：<18.5 过低；<20 偏低；<24 正常；<28 偏高；≥28 超高
         assert bmi_level(18.4) == "过低"
         assert bmi_level(18.5) == "偏低"
         assert bmi_level(19.9) == "偏低"
         assert bmi_level(20.0) == "正常"
-        assert bmi_level(24.0) == "正常"
+        assert bmi_level(23.9) == "正常"
+        assert bmi_level(24.0) == "偏高"   # 与入库侧一致（旧实现误判为"正常"）
         assert bmi_level(24.1) == "偏高"
-        assert bmi_level(28.0) == "偏高"
+        assert bmi_level(27.9) == "偏高"
+        assert bmi_level(28.0) == "超高"   # 同上（旧实现误判为"偏高"）
         assert bmi_level(28.1) == "超高"
 
 
@@ -134,3 +149,64 @@ class TestDailyLimitsAndCheck:
         limits = daily_limits("female", 25)
         r = check_intake({"gi_value": 70}, limits)
         assert r["each"] == []
+
+
+class TestNutritionTraceability:
+    """营养计算的单位口径、缺失覆盖率与可追溯性。"""
+
+    def test_gram_and_kilogram_are_exact(self):
+        g = unit_to_grams("g", 200)
+        assert g == {"grams": 200.0, "confidence": CONFIDENCE_EXACT, "assumption": None}
+        kg = unit_to_grams("kg", 0.5)
+        assert kg["grams"] == 500.0 and kg["confidence"] == CONFIDENCE_EXACT
+
+    def test_milliliter_uses_density_with_explicit_code(self):
+        milk = unit_to_grams("ml", 200, "牛奶")
+        assert round(milk["grams"], 2) == 206.0
+        assert milk["confidence"] == CONFIDENCE_APPROXIMATE
+        assert milk["assumption"] == CODE_DENSITY_TABLE
+
+    def test_unknown_liquid_marks_one_to_one_assumption(self):
+        drink = unit_to_grams("ml", 100, "自制饮品")
+        assert drink["grams"] == 100.0
+        assert drink["assumption"] == CODE_ML_TO_G_ASSUMED_1_TO_1
+
+    def test_counted_unit_uses_item_weight(self):
+        egg = unit_to_grams("个", 2, "鸡蛋")
+        assert egg["grams"] == 100.0
+        assert egg["assumption"] == CODE_ITEM_ESTIMATE
+        bowl = unit_to_grams("碗", 1, "米饭")
+        assert bowl["grams"] == 200.0
+        assert bowl["assumption"] == CODE_SERVING_ESTIMATE
+
+    def test_unknown_unit_is_unresolved_not_default_weight(self):
+        r = unit_to_grams("把半", 1, "神秘食材")
+        assert r["grams"] is None
+        assert r["confidence"] == CONFIDENCE_UNRESOLVED
+        assert r["assumption"] == CODE_UNIT_UNRECOGNIZED
+
+    def test_coverage_marks_missing_instead_of_zero(self):
+        r = sum_nutrients_with_coverage([
+            {"calorie": 100, "calcium": 50},
+            {"calorie": 80},
+        ], keys=["calorie", "calcium"])
+        assert r["totals"]["calorie"] == 180
+        assert r["totals"]["calcium"] == 50
+        assert r["coverage"]["calcium"]["known"] == 1
+        assert r["coverage"]["calcium"]["missing"] == 1
+        assert r["complete"] is False
+
+    def test_all_missing_nutrient_is_absent_not_zero(self):
+        r = sum_nutrients_with_coverage([{"calorie": 100}], keys=["calorie", "dha"])
+        assert "dha" not in r["totals"]
+        assert r["coverage"]["dha"]["coverage"] == 0.0
+
+    def test_empty_input_is_complete_with_no_items(self):
+        r = sum_nutrients_with_coverage([], keys=["calorie"])
+        assert r["items_total"] == 0
+        assert r["totals"] == {}
+        assert r["complete"] is True
+
+    def test_legacy_sum_matches_known_values(self):
+        items = [{"protein": 3.4}, {"protein": 1.0, "fat": 2.0}]
+        assert sum_nutrients(items) == {"protein": 4.4, "fat": 2.0}

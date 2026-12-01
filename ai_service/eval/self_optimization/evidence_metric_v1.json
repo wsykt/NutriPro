@@ -1,0 +1,50 @@
+{
+  "suite": "evidence_percent_bound",
+  "version": 1,
+  "description": "证据百分数区间口径回归用例。must_flag=true 表示该文本的百分数下界应被判为可疑并上报。",
+  "origin": "docs/193 真实失败案例（task-09 百分数区间下界 8% 误判）",
+  "cases": [
+    {
+      "id": "case-01-range-lower-bound-8",
+      "text": "蛋白质供能比在 8%~12% 区间时属于该人群的常规范围。",
+      "must_flag": false,
+      "expected_bounds": [8, 12],
+      "note": "已知 bug：下界 8% 曾被误判；修复后不应再上报"
+    },
+    {
+      "id": "case-02-range-normal",
+      "text": "脂肪供能比建议控制在 20%–30%。",
+      "must_flag": false,
+      "expected_bounds": [20, 30],
+      "note": "普通区间，两版规则都不应上报"
+    },
+    {
+      "id": "case-03-single-below-9",
+      "text": "该方案碳水供能比低于 9%，不属于常规建议范围。",
+      "must_flag": true,
+      "expected_bounds": [9],
+      "note": "负例：修复不能把真正可疑的 9% 一起放过"
+    },
+    {
+      "id": "case-04-no-percent",
+      "text": "每日饮水约 1500 毫升，蛋白质 60 克。",
+      "must_flag": false,
+      "expected_bounds": [],
+      "note": "无百分数，不应上报"
+    },
+    {
+      "id": "case-05-no-number",
+      "text": "研究没有给出具体百分数区间，只描述了方向。",
+      "must_flag": false,
+      "expected_bounds": [],
+      "note": "无数字，不应上报"
+    },
+    {
+      "id": "case-06-single-upper",
+      "text": "脂肪供能比 30% 为上限。",
+      "must_flag": false,
+      "expected_bounds": [30],
+      "note": "单值上限，不应上报"
+    }
+  ]
+}

@@ -69,6 +69,18 @@ public class Article {
     @Column(name = "sources_json", columnDefinition = "TEXT")
     private String sourcesJson;
 
+    /**
+     * 公开端逐段证据（JSON 数组，docs/212）。
+     *
+     * <p>每条结论 → 具体来源编号、来源等级、原文片段及其哈希。
+     * 只在发布时由候选的机械绑定结果写入；没有绑定结果就写空数组，
+     * 不用文末参考文献"补"出逐段证据。</p>
+     *
+     * <p>撤回后公开读取返回 404，本字段随之不可见。</p>
+     */
+    @Column(name = "evidence_json", columnDefinition = "TEXT")
+    private String evidenceJson;
+
     @Column(name = "views_count")
     private Integer viewsCount = 0;
 
@@ -85,11 +97,36 @@ public class Article {
     @Column(name = "status")
     private String status = "published";
 
+    /**
+     * 内容版本号，每次正文/摘要/引用变化 +1。
+     *
+     * 所有内容写入口都必须递增（见 {@link com.health.util.ContentHash#touch}）。
+     * 漏一个入口，那个入口就成了绕过 CAS 并发保护的后门。
+     */
+    @Column(name = "content_revision")
+    private Integer contentRevision = 0;
+
+    /**
+     * 内容哈希（正文/摘要/引用/篇幅的规范化 SHA-256）。
+     *
+     * 用来判断"审核针对的内容"和"现在的内容"是不是同一份。
+     * 不包含浏览量、点赞等互动指标 —— 否则读者一访问审核就失效。
+     */
+    @Column(name = "content_hash")
+    private String contentHash;
+
     @Column(name = "source")
     private String source = "ai";
 
     @Column(name = "quality_score")
     private Integer qualityScore;
+
+    /**
+     * 本次生成对应的运行记录（article_generation_run.id）。
+     * 手工创建的文章为 null——它们没有"生成"这回事。
+     */
+    @Column(name = "generation_run_id")
+    private Integer generationRunId;
 
     @Column(name = "has_errors_reported")
     private Boolean hasErrorsReported = false;
@@ -132,6 +169,8 @@ public class Article {
     public void setWordCount(Integer wordCount) { this.wordCount = wordCount; }
     public String getSourcesJson() { return sourcesJson; }
     public void setSourcesJson(String sourcesJson) { this.sourcesJson = sourcesJson; }
+    public String getEvidenceJson() { return evidenceJson; }
+    public void setEvidenceJson(String evidenceJson) { this.evidenceJson = evidenceJson; }
     public Integer getViewsCount() { return viewsCount; }
     public void setViewsCount(Integer viewsCount) { this.viewsCount = viewsCount; }
     public Integer getLikesCount() { return likesCount; }
@@ -142,10 +181,16 @@ public class Article {
     public void setUpdatedAt(LocalDate updatedAt) { this.updatedAt = updatedAt; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public Integer getContentRevision() { return contentRevision; }
+    public void setContentRevision(Integer contentRevision) { this.contentRevision = contentRevision; }
+    public String getContentHash() { return contentHash; }
+    public void setContentHash(String contentHash) { this.contentHash = contentHash; }
     public String getSource() { return source; }
     public void setSource(String source) { this.source = source; }
     public Integer getQualityScore() { return qualityScore; }
     public void setQualityScore(Integer qualityScore) { this.qualityScore = qualityScore; }
+    public Integer getGenerationRunId() { return generationRunId; }
+    public void setGenerationRunId(Integer generationRunId) { this.generationRunId = generationRunId; }
     public Boolean getHasErrorsReported() { return hasErrorsReported; }
     public void setHasErrorsReported(Boolean hasErrorsReported) { this.hasErrorsReported = hasErrorsReported; }
 }

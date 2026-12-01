@@ -1,6 +1,8 @@
 package com.health.service;
 
+import com.health.config.AiInternalClient;
 import com.health.config.RestClientConfig;
+import com.health.config.TracePropagationInterceptor;
 import com.health.entity.User;
 import com.health.repository.*;
 import com.health.util.CircuitBreaker;
@@ -56,7 +58,14 @@ class AiChatServiceTest {
             historyRepository, dietMealRepository,
             dietItemRepository, foodRepository, exerciseRecordRepository
         );
-        AiChatClientService aiChatClient = new AiChatClientService(circuitBreaker, new RestClientConfig());
+        // RestClientConfig 现在需要出站拦截器（P0-1：把 X-Trace-Id / X-Internal-Token
+        // 透传给 ai_service）。这里传一个空拦截器即可 —— 本用例只验证服务能装配，
+        // 不发真实请求；令牌注入的正确性由 TracePropagationInterceptor 单测覆盖。
+        // A2 重构后拦截器依赖 AiInternalClient（令牌/TraceId 的统一收口）；
+        // 单测里直接 new（@Value 不注入 → 令牌为空 → 不带头，与开发环境行为一致）
+        AiInternalClient internalClient = new AiInternalClient();
+        AiChatClientService aiChatClient = new AiChatClientService(
+            circuitBreaker, new RestClientConfig(new TracePropagationInterceptor(internalClient)));
         aiNutritionService = new AiNutritionService(circuitBreaker, userRepository, contextBuilder, aiChatClient);
         aiConsultService = new AiConsultService(circuitBreaker, userRepository, recordRepository, contextBuilder, aiChatClient);
     }

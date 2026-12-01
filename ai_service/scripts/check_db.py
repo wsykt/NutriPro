@@ -1,6 +1,9 @@
+import pathlib
 import sqlite3
 
-conn = sqlite3.connect('C:/Users/13425/Desktop/个人健康助手/health/ai_service/data/food.db')
+# 用脚本自身位置定位，避免依赖某个旧副本的绝对路径（health/ 已归档）
+_DB = pathlib.Path(__file__).resolve().parent.parent / "data" / "food.db"
+conn = sqlite3.connect(str(_DB))
 cursor = conn.cursor()
 
 cursor.execute("SELECT name FROM sqlite_master WHERE type='table'")

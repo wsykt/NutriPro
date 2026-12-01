@@ -1,0 +1,28 @@
+========================================================================
+Agent 规格注册表静态校验（schema 2.0 / 与四组 config 对齐）
+注册表：C:\Users\13425\Desktop\个人健康助手\nutripro-ai-native\ai_service\agent\team\agent_registry.json
+权限矩阵：docs\203-身份与权限统一校验-2026-11-14.md -> ['DELETE', 'EXPORT', 'MANAGE_RELATION', 'READ', 'UPDATE', 'WRITE']
+========================================================================
+Agent 总数：21（协调层 1 / 已落地 19 / 部分建成 1 / 未落地 0）
+确定性程序角色：3
+工具条目：109，可解析：109，不可解析：0
+与 config 完全一致的已落地角色：20/20
+blocked_tools：25 条
+工作流：1 条（默认关闭 1）
+
+[警告] 1 条
+  - agent=content.writing field=tools.mother_draft_generate.access: WRITE 工具未声明 human_gate，确认是否真的由角色直接写
+
+[已登记差异] 8 条
+  - agent=content.research field=adapter_only_inputs.pack_dir: 证据包落盘目录的可选覆盖：适配器按 inputs.get("pack_dir") or pipeline.OUTPUT_DIR 取默认值，config 未声明；属可选行为开关，不改变必填契约。
+  - agent=content.research field=adapter_only_inputs.planning: 适配器用它控制是否补核心证据（默认 True），config 未声明；属可选行为开关，不改变必填契约。
+  - agent=retrieval.consult field=adapter_only_inputs.handoff_request: 上游联合检索的转交请求原样透传；config 未声明，属透传字段而非本角色职责输入。
+  - agent=retrieval.consult field=adapter_only_inputs.persona: population 的别名：适配器先取 population，缺失时回退 persona；config 只声明 population。
+  - agent=retrieval.research field=adapter_only_inputs.group: population 的别名：适配器先取 population，缺失时回退 group；config 只声明 population。
+  - agent=personal.report field=adapter_only_inputs.usage: 知识用途标签（用于 used_purpose），config 只声明 days/allow_model；未声明时按 user_self_review 处理。
+  - agent=personal.memory field=adapter_only_inputs.usage: 知识用途标签（用于 used_purpose），config 只声明 kind/limit/question/text；未声明时按 memory_management 处理。
+  - agent=personal.reminder field=blocked_tools: config 未声明 blocked_tools 字段，注册表补充本角色不可用的动作，并已按 not_implemented / other_process 分类
+
+通过：0 个错误。
+另有 1 个警告（不阻断）。
+另有 8 条已在注册表显式登记的差异（不重复告警）。

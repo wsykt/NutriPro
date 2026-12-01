@@ -9,9 +9,22 @@ import Dashboard from '@/views/Dashboard.vue'
 
 const routes: Array<RouteRecordRaw> = [
   { path: '/', name: 'Home', component: Home },
+  // 演示展厅：**公开路由**（无需登录），一次展示文章 / 食物成分 / 菜谱三块真实数据，
+  // 用原生 fetch 只读三只公开接口，不经过任何鉴权拦截。
+  { path: '/demo', name: 'DemoShowcase', component: () => import('@/views/DemoShowcase.vue') },
+  { path: '/demo/workbench', name: 'DemoWorkbench', component: () => import('@/views/demo/DemoWorkbench.vue') },
+  { path: '/demo/agent-office', name: 'DemoAgentOffice', component: () => import('@/views/dashboard/AgentOffice.vue'), props: { demoOnly: true } },
+  { path: '/demo/foods', name: 'DemoFoods', component: () => import('@/views/demo/DemoFoods.vue') },
+  { path: '/demo/article/:id', name: 'DemoArticle', component: () => import('@/views/demo/DemoArticle.vue') },
+  { path: '/demo/recipe/:id', name: 'DemoRecipe', component: () => import('@/views/demo/DemoRecipe.vue') },
+  { path: '/demo/food/:id', name: 'DemoFood', component: () => import('@/views/demo/DemoFood.vue') },
+  { path: '/demo/specimen', name: 'DemoSpecimen', component: () => import('@/views/demo/DemoSpecimen.vue') },
+  { path: '/demo/glossary', name: 'DemoGlossary', component: () => import('@/views/demo/DemoGlossary.vue') },
   { path: '/login', name: 'Login', component: Login },
   { path: '/register', name: 'Register', component: Register },
   { path: '/forgot-password', name: 'ForgotPassword', component: ForgotPassword },
+  // G-4 健康数据分享查看页：**公开路由**（对方无账号），凭令牌只读展示
+  { path: '/share', name: 'Share', component: () => import('@/views/ShareView.vue') },
   { path: '/onboarding', name: 'Onboarding', component: () => import('@/views/Onboarding.vue'), meta: { requiresAuth: true } },
   { path: '/admin', name: 'Admin', component: () => import('@/views/Admin.vue'), meta: { requiresAuth: true } },
   {
@@ -22,6 +35,7 @@ const routes: Array<RouteRecordRaw> = [
     redirect: '/dashboard/home',
     children: [
       { path: 'hub', component: () => import('@/views/dashboard/FeatureHub.vue') },
+      { path: 'knowledge/glossary', component: () => import('@/views/dashboard/Glossary.vue') },
       // 首页（组件命名：HomePageDashboard）
       { path: 'home', component: () => import('@/views/dashboard/HomePageDashboard.vue') },
       { path: 'demo', redirect: '/dashboard/home' },
@@ -56,13 +70,17 @@ const routes: Array<RouteRecordRaw> = [
       { path: 'articles', component: () => import('@/views/dashboard/Articles.vue') },
       { path: 'article-detail/:id', component: () => import('@/views/dashboard/ArticleDetail.vue') },
       { path: 'ai-consult', component: () => import('@/views/dashboard/AiConsult.vue') },
+      { path: 'agent-office', component: () => import('@/views/dashboard/AgentOffice.vue'), props: route => ({ demoOnly: false, runId: typeof route.query.run_id === 'string' ? route.query.run_id : '', initialMode: route.query.mode === 'advice' ? 'advice' : route.query.mode === 'diet' ? 'diet' : 'real' }) },
 
       // ===== 菜谱美食 =====
       { path: 'recipe-library', component: () => import('@/views/dashboard/RecipeLibrary.vue') },
       { path: 'recipe-detail/:id', component: () => import('@/views/dashboard/RecipeDetail.vue') },
 
-      // 开发辅助页面（不在菜单中展示）
-      { path: 'icon-gallery', component: () => import('@/views/dashboard/IconGallery.vue') },
+      // 开发辅助页面（D5，2026-10-15）：不在菜单中展示，且**只在 dev 构建注册**
+      // —— 生产包里不该带着一个图标预览页（白占体积，也暴露内部页面）。
+      ...(import.meta.env.DEV
+        ? [{ path: 'icon-gallery', component: () => import('@/views/dashboard/IconGallery.vue') }]
+        : []),
 
       // ===== 已合并的历史 redirect =====
       { path: 'ai-chat', redirect: '/dashboard/ai-consult' },
@@ -78,7 +96,9 @@ const router = createRouter({
   history: createWebHashHistory(),
   routes,
 
-  scrollBehavior() {
+  scrollBehavior(to) {
+    // 术语库靠 ?t= 定位到具体词条：全局"回到顶部"会把它顶掉，导致点进来还在最上面
+    if (to.path === '/demo/glossary' && to.query?.t) return false
     return { top: 0 }
   }
 })

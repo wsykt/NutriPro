@@ -1,0 +1,1179 @@
+{
+  "ingested": false,
+  "entries": [
+    {
+      "id": "cnss-canteen-012-2021-p1-o0-7deb628874064da9",
+      "kind": "source_excerpt",
+      "source_id": "cnss-canteen-012-2021",
+      "source_url": "",
+      "title": "健康食堂建设管理规范 · PDF第1页",
+      "text": "ICS03.100.01CCSX01团体标准T/CNSS012—2021健康食堂建设管理规范Specificationforhealthcanteenestablishmentandmanagement2021-06-04发布2021-07-01实施中国营养学会发布",
+      "content_hash": "7deb628874064da9d2997130256fd9426aad30ee724b8c6ab94d043f7dcf884d",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1#page=1"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1",
+      "source_page_text_sha256": "15ae20377d66d453112070a60af3cc63af1a26c45d54eb610737b5c7bc32b2d0",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 133
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2021",
+      "source_section": "PDF物理第1页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            1
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        2
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "单位食堂建设与营养管理标准参考，不直接作为患者饮食处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-canteen-012-2021-p3-o0-8a9fe4820d624fe7",
+      "kind": "source_excerpt",
+      "source_id": "cnss-canteen-012-2021",
+      "source_url": "",
+      "title": "健康食堂建设管理规范 · PDF第3页",
+      "text": "前言本文件按照GB/T1.1—2020《标准化工作导则第1部分:标准化文件的结构和起草规则》的规定起草。请注意本文件的某些内容可能涉及专利。本文件的发布机构不承担识别专利的责任。本文件由中国营养学会归口。本文件起草单位:中粮营养健康研究院有限公司、中国农业大学、中海油能源发展股份有限公司配餐服务分公司、北京紫御香阁餐饮管理有限公司。本文件主要起草人:孟庆佳、范志红、王晨、王黎明、陈然、董志忠、应剑、刘洋、于仁文、高慎东、王旭、赵文礼。IT/CNSS012—2021T/CNSS",
+      "content_hash": "8a9fe4820d624fe72f55babb382d710737642191127a84c3968b3881cc846453",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1#page=3"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1",
+      "source_page_text_sha256": "0ba93fe74be57f0f3171601d9b4efad56ed862c818c0a57b8fa1e24a9c66467d",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 240
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2021",
+      "source_section": "PDF物理第3页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            3
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        2,
+        4
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "单位食堂建设与营养管理标准参考，不直接作为患者饮食处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-canteen-012-2021-p5-o0-b897a74df93d2668",
+      "kind": "source_excerpt",
+      "source_id": "cnss-canteen-012-2021",
+      "source_url": "",
+      "title": "健康食堂建设管理规范 · PDF第5页",
+      "text": "健康食堂建设管理规范1范围本文件规定了健康食堂建设管理的基本条件、组织管理、营养管理、健康环境、健康宣教的要求。本文件适用于主体业态为单位食堂(职工食堂)的食品经营单位,大专院校食堂可参照执行。2规范性引用文件下列文件中的内容通过文中的规范性引用而构成本文件必不可少的条款。其中,注日期的引用文件,仅该日期对应的版本适用于本文件;不注日期的引用文件,其最新版本(包括所有的修改单)适用于本文件。GB50015建筑给水排水设计标准JGJ64饮食建筑设计标准营养健康食堂建设指南(国卫办食品函〔2020〕975号)3术语和定义下列术语和定义适用于本文件。3.1餐饮食品营养标识nutritionlabelofcateringfood展示餐饮食品有关营养成分信息的说明,包括文字、图像、图形等形式。3.2菜单menu展示餐饮食品信息(包括但不限于品种名称、计量、价格等)的说明物,包括纸质版、电子版等多种形式。3.3带量食谱quantifiedrecipe包含主食、副食、原辅料等质量的食谱。4基本条件4.1食品安全4.1.1食堂应取得食品经营许可证。4.1.2食堂在过去2年内应未因食品安全问题受过行政处罚,在过去5年内应未出现食品安全事故。4.1.3食堂宜按照GB/T19001、GB/T24001、GB/T27306、GB/T45001实施质量安全管理。",
+      "content_hash": "b897a74df93d26680f1aceb87bafb7c4635ad414c8bffc43c9f94f332b44f7c0",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1#page=5"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1",
+      "source_page_text_sha256": "215da0ef330aaa5b96685c79251265265dd5ec6a050d94ef610afa908cf873b6",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 577
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2021",
+      "source_section": "PDF物理第5页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            5
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        4,
+        6
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "单位食堂建设与营养管理标准参考，不直接作为患者饮食处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-canteen-012-2021-p5-o577-4a8bdb750fbe1911",
+      "kind": "source_excerpt",
+      "source_id": "cnss-canteen-012-2021",
+      "source_url": "",
+      "title": "健康食堂建设管理规范 · PDF第5页",
+      "text": "4.2无烟食堂食堂应按照《营养健康食堂建设指南》的要求,应有禁止吸烟标识,为无烟环境。1T/CNSS012—2021T/CNSS",
+      "content_hash": "4a8bdb750fbe1911792d80e23b1fc28727a6031269262fe5397deb288881b08f",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1#page=5"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1",
+      "source_page_text_sha256": "215da0ef330aaa5b96685c79251265265dd5ec6a050d94ef610afa908cf873b6",
+      "normalized_page_offsets": {
+        "start": 577,
+        "end": 641
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2021",
+      "source_section": "PDF物理第5页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            5
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        4,
+        6
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "单位食堂建设与营养管理标准参考，不直接作为患者饮食处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-canteen-012-2021-p6-o0-206b5915de10b91d",
+      "kind": "source_excerpt",
+      "source_id": "cnss-canteen-012-2021",
+      "source_url": "",
+      "title": "健康食堂建设管理规范 · PDF第6页",
+      "text": "4.3其他应按照国家有关规定,实施垃圾分类制度。5组织管理5.1员工膳食管理委员会5.1.1食堂应成立员工膳食管理委员会,由食堂所属单位归口管理,单位领导、后勤、工会和食堂管理等人员组成,保证营养健康食堂建设人员、资金等支持。鼓励单位主要领导担任员工膳食管理委员会的负责人。5.1.2员工膳食管理委员会应参与食堂的管理工作,督促食堂建立健全各项岗位责任制和各种规章制度,确保质量安全与营养健康,满足员工需要。5.1.3员工膳食管理委员会应负责检查营养配餐、物资保管、采购、质量安全、价格、数量、用餐节约等落实情况。5.1.4员工膳食管理委员会会议应每年召开不少于2次,负责收集员工对于健康食堂的意见和建议,并及时向食堂及其管理部门反馈,督促食堂落实整改措施,及时通报整改情况。5.2营养(技)师、营养指导员或营养配餐员5.2.1供餐量在每餐50人次以上但不足500人次的食堂应配备至少1名兼职的营养(技)师、营养指导员或营养配餐员。5.2.2供餐量在每餐500人以上的食堂应配备至少1名专职的营养(技)师、营养指导员或营养配餐员。5.2.3营养(技)师、营养指导员或营养配餐员负责营养配餐、健康宣教等工作,指导食堂采购、配料和加工、餐饮食品说明和营养标签,指导服务人员帮助员工合理选餐。",
+      "content_hash": "206b5915de10b91d2111c9085b7e396691cfb9a3a33494d687caa9b9635a0da6",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1#page=6"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1",
+      "source_page_text_sha256": "61dffba2879c6887a69acfe30bffbbc27d19db170600d5baf0ca6721c3acc0af",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 543
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2021",
+      "source_section": "PDF物理第6页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            6
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        5,
+        7
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "单位食堂建设与营养管理标准参考，不直接作为患者饮食处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-canteen-012-2021-p6-o543-b98d81bb385e9cac",
+      "kind": "source_excerpt",
+      "source_id": "cnss-canteen-012-2021",
+      "source_url": "",
+      "title": "健康食堂建设管理规范 · PDF第6页",
+      "text": "5.3营养健康制度5.3.1应围绕合理膳食和减盐、减油、减糖(三减)制定工作计划及实施方案,明确营养健康食堂工作的基本条件、组织管理、营养管理、健康环境、健康宣教等具体事宜,并开展自查。5.3.2应建立健全原材料采购制度,保障食堂所用食材种类丰富、新鲜、减少腌制、腊制及动物油脂类食材的使用。5.3.3应建立健全营养健康管理制度,明确各岗位职责,开展过程管理。应做好食物消费量记录,根据带量食谱、用餐人数、原料损耗计算食物消费量,每周汇总。5.3.4应建立健全盐、油、糖(包括含有盐、油、糖的各种调味品)的采购、台账制度,记录采购量、入库时间、质量,并计算人均摄入量。5.3.5应建立抵制食物浪费的制度,并采取措施予以落实。5.4检查与公示5.4.1应严格遵守相关国家标准要求,并建立监督检查制度,定期对本文件落实情况进行检查。员工膳食管理委员会对食堂检查应每年不少于2次,食堂管理部门对食堂检查应每周不少于1次,食堂应对检查问题及时反馈并整改。5.4.2食堂应建立各项工作公示制度。2T/CNSS012—2021T/CNSS",
+      "content_hash": "b98d81bb385e9cac6493c62caf6dd7a0dccbc9ba85e8b3bc10a6954613fd73cc",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1#page=6"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1",
+      "source_page_text_sha256": "61dffba2879c6887a69acfe30bffbbc27d19db170600d5baf0ca6721c3acc0af",
+      "normalized_page_offsets": {
+        "start": 543,
+        "end": 1006
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2021",
+      "source_section": "PDF物理第6页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            6
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        5,
+        7
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "单位食堂建设与营养管理标准参考，不直接作为患者饮食处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-canteen-012-2021-p7-o0-b4e9662cda049503",
+      "kind": "source_excerpt",
+      "source_id": "cnss-canteen-012-2021",
+      "source_url": "",
+      "title": "健康食堂建设管理规范 · PDF第7页",
+      "text": "5.5培训5.5.1健康食堂从业人员应培训后上岗,培训内容应符合以下要求:食堂从业人员应接受由食堂指定单位组织的相关培训,在学习食品安全法律、法规、标准和食品安全知识的基础上,增加营养健康知识培训以及“三减(减盐、减油、减糖)”等方面的培训,厨师应接受低盐、低油、低糖菜品制作技能培训。经考核合格后,方可从事餐饮服务,且每年应组织不少于1次的自我测评和考核。5.5.2营养师、营养指导员或营养配餐员应每年定期参加专业学习,或者参加国家认可部门开展的均衡营养、合理搭配、三减(减盐、减油、减糖)等业务培训,应接受不少于20学时培训,且每年应组织不少于1次的自我测评和考核。5.5.3食堂从业人员培训情况应记录归档,记录至少保存2年。6营养管理6.1营养配餐原则6.1.1营养配餐食谱应由营养(技)师、营养指导员或营养配餐员和厨师按照6.2、6.3相关内容共同协商制定。6.1.2食堂参考《中国居民膳食指南》的规定,提倡“减盐、减油、减糖”,以食物为基础,以平衡膳食为目标进行配餐。做到食物多样,谷类为主;多吃蔬菜、奶类、大豆;适量吃鱼、禽、蛋、瘦肉;少盐、少油、控糖限酒。6.1.3在保证良好感官接受性的同时,烹饪方法应以保持营养成分、预防慢性非传染性疾病为目的,宜注意粗细搭配、荤素搭配、色彩搭配。",
+      "content_hash": "b4e9662cda04950306bf104dc2542373e30b08e0c0693a40e41a19d525b80250",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1#page=7"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1",
+      "source_page_text_sha256": "258d758ddc8a69f0d65110eabed06620777632167a90577cf043335f4b516e96",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 549
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2021",
+      "source_section": "PDF物理第7页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            7
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        6,
+        8
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "单位食堂建设与营养管理标准参考，不直接作为患者饮食处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-canteen-012-2021-p7-o549-7e50a5628e17edb2",
+      "kind": "source_excerpt",
+      "source_id": "cnss-canteen-012-2021",
+      "source_url": "",
+      "title": "健康食堂建设管理规范 · PDF第7页",
+      "text": "6.2营养配餐目标6.2.1营养配餐应符合员工6.2.2~6.2.4中食物种类、能量及营养素、膳食食物量的要求。6.2.2以食物原料为基础的营养配餐目标,根据不同的供餐形式应符合表1的要求。表1食物原料为基础的营养配餐目标食物种类配餐目标谷薯类每天应提供不少于3种,每周不少于5种可选原料品种蔬菜、水果类每天应提供不少于4种,每周不少于10种可选原料品种畜、禽、水产、蛋类每天应提供不少于3种,每周不少于5种可选原料品种奶、大豆、坚果类每天应提供不少于2种,每周不少于5种可选原料品种注:参考《中国居民膳食指南》、SB/T10474。6.2.3以能量及营养素为基础针对一般人群的营养配餐目标,早餐、午餐、晚餐提供的能量和营养素应占全天总量的25%~30%、35%~40%、30%~35%,能量、蛋白质、脂肪供能比的配餐要求应符合表2的要求,其他营养素宜参考表2的要求。3T/CNSS012—2021T/CNSS",
+      "content_hash": "7e50a5628e17edb2acb268ec2d85db20e9071bf09b3c70e835a906478ae4b13c",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1#page=7"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1",
+      "source_page_text_sha256": "258d758ddc8a69f0d65110eabed06620777632167a90577cf043335f4b516e96",
+      "normalized_page_offsets": {
+        "start": 549,
+        "end": 954
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2021",
+      "source_section": "PDF物理第7页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            7
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        6,
+        8
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "单位食堂建设与营养管理标准参考，不直接作为患者饮食处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-canteen-012-2021-p8-o0-cda9898515416e52",
+      "kind": "source_excerpt",
+      "source_id": "cnss-canteen-012-2021",
+      "source_url": "",
+      "title": "健康食堂建设管理规范 · PDF第8页",
+      "text": "表2能量及营养素为基础的营养配餐目标能量及营养素配餐目标男性女性能量a/kJ(kcal)9450(2250)7560(1800)蛋白质b/g6555脂肪供能比/%20~30碳水化合物供能比/%50~65钙/mg800铁/mg1220锌/mg12.57.5维生素A/μgRE800700维生素B1/mg1.41.2维生素B2/mg1.41.2维生素C/mg100膳食纤维/g25注1:为轻度身体活动水平营养配餐目标,中度及重度身体活动水平配餐根据员工状态进行调整。注2:参考《中国居民膳食营养素参考摄入量(DRIs)》。a能量供给量应达到目标值的90%~110%。b蛋白质应达到目标值的80%~120%。6.2.4以膳食食物量为基础的营养配餐目标,根据不同的供餐形式应符合表3中的要求。表3膳食食物量为基础的营养配餐目标食物种类1人1日配餐目标谷薯类/g250~400蔬菜类/g300~500水果类/g200~350畜禽肉/g40~75水产品/g40~75蛋类/g40~50奶类/g300大豆及坚果类/g25~35注:参考《中国居民膳食指南》。6.2.5食堂宜按照WS/T429、WS/T430、WS/T560为糖尿病患者、高血压患者、高尿酸血症和痛风患者等特殊人群进行配餐。4T/CNSS012—2021T/CNSS",
+      "content_hash": "cda9898515416e52f3bfb752c5f9dc506253084e6fb0fbd3e2afbc404c75431f",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1#page=8"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1",
+      "source_page_text_sha256": "3913d1f89a9b2e463bf51fe120357d51e4e91158ce89fd0408e435037952436f",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 558
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2021",
+      "source_section": "PDF物理第8页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            8
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        7,
+        9
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "单位食堂建设与营养管理标准参考，不直接作为患者饮食处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-canteen-012-2021-p9-o0-597643400f61135b",
+      "kind": "source_excerpt",
+      "source_id": "cnss-canteen-012-2021",
+      "source_url": "",
+      "title": "健康食堂建设管理规范 · PDF第9页",
+      "text": "6.3具体要求6.3.1菜品要求如下:———每餐全谷物、薯类和杂豆类的量应不少于主食供应量的1/3,宜提供混合全谷物饭及含有全谷物、薯类、杂豆的菜品;———每餐深色蔬菜应不少于蔬菜供应量的1/2,宜采用蒸煮、白灼、凉拌等烹调方式;———每天应提供一定量的大豆、豆制品,如豆腐、豆干和豆皮等;———坚果可作为配菜提供,每周应提供1次~2次;———每餐禽肉与水产品的供应量不应低于畜肉供应量,畜肉以瘦肉为主,水产品每周应供应不少于2次;———应使用多种植物油,不用或少用氢化植物油,如使用应进行公示。6.3.2烹饪方法及加工方式要求如下:———各种原料应新鲜、先洗后切;———应采用蒸、焖、小火炖煮、拌炝等作为主要烹饪方法;———应少用油炸、油煎、烟熏、火烤、盐渍、加碱等加工方式;———鼓励创新开发健康烹饪方法,在保持菜品风味特色的基础上,尽量减少油盐糖(包括含油盐糖的调味品)的用量。",
+      "content_hash": "597643400f61135b4840c3f89525e208f4ea9941d5e272f99179b487bd7c1b77",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1#page=9"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1",
+      "source_page_text_sha256": "e41c4f948f69df5dbe1614c31dadcf2ebcc79cf692812ecc5335d4f9ad690953",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 392
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2021",
+      "source_section": "PDF物理第9页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            9
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        8,
+        10
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "单位食堂建设与营养管理标准参考，不直接作为患者饮食处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-canteen-012-2021-p9-o392-86ed7a9ee3c8b42c",
+      "kind": "source_excerpt",
+      "source_id": "cnss-canteen-012-2021",
+      "source_url": "",
+      "title": "健康食堂建设管理规范 · PDF第9页",
+      "text": "6.3.3油、盐、糖使用要求如下:———记录每月油、盐、糖的采购量以及入库时间、质量、用量等,应留存油、盐、糖(包括含油盐糖的各种调味品)台账,应定期公示每周使用量及人均每日摄入量;———逐步减少油、盐、糖(包括含油盐糖的各种调味品)的用量,宜以食盐的用量不超过5g/(人·d),油的用量不超过30g/(人·d),添加糖的用量不超过25g/(人·d)为最终目标;———应提供低盐、低油、低糖菜品;———应减少高盐、高糖及高脂食品供应;———食堂提供自制饮料或甜品时,应标示添加糖含量;———宜使用可计量工具限制油、盐、糖用量;———食堂就餐场所不摆放盐和糖。6.3.4食堂服务要求如下:———应提供一人一套餐具;———应尊重不同地域、不同民族的饮食习惯;———应提供半份菜、小份菜;———应提供免费白开水或直饮水;———宜提供同价格拼菜;———宜提供现加工菜品。7健康环境7.1基本要求7.1.1就餐区夏季温度宜保持在26°C,冬季温度宜保持在20°C~24°C。7.1.2食堂空气流通,保持空气新鲜、无油烟、无异味。不应在无机械排风设施的房间采用木炭及燃气5T/CNSS012—2021T/CNSS",
+      "content_hash": "86ed7a9ee3c8b42cd26448093dcf2a34df9b2fc957fcd8f9d10a935e6c8971ce",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1#page=9"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1",
+      "source_page_text_sha256": "e41c4f948f69df5dbe1614c31dadcf2ebcc79cf692812ecc5335d4f9ad690953",
+      "normalized_page_offsets": {
+        "start": 392,
+        "end": 892
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2021",
+      "source_section": "PDF物理第9页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            9
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        8,
+        10
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "单位食堂建设与营养管理标准参考，不直接作为患者饮食处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-canteen-012-2021-p10-o0-94fa0af167966d65",
+      "kind": "source_excerpt",
+      "source_id": "cnss-canteen-012-2021",
+      "source_url": "",
+      "title": "健康食堂建设管理规范 · PDF第10页",
+      "text": "火锅方式供餐。7.1.3用餐区域、厨房区域的面积、室内构造及材料选择应符合JGJ64的规定。7.1.4给水排水应符合GB50015的规定。7.2具体要求7.2.1餐饮食品说明菜品应在醒目处放置相对应的餐饮食品营养标识,宜标识饮食建议、功能声称标示、摄入量推荐,包括以下内容:———餐饮食品营养标识:应按照《餐饮食品营养标识指南》的要求,应有禁止吸烟标识,为无烟环境,对所提供的餐饮食品进行营养标识;———饮食建议:鼓励声明“一般人群每日能量需要量为8400kJ(2000kcal),控制能量摄入就可以控制体重”“成年人每日食盐摄入量不超过5g(相当于钠摄入不超过2000mg),低盐(低钠)饮食可以防止高血压”“成年人每日添加糖摄入量应不超过25g”;———功能声称:可按照GB28050中有关能量和营养成分功能声称的相关要求进行标示,并使用能量和营养成分功能声称的标准用语;———摄入量推荐:参考《中国居民膳食指南》标示摄入量推荐范围。7.2.2用餐与取餐工具用餐与取餐工具要求如下:———提供桌餐服务的食堂及自助食堂,应配备公勺、公筷或公夹等分餐工具;———自助食堂宜提供可指导菜品分类和定量的用餐与取餐工具,如健康餐盘、定量餐勺、称量餐台等。",
+      "content_hash": "94fa0af167966d659468e7ee1e980cee487faa4c5afab3623c9183984da259db",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1#page=10"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1",
+      "source_page_text_sha256": "19a9aebd1aa5580d59235e41023a0514ac216235d1e2114512e6def9ad1011f5",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 524
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2021",
+      "source_section": "PDF物理第10页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            10
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        9,
+        11
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "单位食堂建设与营养管理标准参考，不直接作为患者饮食处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-canteen-012-2021-p10-o524-0f4851ba325c8f88",
+      "kind": "source_excerpt",
+      "source_id": "cnss-canteen-012-2021",
+      "source_url": "",
+      "title": "健康食堂建设管理规范 · PDF第10页",
+      "text": "7.2.3菜品搭配推荐食堂每餐宜按照营养配餐原则提供几种不同价格的菜品搭配组合进行推荐,可参照附录A进行食物互换,并可参照附录B在食堂显著位置公布推荐的带量食谱。8健康宣教8.1主要内容与形式8.1.1食堂应开展健康宣教工作,至少包括以下内容:———健康菜单及其说明,包括每周菜单、菜品搭配、健康烹调方法、带量食谱等;———营养与膳食指导,如《中国居民膳食指南》、食物份量概念图、食物交换等;———减油、减盐、减糖;———国家营养健康主题相关信息;———慢性非传染性疾病的预防和控制;———节约粮食,如光盘行动等;———健康生活方式,如适量运动、心理平衡等。8.1.2食堂可以如下形式开展健康宣教工作:———设置宣传栏、张贴健康挂图、海报、宣传册或摆放桌牌;6T/CNSS012—2021T/CNSS",
+      "content_hash": "0f4851ba325c8f88d06dea7de18de58c6d315d79e7b81c4e7665f4fd5d0da89c",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1#page=10"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1",
+      "source_page_text_sha256": "19a9aebd1aa5580d59235e41023a0514ac216235d1e2114512e6def9ad1011f5",
+      "normalized_page_offsets": {
+        "start": 524,
+        "end": 874
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2021",
+      "source_section": "PDF物理第10页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            10
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        9,
+        11
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "单位食堂建设与营养管理标准参考，不直接作为患者饮食处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-canteen-012-2021-p11-o0-d764c94b18d92af4",
+      "kind": "source_excerpt",
+      "source_id": "cnss-canteen-012-2021",
+      "source_url": "",
+      "title": "健康食堂建设管理规范 · PDF第11页",
+      "text": "———播放宣传片;———网络媒体;———线下健康讲座;———线下健康咨询。8.2具体要求8.2.1健康宣教的内容应定期更新。8.2.2宣教内容应科学、准确,不宜提供有争议的信息。8.2.3在食堂内应摆放健康体检设备,如体重秤、体质指数测试盘、电子血压计等,提供员工健康自测、自评的方法或指导。8.2.4食堂应采取措施提示员工适量用餐、杜绝浪费。8.2.5以食堂为主体,每年应至少开展2次膳食营养行动,引导员工合理膳食。8.2.6食堂应定期对员工在健康教育开展过程中对活动的参与度、满意度及健康意识提升进行评估,并根据评估结果对健康教育工作进行调整。8.2.7食堂应设立意见簿、意见箱,或以其他方式征求用餐人员的意见、建议。8.2.8鼓励食堂在员工知情同意的情况下,由营养(技)师或营养指导员对员工健康体检情况记录、跟踪和健康指导。8.2.9鼓励食堂使用智能化评价系统,指导配餐和用餐。7T/CNSS012—2021T/CNSS",
+      "content_hash": "d764c94b18d92af40685fafbdcbeb30dfbe80aff54c3fcb12f4b1d7ad226fa39",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1#page=11"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1",
+      "source_page_text_sha256": "70ce0805e5166770c8e6f74a367f22b5046367b0b0d20f170dc1b30d6b43fc86",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 413
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2021",
+      "source_section": "PDF物理第11页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            11
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        10,
+        12
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "单位食堂建设与营养管理标准参考，不直接作为患者饮食处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-canteen-012-2021-p12-o0-3ac5b9408076510a",
+      "kind": "source_excerpt",
+      "source_id": "cnss-canteen-012-2021",
+      "source_url": "",
+      "title": "健康食堂建设管理规范 · PDF第12页",
+      "text": "附录A(资料性)主要食物互换表主要食物互换表见表A.1~表A.7。表A.1能量含量相当于50g大米、面的谷薯类食物名称质量g食物名称质量g食物名称质量g稻米或面粉50米饭籼米150粳米110馒头80面条(挂面)50面条(切面)60烙饼70烧饼60花卷80面包55饼干40米粥375米粉50鲜玉米(市售)350红薯、白薯(生)190玉米面50表A.2可食部相当于100g的蔬菜食物名称质量g食物名称质量g食物名称质量g白萝卜105菠菜、油菜、小白菜120番茄100甘蓝115甜椒120大白菜115黄瓜110芹菜150茄子110蒜苗120冬瓜125菜花120韭菜110莴笋160——表A.3可食部相当于100g的水果食物名称质量g食物名称质量g食物名称质量g苹果130柑橘、橙130梨120香蕉170桃120西瓜180鲜枣115柿子115葡萄115菠萝150草莓105猕猴桃1208T/CNSS012—2021T/CNSS",
+      "content_hash": "3ac5b9408076510af1cc582b7ff5917c1a2c97507d55750059f7956326cb95d9",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1#page=12"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1",
+      "source_page_text_sha256": "10f674d9df1227fee5c0eb77a430d8c58d56dea2c66fcfe5b5f1f9bfb3288aeb",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 409
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2021",
+      "source_section": "PDF物理第12页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            12
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        11,
+        13
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "单位食堂建设与营养管理标准参考，不直接作为患者饮食处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-canteen-012-2021-p13-o0-d80945d618338b10",
+      "kind": "source_excerpt",
+      "source_id": "cnss-canteen-012-2021",
+      "source_url": "",
+      "title": "健康食堂建设管理规范 · PDF第13页",
+      "text": "表A.4可食部相当于50g鱼肉的水产类食物名称质量g食物名称质量g食物名称质量g草鱼85大黄鱼75鲤鱼90带鱼65鲢鱼80鲅鱼60鲫鱼95平鱼70武昌鱼85墨鱼70虾80蛤蜊130表A.5蛋白质含量相当于50g瘦猪肉的禽畜肉食物名称质量g食物名称质量g食物名称质量g瘦猪肉(生)50羊肉(生)50猪排骨(生)85整鸡、鸭、鹅(生)50肉肠(火腿肠)85酱肘子35瘦牛肉(生)50鸡胸40酱牛肉35表A.6蛋白质含量相当于50g干黄豆的大豆制品食物名称质量g食物名称质量g食物名称质量g大豆(干黄豆)50豆腐(北)145豆腐(南)280内酯豆腐350豆腐干110豆浆730豆腐丝80腐竹35——表A.7蛋白质含量相当于100g鲜牛奶的奶类食物名称质量g食物名称质量g食物名称质量g鲜牛奶(羊奶)100奶粉12.5酸奶100奶酪10————9T/CNSS012—2021T/CNSS",
+      "content_hash": "d80945d618338b1091851085a1899fea28afa5a7c80f2053ab7444343c470916",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1#page=13"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1",
+      "source_page_text_sha256": "87738787735f3f1395818b372ef4f6063930189e16c64fb9dd861d558ab08c58",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 389
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2021",
+      "source_section": "PDF物理第13页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            13
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        12,
+        14
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "单位食堂建设与营养管理标准参考，不直接作为患者饮食处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-canteen-012-2021-p14-o0-8696f8b218610c1a",
+      "kind": "source_excerpt",
+      "source_id": "cnss-canteen-012-2021",
+      "source_url": "",
+      "title": "健康食堂建设管理规范 · PDF第14页",
+      "text": "附录B(资料性)带量食谱举例一日三餐带量食谱举例见表B.1~表B.2。表B.1一日三餐带量食谱举例一单位为克餐次菜名食物名称数量早餐燕麦粥燕麦25白煮蛋鸡蛋40牛奶牛奶200西芹花生米西芹50花生10中餐米饭大米100小米25红烧翅根鸡翅根50清炒菠菜菠菜200醋溜土豆丝土豆100紫菜蛋汤紫菜2鸡蛋10酸奶酸奶100晚餐米饭大米75清蒸鲈鱼鲈鱼50家常豆腐北豆腐100香菇油菜香菇10油菜150苹果苹果200注:食谱提供能量为7560kJ(1800kcal)。01T/CNSS012—2021T/CNSS",
+      "content_hash": "8696f8b218610c1a4ad3992859a2ed1804d24dd019e54579c7b06880380d819e",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1#page=14"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1",
+      "source_page_text_sha256": "e9d9e808a9dd2246f4e91f5b5ef76f6348668c2ff9b21e7b52519d0b1ca40181",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 253
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2021",
+      "source_section": "PDF物理第14页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            14
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        13,
+        15
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "单位食堂建设与营养管理标准参考，不直接作为患者饮食处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-canteen-012-2021-p15-o0-baab6bb88447be51",
+      "kind": "source_excerpt",
+      "source_id": "cnss-canteen-012-2021",
+      "source_url": "",
+      "title": "健康食堂建设管理规范 · PDF第15页",
+      "text": "表B.2一日三餐带量食谱举例二单位为克餐次菜名食物名称数量早餐花卷面粉40小麦胚粉10白煮蛋鸡蛋40牛奶牛奶200拌黄瓜黄瓜75葡萄葡萄100中餐米饭大米150土豆烧牛肉土豆100牛肉75素三丁竹笋75胡萝卜50黄瓜75番茄蛋汤番茄75鸡蛋15酸奶酸奶100晚餐杂豆米饭大米75红豆、大豆25红烧带鱼带鱼75白菜烧豆腐白菜150北豆腐150炒西蓝花西蓝花100香蕉香蕉200注:食谱提供能量为9450kJ(2250kcal)。11T/CNSS012—2021T/CNSS",
+      "content_hash": "baab6bb88447be5186d6981c5cec05b55c3b843c841f95364591d572f4f4d096",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1#page=15"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1",
+      "source_page_text_sha256": "53f82760d62ed79def2f0845e7d278dea15abcacf790f099631c090eb3dcb6ad",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 235
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2021",
+      "source_section": "PDF物理第15页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            15
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        14,
+        16
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "单位食堂建设与营养管理标准参考，不直接作为患者饮食处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-canteen-012-2021-p16-o0-8589b5b6cbd71b99",
+      "kind": "source_excerpt",
+      "source_id": "cnss-canteen-012-2021",
+      "source_url": "",
+      "title": "健康食堂建设管理规范 · PDF第16页",
+      "text": "参考文献[1]GB/T19001质量管理体系要求[2]GB/T24001环境管理体系要求及使用指南[3]GB/T27306食品安全管理体系餐饮业要求[4]GB28050—2011食品安全国家标准预包装食品营养标签通则[5]GB/T45001职业健康安全管理体系要求及使用指南[6]JGJ64—2017饮食建筑设计标准[7]SB/T10474餐饮业营养配餐技术要求[8]WS/T429成人糖尿病患者膳食指导[9]WS/T430高血压患者膳食指导[10]WS/T554学生餐营养指南[11]WS/T560高尿酸血症和痛风患者膳食指导[12]T/CCA004.2—2018餐饮业就餐区和后厨环境卫生规范[13]国家食品药品监督管理总局.食品经营许可管理办法.[14]国家市场监督管理总局.餐饮服务食品安全操作规范.[15]北京市中小学校校外供餐管理办法.[16]北京市人民政府.北京市公共场所禁止吸烟范围若干规定.[17]中国营养学会.中国居民膳食营养素参考摄入量(DRIs).[18]中国营养学会.中国居民膳食指南[M].北京:人民卫生出版社,2016.[19]中国疾病预防控制中心营养与健康所.中国食物成分表[M].北京:北京大学医学出版社,2018.[20]中共中央、国务院.“健康中国2030”规划纲要.[21]全民健康生活方式行动国家行动办公室.全民健康生活方式行动健康支持性环境建设指导方案.[",
+      "content_hash": "8589b5b6cbd71b99c19ec00f88b08f056277e41580b85027b4a07076e3a84f21",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1#page=16"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1",
+      "source_page_text_sha256": "074b8b03e00256b836274266e0b8a24d1f22286e11d921cbb88b3469a39b9e5b",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 600
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2021",
+      "source_section": "PDF物理第16页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            16
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        15,
+        17
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "单位食堂建设与营养管理标准参考，不直接作为患者饮食处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-canteen-012-2021-p16-o600-137e5b0bc3e1e1fa",
+      "kind": "source_excerpt",
+      "source_id": "cnss-canteen-012-2021",
+      "source_url": "",
+      "title": "健康食堂建设管理规范 · PDF第16页",
+      "text": "22]国家卫生健康委员会.健康中国行动(2019—2030年).[23]国务院.中国防治慢性病中长期规划(2017—2025年).[24]北京市卫生和计划生育委员会.中国居民营养与健康状况监测报告(2010—2013).[25]国家卫生健康委员会.餐饮食品营养标识指南.[26]国家卫生健康委员会.营养健康食堂建设指南.[27]国家卫生健康委员会.营养健康餐厅建设指南.21T/CNSS012—2021T/CNSS",
+      "content_hash": "137e5b0bc3e1e1fa2e4b4db3743906b32d91cbde9b2604b4d01397a4b253eee2",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1#page=16"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1",
+      "source_page_text_sha256": "074b8b03e00256b836274266e0b8a24d1f22286e11d921cbb88b3469a39b9e5b",
+      "normalized_page_offsets": {
+        "start": 600,
+        "end": 807
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2021",
+      "source_section": "PDF物理第16页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            16
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        15,
+        17
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "单位食堂建设与营养管理标准参考，不直接作为患者饮食处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-canteen-012-2021-p20-o0-a8765d80827d0ee9",
+      "kind": "source_excerpt",
+      "source_id": "cnss-canteen-012-2021",
+      "source_url": "",
+      "title": "健康食堂建设管理规范 · PDF第20页",
+      "text": "1202—210SSNC/T中国营养学会团体标准健康食堂建设管理规范T/CNSS012—2021*中国标准出版社出版发行北京市朝阳区和平里西街甲2号(100029)网址www.spc.net.cn总编室:(010)68533533发行中心:(010)51780238读者服务部:(010)68523946中国标准出版社秦皇岛印刷厂印刷各地新华书店经销*开本880×12301/16印张1.25字数27千字2025年2月第1版2025年2月第1次印刷*书号:155066·5-10407定价38.00元如有印装差错由本社发行中心调换版权专有侵权必究举报电话:(010)68510107T/CNSS",
+      "content_hash": "a8765d80827d0ee910b886adab01aed472f34ba6fd5c0b5a03b265f8535f165a",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1#page=20"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1",
+      "source_page_text_sha256": "88a780fac0960d5a1a199ef54ab1b24ddaebe1c63eade53f728d0c686eb6e00b",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 297
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2021",
+      "source_section": "PDF物理第20页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            20
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        19
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "单位食堂建设与营养管理标准参考，不直接作为患者饮食处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    }
+  ]
+}

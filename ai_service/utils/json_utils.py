@@ -1,5 +1,8 @@
 import json
 import re
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 def clean_json_string(text: str) -> str:
@@ -246,6 +249,7 @@ def safe_parse_json_list(text: str, default: list = None) -> list:
             if isinstance(val, list):
                 return val
     except Exception:
+        logger.debug("嵌套取值失败，用默认值")
         pass
 
     return default

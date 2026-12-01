@@ -6,21 +6,13 @@
       <div class="db-glow db-glow--2" aria-hidden="true"></div>
 
       <div class="db-top">
-        <div class="star-crumbs">
-          <span class="crumb-wrap">
-            <button class="crumb-node" @click="goHome">
-              <span class="nd"><LayoutGrid :size="12" /></span>首页
-            </button>
-          </span>
-          <span class="crumb-wrap">
-            <span class="crumb-link"></span>
-            <button class="crumb-node" @click="goHub"><span class="nd"><Utensils :size="12" /></span>饮食管理</button>
-          </span>
-          <span class="crumb-wrap">
-            <span class="crumb-link"></span>
-            <span class="crumb-node hot"><span class="nd"><ClipboardList :size="13" /></span>记录三餐</span>
-          </span>
-        </div>
+        <StarCrumbs
+            hub-label="饮食管理"
+            hub-group="diet"
+            :hub-icon="Utensils"
+            leaf-label="记录三餐"
+            :leaf-icon="ClipboardList"
+            allow-shrink />
         <div class="db-top-right">
           <label class="db-date">
             <Calendar :size="12" />
@@ -55,7 +47,9 @@
               :aria-label="meal.label"
             >
               <component :is="meal.icon" :size="16" />
-              <span class="nm">{{ meal.label }} · {{ mealTotalCalorie(meal.type) > 0 ? mealTotalCalorie(meal.type) : '待记录' }}</span>
+              <span class="nm">
+                <span class="nm-name">{{ meal.label }}</span><span class="nm-sep"> · </span><span class="nm-val">{{ mealTotalCalorie(meal.type) > 0 ? mealTotalCalorie(meal.type) : '待记录' }}</span>
+              </span>
               <span class="ds">{{ meal.time }} · 已记录 {{ mealItems(meal.type).length }} 项</span>
             </button>
           </div>
@@ -73,6 +67,12 @@
           <span class="pill">脂肪 <b>{{ totalFat }}g</b></span>
           <span class="pill">碳水 <b>{{ totalCarbs }}g</b></span>
         </div>
+      </div>
+
+      <div v-if="pageError" class="db-write-error" role="alert">
+        <span><b>操作未完成：</b>{{ pageError }}</span>
+        <button v-if="retryAction" type="button" :disabled="saving" @click="retryLastWrite">{{ saving ? '重试中…' : '重试' }}</button>
+        <button type="button" class="close" aria-label="关闭提示" @click="clearPageError">×</button>
       </div>
 
       <div class="db-blocks">
@@ -94,12 +94,13 @@
                 <em>{{ item.foodCategory }}</em>
               </span>
               <span class="meta">
-                {{ item.eatWeight }} g · 蛋白 {{ roundOne(item.protein * item.eatWeight / 100) }} ·
-                脂肪 {{ roundOne(item.fat * item.eatWeight / 100) }} ·
-                碳水 {{ roundOne(item.carb * item.eatWeight / 100) }}
+                {{ item.eatWeight }} g · 蛋白 {{ roundOne(scalePer100g(item.protein, item.eatWeight)) }} ·
+                脂肪 {{ roundOne(scalePer100g(item.fat, item.eatWeight)) }} ·
+                碳水 {{ roundOne(scalePer100g(item.carb, item.eatWeight)) }}
                 <template v-if="item.giValue != null"> · GI {{ item.giValue }}</template>
               </span>
-              <span class="k">{{ roundOne(item.calorie * item.eatWeight / 100) }} kcal</span>
+              <span class="k">{{ roundOne(scalePer100g(item.calorie, item.eatWeight)) }} kcal</span>
+              <button class="x task" title="查看该餐协调任务" :disabled="runLookupBusy" @click="openDietRunForMeal(item.mealId)"><ArrowUpRight :size="11" /></button>
               <button class="x" title="删除该餐" @click="handleDeleteMeal(item.mealId)"><X :size="11" /></button>
             </div>
           </div>
@@ -165,12 +166,16 @@
           <div v-if="!isRecording && voiceItems.length" class="vd-items">
             <div v-for="(it, i) in voiceItems" :key="i" class="vd-item" :class="{ miss: !it.foodId }">
               <span class="nm">{{ it.foodName }}</span>
-              <span class="w">{{ it.weight }} g</span>
+              <label class="w">
+                <input v-model.number="it.weight" type="number" min="1" max="5000" step="any"
+                       :aria-label="it.foodName + ' 克重'" placeholder="填克重" @input="it.weightSource = 'user'" /> g
+                <small v-if="it.weightSource === 'estimated'">估算</small>
+              </label>
               <span class="st">{{ it.foodId ? '已匹配' : '库内未匹配' }}</span>
             </div>
           </div>
 
-          <button v-if="!isRecording && voiceItems.length && !voiceParsing" class="vd-primary" :disabled="saving" @click="confirmVoiceAdd">
+          <button v-if="!isRecording && voiceItems.length && !voiceParsing" class="vd-primary" :disabled="saving || !canConfirmVoice" @click="confirmVoiceAdd">
             {{ saving ? '添加中…' : '确认添加（' + voiceItems.filter(i => i.foodId).length + ' 项）' }}
           </button>
         </div>
@@ -285,24 +290,29 @@
 </template>
 
 <script setup lang="ts">
+import { macroKcal, scalePer100g } from '@/utils/nutrition'
+import { localDateString } from '@/utils/date'
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
+import { useSpeechRecognition } from '@/composables/useSpeechRecognition'
 import { gsap } from 'gsap'
 import {
-  Mic, X, MessageCircle, Lightbulb,
-  LayoutGrid, Utensils, ClipboardList, Sunrise, Sun, Moon, Cookie,
-  Calendar, Flame, Plus
+  Mic, X, MessageCircle, Lightbulb, Utensils, ClipboardList, Sunrise, Sun, Moon, Cookie,
+  Calendar, Flame, Plus, ArrowUpRight
 } from 'lucide-vue-next'
 import { useUserStore } from '@/stores/user'
 import { useDietStore } from '@/stores/diet'
 import { FOOD_CATEGORY_ORDER } from '@/constants'
 import { api } from '@/api'
+import { fetchDietRunByMeal } from '@/api/personalDiet'
+import { writeFailureText, errorText } from '@/utils/apiError'
+import StarCrumbs from '@/components/StarCrumbs.vue'
 
-const router = useRouter()
 const userStore = useUserStore()
 const dietStore = useDietStore()
+const router = useRouter()
 
-const today = new Date().toISOString().slice(0, 10)
+const today = localDateString()
 
 // ===== 四餐站点定义 =====
 const meals = [
@@ -326,7 +336,29 @@ const dialogOpen = ref(false)
 const currentMeal = ref<string>(defaultMeal())
 const saving = ref(false)
 const errorMessage = ref('')
+/** 页面级失败提示：删除/加载失败时弹窗不可见，必须在这里给出原因与重试。 */
+const pageError = ref('')
+const retryAction = ref<null | (() => Promise<void> | void)>(null)
 const mealsData = computed(() => dietStore.currentMeals)
+
+function setPageError(e: any, retry?: () => Promise<void> | void) {
+  pageError.value = writeFailureText(e)
+  retryAction.value = retry || null
+}
+function setLoadError(e: any, retry: () => Promise<void> | void) {
+  pageError.value = `加载失败：${errorText(e)}。可点「重试」重新加载。`
+  retryAction.value = retry
+}
+function clearPageError() {
+  pageError.value = ''
+  retryAction.value = null
+}
+async function retryLastWrite() {
+  const fn = retryAction.value
+  if (!fn || saving.value) return
+  clearPageError()
+  await fn()
+}
 
 // 按当前时刻默认聚焦对应餐次
 function defaultMeal(): string {
@@ -337,13 +369,26 @@ function defaultMeal(): string {
   return '加餐'
 }
 
-const isRecording = ref(false)
+// 注：isRecording 由 useSpeechRecognition 提供（下方语音区解构），此处不再重复声明，
+// 避免"两份状态各说各话"（曾出现 stopRecording 停不掉正在录制的实例）。
 const voiceResult = ref('')
 const voiceNote = ref('')
 const voiceParsing = ref(false)
 const voiceError = ref('')
 // AI 解析出的待确认项：{ foodName, weight, foodId }（foodId 为 null 表示库内未匹配）
-const voiceItems = ref<Array<{ foodName: string; weight: number; foodId: number | null }>>([])
+interface VoiceMealItem {
+  foodName: string
+  weight: number | string
+  weightSource: string
+  foodId: number | null
+}
+const voiceItems = ref<VoiceMealItem[]>([])
+const voiceWeightValid = (weight: VoiceMealItem['weight']) =>
+  Number.isFinite(Number(weight)) && Number(weight) >= 1 && Number(weight) <= 5000
+const canConfirmVoice = computed(() => {
+  const matched = voiceItems.value.filter(item => item.foodId != null)
+  return matched.length > 0 && matched.every(item => voiceWeightValid(item.weight))
+})
 
 // 语音浮窗是否可见：聆听中 / 解析中 / 有结果或错误 任一态即可见，保证点语音后有明确反馈
 const voiceActive = computed(() => isRecording.value || voiceParsing.value || !!voiceNote.value || !!voiceError.value || !!voiceResult.value)
@@ -357,8 +402,6 @@ const currentMealLabel = computed(() => (meals.find((m) => m.type === currentMea
 
 const substitutionSuggestions = computed(() => [] as Array<{ foodId: number; foodName: string; calorie: number; giValue?: number; protein: number; carb: number }>)
 
-function goHome() { router.push('/dashboard/home') }
-function goHub() { router.push({ path: '/dashboard/hub', query: { group: 'diet' } }) }
 function switchMeal(type: string) {
   if (dialogOpen.value) closeAddDialog()
   currentMeal.value = type
@@ -392,7 +435,7 @@ async function loadFoods() {
       ]
     }
   } catch (e: any) {
-    errorMessage.value = e?.message || '加载食物库失败'
+    setLoadError(e, loadFoods)
   }
 }
 
@@ -422,7 +465,7 @@ async function loadRecords() {
   try {
     await dietStore.fetchTodayMeals(form.value.date)
   } catch (e: any) {
-    errorMessage.value = e?.message || '获取记录失败'
+    setLoadError(e, loadRecords)
   }
 }
 
@@ -449,6 +492,25 @@ function mealTotalCalorie(type: string): number {
 const currentItems = computed(() => mealItems(currentMeal.value))
 const currentMealKcal = computed(() => mealTotalCalorie(currentMeal.value))
 
+// ---- 历史餐次 → 对应协调任务（只定位，不影响任务状态） ----
+const runLookupBusy = ref(false)
+async function openDietRunForMeal(rawMealId: number | string) {
+  const mealId = Number(rawMealId)
+  if (!Number.isFinite(mealId) || mealId <= 0 || runLookupBusy.value) return
+  runLookupBusy.value = true
+  try {
+    const run = await fetchDietRunByMeal(mealId)
+    clearPageError()
+    await router.push({ path: '/dashboard/agent-office', query: { mode: 'diet', run_id: run.run_id } })
+  } catch (e: any) {
+    // 没有关联任务与无权访问同样只给这一句，不猜“最新那条”。
+    pageError.value = `无法定位该餐次的协调任务：${errorText(e)}`
+    retryAction.value = null
+  } finally {
+    runLookupBusy.value = false
+  }
+}
+
 // ---- 总汇总 ----
 const totalCalories = computed(() => meals.reduce((sum, m) => sum + mealTotalCalorie(m.type), 0))
 const totalProtein = computed(() => sumNutrient('protein'))
@@ -470,9 +532,10 @@ function sumNutrient(key: string): number {
 
 // ---- 今日小结：三色宏量占比（蛋白蓝 / 脂肪黄 / 碳水绿） + 四餐分布 ----
 const macroShares = computed(() => {
-  const p = totalProtein.value * 4
-  const f = totalFat.value * 9
-  const c = totalCarbs.value * 4
+  // Atwater 统一走 utils/nutrition.ts（与后端 agent/food_quality.py 同口径）
+  const p = macroKcal(totalProtein.value, 'protein')
+  const f = macroKcal(totalFat.value, 'fat')
+  const c = macroKcal(totalCarbs.value, 'carb')
   const total = p + f + c
   const mk = (key: string, g: number, kcalPart: number, color: string) => ({
     key, g, color,
@@ -533,7 +596,8 @@ async function confirmAddItem() {
     closeAddDialog()
     await dietStore.fetchTodayMeals(form.value.date)
   } catch (e: any) {
-    errorMessage.value = e?.response?.data?.message || e?.message || '添加失败'
+    // 弹窗保持打开、已选食物与克数不变，用户可直接再次点“确认添加”
+    errorMessage.value = writeFailureText(e)
   } finally {
     saving.value = false
   }
@@ -545,108 +609,30 @@ async function handleDeleteMeal(mealId: number) {
   try {
     await dietStore.deleteMeal(mealId, form.value.date)
     await dietStore.fetchTodayMeals(form.value.date)
+    clearPageError()
   } catch (e: any) {
-    errorMessage.value = e?.message || '删除失败'
+    // 删除失败：这一餐仍在列表中，可原地重试
+    setPageError(e, () => handleDeleteMeal(mealId))
   }
 }
 
 // ---- 语音录入功能 ----
-// 全局保存当前识别实例：startRecording 创建的实例必须可被 stopRecording 关闭（原代码在 stopRecording 里 new 了一个未启动的实例去调 stop，根本停不掉正在录制的识别器）
-let activeRecognition: any = null
-
-const toggleVoiceInput = () => {
-  if (isRecording.value) {
-    stopRecording()
-  } else {
-    startRecording()
-  }
-}
-
-const startRecording = () => {
-  const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
-  voiceError.value = ''
-  const unsupported = '当前浏览器不支持语音识别（SpeechRecognition 仅 Chrome / Edge 支持）。请更换浏览器，或在搜索框输入食物名称'
-  if (!SpeechRecognition) {
-    errorMessage.value = unsupported
-    voiceError.value = unsupported
-    return
-  }
-  // 语音识别仅在"安全上下文"（https 或 localhost/127.0.0.1）可用；通过局域网 IP 访问会静默失败，提前给出提示
-  const isSecure = window.isSecureContext === true
-  if (!isSecure) {
-    const secMsg = '语音识别需要安全连接：请用 http://localhost:5173 访问本页面（当前非 localhost 打开，麦克风不可用）。或直接在搜索框输入食物名称'
-    errorMessage.value = secMsg
-    voiceError.value = secMsg
-    return
-  }
-
-  // 切换 / 错误后确保上一次实例释放，避免重复 start 抛 InvalidStateError
-  if (activeRecognition) { try { activeRecognition.abort() } catch (e) {} activeRecognition = null }
-
-  let recognition: any
-  try {
-    recognition = new SpeechRecognition()
-  } catch (e) {
-    const initErr = '语音识别初始化失败。请更换浏览器，或直接在搜索框输入食物名称'
-    errorMessage.value = initErr
-    voiceError.value = initErr
-    return
-  }
-  activeRecognition = recognition
-
-  recognition.lang = 'zh-CN'
-  recognition.continuous = false
-  recognition.interimResults = false
-
-  // start 可能同步抛异常（无效状态/权限/环境），必须捕获并给出反馈，否则点按钮会"毫无反应"
-  recognition.onstart = () => {
-    isRecording.value = true
-    voiceError.value = ''
-  }
-
-  recognition.onresult = (event: any) => {
-    const transcript = event.results[0][0]?.transcript
-    if (transcript) {
-      isRecording.value = false
-      voiceResult.value = transcript
-      handleVoiceText(transcript)
-    }
-  }
-
-  recognition.onerror = () => {
-    const msg = '语音识别失败（未检测到声音或浏览器无麦克风权限）。请重试，或直接在搜索框输入食物名称'
-    errorMessage.value = msg
-    voiceError.value = msg
-    isRecording.value = false
-    activeRecognition = null
-  }
-
-  recognition.onend = () => {
-    isRecording.value = false
-  }
-
-  // start 抛异常时给出反馈而不是静默失败
-  try {
-    recognition.start()
-  } catch (e: any) {
-    const startErr = '无法开启麦克风（可能被系统拦截或当前环境不支持）。请检查浏览器麦克风权限，或直接在搜索框输入食物名称'
-    errorMessage.value = startErr
-    voiceError.value = startErr
-    isRecording.value = false
-    activeRecognition = null
-    return
-  }
-  errorMessage.value = ''
-}
-
-const stopRecording = () => {
-  if (activeRecognition) {
-    try { activeRecognition.stop() } catch (e) {}
-    try { activeRecognition.abort() } catch (e) {}
-    activeRecognition = null
-  }
-  isRecording.value = false
-}
+// 生命周期（能力检测 / 安全上下文 / 实例释放 / 失败降级）复用 useSpeechRecognition（D2），
+// 与聊天侧语音同一套行为；这里只保留"识别结果怎么用"——交给 /ai/voice/parse 解析食物。
+const {
+  isRecording,
+  start: startRecording,
+  stop: stopRecording,
+  toggle: toggleVoiceInput,
+} = useSpeechRecognition({
+  onStart: () => { voiceError.value = '' },
+  // 失败原因同时显示在浮窗与页面错误行（两个位置用户都可能盯着）
+  onError: (msg) => { errorMessage.value = msg; voiceError.value = msg },
+  onResult: (transcript: string) => {
+    voiceResult.value = transcript
+    handleVoiceText(transcript)
+  },
+})
 
 // 手动关闭语音浮窗反馈（不打断识别；若在聆听中由 toggle 处理停止）
 const dismissVoice = () => {
@@ -704,11 +690,16 @@ async function handleVoiceText(text: string) {
     const resp: any = await api.ai.voiceParse(t)
     const items = Array.isArray(resp?.items) ? resp.items : []
     if (!items.length) throw new Error('EMPTY')
-    const parsed: Array<{ foodName: string; weight: number; foodId: number | null }> = []
+    const parsed: VoiceMealItem[] = []
     for (const it of items) {
       const food = matchFoodByName(it?.food_name)
-      const w = Math.max(1, Number(it?.weight) || 0)
-      parsed.push({ foodName: String(it?.food_name || '未知食物'), weight: w, foodId: food?.foodId ?? null })
+      const source = it?.weight_source
+      const weight = (source === 'stated' || source === 'estimated') && voiceWeightValid(it?.weight)
+        ? Number(it.weight) : ''
+      parsed.push({
+        foodName: String(it?.food_name || '未知食物'), weight,
+        weightSource: weight === '' ? 'unspecified' : source, foodId: food?.foodId ?? null,
+      })
     }
     voiceItems.value = parsed
   } catch (e: any) {
@@ -729,20 +720,22 @@ async function confirmVoiceAdd() {
     voiceNote.value = '解析结果均未匹配到库内食材，请在搜索框手动选择'
     return
   }
+  if (!canConfirmVoice.value) return
   saving.value = true
   try {
     await dietStore.addMeal({
       eatDate: form.value.date,
       mealType: currentMeal.value,
       remark: '语音报餐',
-      items: matched.map((it) => ({ foodId: it.foodId as number, eatWeight: it.weight }))
+      items: matched.map((it) => ({ foodId: it.foodId as number, eatWeight: Number(it.weight) }))
     })
     await dietStore.fetchTodayMeals(form.value.date)
     voiceNote.value = `已通过语音添加 ${matched.length} 项` + (missed.length ? ` · 未匹配：${missed.map((m) => m.foodName).join('、')}` : '')
     voiceItems.value = []
     clearVoiceResult()
   } catch (e: any) {
-    voiceError.value = e?.response?.data?.message || e?.message || '添加失败'
+    // 语音报餐失败：已解析的条目仍保留，可直接再次点“确认添加”
+    voiceError.value = writeFailureText(e)
   } finally {
     saving.value = false
   }
@@ -855,29 +848,6 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 10px;
-}
-.star-crumbs { display: flex; align-items: center; }
-.crumb-wrap { display: flex; align-items: center; }
-.crumb-link { width: 42px; height: 0; border-top: 1.5px dashed rgba(184, 134, 59, 0.45); margin: 0 5px; }
-.crumb-node {
-  display: inline-flex; align-items: center; gap: 7px;
-  font-size: 11.5px; color: #8C7A5E;
-  background: none; border: none; padding: 0;
-  font-family: inherit; letter-spacing: 0.04em;
-}
-.crumb-node .nd {
-  width: 22px; height: 22px; border-radius: 50%;
-  border: 1px solid rgba(217, 162, 74, 0.4); color: #8C7A5E;
-  display: flex; align-items: center; justify-content: center;
-  background: rgba(24, 19, 12, 0.9); transition: 0.25s;
-}
-button.crumb-node { cursor: pointer; transition: color 0.25s ease; }
-button.crumb-node:hover { color: #E8B973; }
-.crumb-node.hot { color: #F6EAD6; font-weight: 700; }
-.crumb-node.hot .nd {
-  color: #E8B973; border-color: #E8B973;
-  background: radial-gradient(circle at 34% 30%, #3A2E1B, #1A140C 72%);
-  box-shadow: 0 0 14px rgba(217, 162, 74, 0.45);
 }
 .db-top-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 .db-date {
@@ -1015,6 +985,21 @@ button.crumb-node:hover { color: #E8B973; }
   padding: 18px 22px 22px;
   box-shadow: 0 30px 60px -34px rgba(90, 70, 40, 0.28);
 }
+.db-write-error {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-top: 12px; padding: 9px 12px;
+  border: 1px solid rgba(192, 82, 47, 0.22); border-radius: 12px;
+  background: rgba(192, 82, 47, 0.06); color: #7A4A32;
+  font-size: 11.5px; line-height: 1.6;
+}
+.db-write-error span { flex: 1; min-width: 180px; }
+.db-write-error b { color: #A34525; }
+.db-write-error button {
+  border: 1px solid rgba(192, 82, 47, 0.3); background: #fff; color: #A34525;
+  border-radius: 99px; padding: 3px 11px; font-size: 10.5px; font-weight: 700; cursor: pointer;
+}
+.db-write-error button:disabled { opacity: .55; cursor: default; }
+.db-write-error button.close { border: 0; background: transparent; color: #A08A78; font-size: 15px; padding: 0 4px; }
 .db-head {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
 }
@@ -1058,6 +1043,8 @@ button.crumb-node:hover { color: #E8B973; }
   margin-left: auto; font-family: 'Noto Serif SC', serif;
   font-size: 17px; font-weight: 900; color: #B8863B;
 }
+.db-item .x.task { color: #B8863B; }
+.db-item .x.task:hover { color: #8d6425; }
 .db-empty {
   margin-top: 12px;
   border: 1px dashed rgba(184, 134, 59, 0.35);
@@ -1185,6 +1172,8 @@ button.crumb-node:hover { color: #E8B973; }
 .vd-item:last-child { border-bottom: none; }
 .vd-item .nm { font-weight: 700; }
 .vd-item .w { color: #B8863B; font-weight: 700; }
+.vd-item .w input { width: 72px; padding: 3px 5px; border: 1px solid #d8c5a8; border-radius: 4px; }
+.vd-item .w small { margin-left: 4px; font-weight: 400; }
 .vd-item .st {
   margin-left: auto; font-size: 10px; padding: 2px 8px; border-radius: 99px;
   background: rgba(127, 174, 142, 0.16); color: #2F7D5B;
@@ -1438,5 +1427,60 @@ button.crumb-node:hover { color: #E8B973; }
 @media (max-width: 1000px) {
   .db-blocks { grid-template-columns: 1fr; }
   .db-item .meta { display: none; }
+}
+
+/* 窄屏（≤640px，含 390 宽）：四餐站点从"绝对定位圆形节点 + 悬浮文字"
+   改为一行等宽卡片，文字回到文档流内换行显示。
+   原来四个 .nm 都绝对定位在 44px 圆点上方、且 always 可见，390 宽下
+   站点间距只有约 68px，而「午餐 · 400 kcal」约 85px，必然互相层叠（docs/201 D6）。 */
+@media (max-width: 640px) {
+  .db-band { padding: 12px 14px 14px; }
+  .db-const {
+    height: auto;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .db-line { display: none; }
+  .db-core-wrap {
+    position: static;
+    grid-column: 1 / -1;
+    margin: 0 0 4px;
+    display: flex;
+    justify-content: center;
+  }
+  .db-station-wrap {
+    position: static;
+    left: auto !important;
+    width: auto;
+    height: auto;
+    margin: 0;
+  }
+  .db-station-float { width: 100%; height: auto; animation: none; }
+  .db-station {
+    width: 100%;
+    height: auto;
+    flex-direction: column;
+    gap: 3px;
+    padding: 8px 4px 7px;
+    border-radius: 12px;
+  }
+  .db-station .nm {
+    position: static;
+    transform: none;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.3;
+    font-size: 10.5px;
+    opacity: 1;
+  }
+  /* 一行放不下「早餐 · 待记录」：拆成两行，去掉中间分隔点，避免换行后落单的「·」 */
+  .db-station .nm-sep { display: none; }
+  .db-station .nm-name, .db-station .nm-val { display: block; }
+  .db-station.now .nm { opacity: 1; }
+  /* 触屏没有 hover：底部时间提示无法触发，隐藏避免占位 */
+  .db-station .ds { display: none; }
+  .db-station:hover { transform: none; }
 }
 </style>

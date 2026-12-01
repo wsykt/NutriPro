@@ -20,6 +20,9 @@ import java.io.IOException;
  * 策略（纯内存，单实例适用）：
  * 1. /api/auth/**（登录/注册/重置密码）→ 按客户端 IP 限流，默认 10 次 / 5 分钟，防爆破。
  * 2. /api/ai/**（LLM 咨询等烧 token 的接口）→ 按用户 ID 限流（无 token 时回退 IP），默认 30 次 / 分钟。
+ * 3. /api/file/**（头像等文件上传）→ 按用户 ID 限流（无 token 时回退 IP），默认 20 次 / 10 分钟。
+ *    2026-10-18 补：单次上传最大 10MB 且直写磁盘，此前完全无限流——认证用户可
+ *    无限刷上传把磁盘打满（上传是有副作用的写操作，比读接口更该限）。
  *
  * 超限返回 HTTP 429。阈值可通过 application.yml 的 health.rate-limit.* 调整。
  */
@@ -42,8 +45,23 @@ public class RateLimitFilter extends OncePerRequestFilter {
     @Value("${health.rate-limit.ai-window-seconds:60}")
     private long aiWindowSeconds;
 
+    @Value("${health.rate-limit.file-max:20}")
+    private int fileMax;
+
+    @Value("${health.rate-limit.file-window-seconds:600}")
+    private long fileWindowSeconds;
+
+    /** 团队任务提交：每用户 6 次 / 分钟（同步执行，比普通咨询更贵） */
+    @Value("${health.rate-limit.team-max:6}")
+    private int teamMax;
+
+    @Value("${health.rate-limit.team-window-seconds:60}")
+    private long teamWindowSeconds;
+
     private volatile RateLimiter authLimiter;
     private volatile RateLimiter aiLimiter;
+    private volatile RateLimiter fileLimiter;
+    private volatile RateLimiter teamLimiter;
 
     public RateLimitFilter(JwtUtil jwtUtil) {
         this.jwtUtil = jwtUtil;
@@ -75,12 +93,39 @@ public class RateLimitFilter extends OncePerRequestFilter {
         return limiter;
     }
 
+    private RateLimiter getFileLimiter() {
+        RateLimiter limiter = fileLimiter;
+        if (limiter == null) {
+            synchronized (this) {
+                if (fileLimiter == null) {
+                    fileLimiter = new RateLimiter(fileMax, fileWindowSeconds * 1000L);
+                }
+                limiter = fileLimiter;
+            }
+        }
+        return limiter;
+    }
+
+    private RateLimiter getTeamLimiter() {
+        RateLimiter limiter = teamLimiter;
+        if (limiter == null) {
+            synchronized (this) {
+                if (teamLimiter == null) {
+                    teamLimiter = new RateLimiter(teamMax, teamWindowSeconds * 1000L);
+                }
+                limiter = teamLimiter;
+            }
+        }
+        return limiter;
+    }
+
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String uri = request.getRequestURI();
-        // 覆盖：登录类、AI 生成/咨询类、文章 AI 生成类（烧 token 的接口）
+        // 覆盖：登录类、AI 生成/咨询类、文件上传类、文章 AI 生成类（烧 token / 写磁盘的接口）
         return !(uri.startsWith("/api/auth/")
                 || uri.startsWith("/api/ai/")
+                || uri.startsWith("/api/file/")
                 || isArticleGenerationPath(uri));
     }
 
@@ -100,10 +145,18 @@ public class RateLimitFilter extends OncePerRequestFilter {
         boolean allowed;
         String key;
 
-        if (uri.startsWith("/api/auth/")) {
+        if (uri.startsWith("/api/ai/team/") && "POST".equalsIgnoreCase(request.getMethod())) {
+            // 团队任务提交：按用户独立限流；GET 状态查询仍走下面的 /api/ai/ 桶
+            key = resolveUserId(request);
+            allowed = getTeamLimiter().tryAcquire(key);
+        } else if (uri.startsWith("/api/auth/")) {
             // 登录类接口：按 IP 限流（无需解析 token）
             key = clientIp(request);
             allowed = getAuthLimiter().tryAcquire(key);
+        } else if (uri.startsWith("/api/file/")) {
+            // 文件上传：优先按用户 ID（登录用户才有上传权限），未认证时回退 IP
+            key = resolveUserId(request);
+            allowed = getFileLimiter().tryAcquire(key);
         } else {
             // AI 类接口：优先按用户 ID（从 Bearer token 解析），未认证时回退 IP
             key = resolveUserId(request);

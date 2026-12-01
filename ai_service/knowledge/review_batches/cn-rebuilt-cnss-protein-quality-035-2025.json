@@ -1,0 +1,1123 @@
+{
+  "ingested": false,
+  "entries": [
+    {
+      "id": "cnss-protein-quality-035-2025-p1-o0-ae4b184f01224bb1",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-quality-035-2025",
+      "source_url": "",
+      "title": "食物蛋白质质量评价技术规范 · PDF第1页",
+      "text": "ICS67.040CCSX04团体标准T/CNSS035—2025食物蛋白质质量评价技术规范Technicalspecificationforevaluationoffoodproteinquality2025-02-28发布2025-02-28实施中国营养学会发布T/CNSS",
+      "content_hash": "ae4b184f01224bb1ae692e6e2bce2a3affb927921e7a5c3feb718d544928ba7d",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820#page=1"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820",
+      "source_page_text_sha256": "42beca478766e2fe8835d4917ac73a795650de9030388d9f380b1994fc90d0ac",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 139
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2025",
+      "source_section": "PDF物理第1页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            1
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        2
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "食物蛋白质质量评价技术参考，保留检测与计算前提，不自动改写业务食物营养数据。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-quality-035-2025-p2-o0-fc0e86f2245c5e42",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-quality-035-2025",
+      "source_url": "",
+      "title": "食物蛋白质质量评价技术规范 · PDF第2页",
+      "text": "T/CNSS035—2025I前言本文件按照GB/T1.1—2020《标准化工作导则第1部分:标准化文件的结构和起草规则》的规定起草。请注意本文件的某些内容可能涉及专利。本文件的发布机构不承担识别专利的责任。本文件由中国营养学会提出并归口。本文件起草单位:中国疾病预防控制中心营养与健康所、中国营养学会、国家食品安全风险评估中心、中山大学、雀巢(中国)有限公司、安利(中国)日用品有限公司、珍奥双迪(大连)健康产业管理集团、汤臣倍健股份有限公司、安徽天凯生物科技有限公司。本文件主要起草人:李敏、韩军花、李湖中、吴文璇、朱惠莲、高丽娟、罗蓉、王为、曾峥、黄远英、周瑾、高超、李耕华、马长宏、陈笑云。T/CNSS",
+      "content_hash": "fc0e86f2245c5e4297f9c4e8844f0d75c635642805289fcbf532dfcf9996b674",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820#page=2"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820",
+      "source_page_text_sha256": "e319017d7ef42f9776df449edd39bd3310051bee5b129aed080e103a967bd804",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 305
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2025",
+      "source_section": "PDF物理第2页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            2
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        1,
+        3
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "食物蛋白质质量评价技术参考，保留检测与计算前提，不自动改写业务食物营养数据。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-quality-035-2025-p3-o0-4b3544fb12a02300",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-quality-035-2025",
+      "source_url": "",
+      "title": "食物蛋白质质量评价技术规范 · PDF第3页",
+      "text": "T/CNSS035—20251食物蛋白质质量评价技术规范1范围本文件规定了各类食品及原料的蛋白质质量评价方法。本文件适用于各类食品及原料、膳食等的蛋白质质量评价。2规范性引用文件本文件没有规范性引用文件。3术语和定义下列术语和定义适用于本文件。3.1蛋白质protein以氨基酸为基本单位,通过肽键连接起来的一类含氮大分子有机化合物,是人体必需的一类宏量营养素。3.2氨基酸aminoacid同时含有一个或多个氨基和羧基的有机化合物。注:氨基酸是组成蛋白质的基本结构单位。3.3必需氨基酸essentialaminoacid;EAA人体内不能合成或合成速度不能满足机体需要,必须从食物中直接获得的氨基酸。注:人体的9种必需氨基酸包括赖氨酸、色氨酸、苯丙氨酸、蛋氨酸、苏氨酸、异亮氨酸、亮氨酸、缬氨酸和组氨酸。3.4食物蛋白质质量foodproteinquality食物蛋白质被消化吸收后,满足人体对必需氨基酸生理需要量的程度。3.5蛋白质消化率proteindigestibility在消化道内被吸收的蛋白质占摄入蛋白质的百分比。注:蛋白质消化率是反映食物蛋白质在消化道内被分解和吸收程度的一项指标。包括蛋白质真消化率和蛋白质表观消化率。T/CNSS",
+      "content_hash": "4b3544fb12a023008269b136181493b6ad9017c60e7824d2e1115a3bfaf78be7",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820#page=3"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820",
+      "source_page_text_sha256": "5b6c28de5d01f5867c5f47b1b8a9f4649e0c7401d338ec775e2f62868d5aeedb",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 525
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2025",
+      "source_section": "PDF物理第3页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            3
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        2,
+        4
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "食物蛋白质质量评价技术参考，保留检测与计算前提，不自动改写业务食物营养数据。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-quality-035-2025-p4-o0-d0fd490962236f90",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-quality-035-2025",
+      "source_url": "",
+      "title": "食物蛋白质质量评价技术规范 · PDF第4页",
+      "text": "T/CNSS035—202523.6蛋白质真消化率trueproteindigestibility在考虑粪代谢氮时,消化道内被吸收的蛋白质占摄入蛋白质的百分比。注:计算公式见式(1)。蛋白质真消化率(%)=摄入氮−(粪氮−粪代谢氮)摄入氮×100%.......................................1式中:摄入氮——食物中的氮含量;粪氮——粪便中的氮含量;粪代谢氮——完全不摄入蛋白质时,粪中的含氮量。3.7氨基酸评分aminoacidscore;AAS将被测食物蛋白质的必需氨基酸组成与参考氨基酸评分模式进行比较,计算每种必需氨基酸的分值,以最低值作为被测食物蛋白质的AAS值。注:计算公式见式(2)。AAS=每克被测食物蛋白质中某种必需氨基酸含量(mg)参考氨基酸评分模式中每克蛋白质中该必需氨基酸含量(mg)....................................23.8蛋白质消化率校正的氨基酸评分proteindigestibilitycorrectedaminoacidscore;PDCAAS食物蛋白质的氨基酸评分(AAS)与其蛋白质真消化率的乘积。注:计算公式见式(3)。",
+      "content_hash": "d0fd490962236f90e5eda1feb0d8ce1f540060b171d27e9d6fe033a5e1d9343f",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820#page=4"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820",
+      "source_page_text_sha256": "0f7131f53efc40e7809024692d20d149d37badb35364207e968fc234d8d17e74",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 516
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2025",
+      "source_section": "PDF物理第4页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            4
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        3,
+        5
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "食物蛋白质质量评价技术参考，保留检测与计算前提，不自动改写业务食物营养数据。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-quality-035-2025-p4-o516-b2a0a8e6414aa437",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-quality-035-2025",
+      "source_url": "",
+      "title": "食物蛋白质质量评价技术规范 · PDF第4页",
+      "text": "PDCAAS=AAS×蛋白质真消化率(%).........................................................33.9回肠氨基酸真消化率trueilealaminoaciddigestibility在考虑肠道内源性氨基酸时,回肠末端被消化吸收的氨基酸占摄入氨基酸的百分比。注:计算公式见式(4)。回肠氨基酸真消化率(%)=摄入氨基酸−(回肠氨基酸排泄量−肠道内源性氨基酸)摄入氨基酸×100%.....................4式中:摄入氨基酸——食物中的氨基酸含量;回肠氨基酸排泄量——回肠末端食糜的氨基酸含量;肠道内源性氨基酸——完全不摄入蛋白质时,回肠末端食糜的氨基酸含量。3.10可消化必需氨基酸评分digestibleindispensableaminoacidscore;DIAAST/CNSS",
+      "content_hash": "b2a0a8e6414aa4378faea9100ff06fc978883fe60fb778205a7e9bdca06b475f",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820#page=4"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820",
+      "source_page_text_sha256": "0f7131f53efc40e7809024692d20d149d37badb35364207e968fc234d8d17e74",
+      "normalized_page_offsets": {
+        "start": 516,
+        "end": 896
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2025",
+      "source_section": "PDF物理第4页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            4
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        3,
+        5
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "食物蛋白质质量评价技术参考，保留检测与计算前提，不自动改写业务食物营养数据。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-quality-035-2025-p5-o0-60f2724bd715f570",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-quality-035-2025",
+      "source_url": "",
+      "title": "食物蛋白质质量评价技术规范 · PDF第5页",
+      "text": "T/CNSS035—20253每克被测食物蛋白质中可消化的必需氨基酸含量与参考氨基酸评分模式进行比较,计算每种必需氨基酸的分值,以最低值作为被测食物蛋白质的DIAAS值。注:计算公式见式(5)。DIAAS=每克被测食物蛋白质中某种可消化的必需氨基酸含量(mg)参考氨基酸评分模式中每克蛋白质中该必需氨基酸含量(mg)×100..............................5式中:可消化的必需氨基酸含量——被测食物中必需氨基酸含量与其回肠氨基酸真消化率的乘积。4食物蛋白质质量评价方法4.1PDCAAS评分法4.1.1食物蛋白质和氨基酸含量的测定采用国家标准,无国家标准可参考行业标准或权威方法。4.1.2单一蛋白质来源食物4.1.2.1食物蛋白质氨基酸评分(AAS)根据参考氨基酸评分模式(表1),按式(2)计算被测食物蛋白质的AAS值,以最低值作为被测食物蛋白质的AAS值。",
+      "content_hash": "60f2724bd715f570dc80f73fa4c82bbdd54f4906a9da59d1a79870af20f3ab61",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820#page=5"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820",
+      "source_page_text_sha256": "3517be9239703d35daf43421338fe66de6568e4175eeb2772fff7a1ec60561fe",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 395
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2025",
+      "source_section": "PDF物理第5页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            5
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        4,
+        6
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "食物蛋白质质量评价技术参考，保留检测与计算前提，不自动改写业务食物营养数据。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-quality-035-2025-p5-o395-a860bd92332c4401",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-quality-035-2025",
+      "source_url": "",
+      "title": "食物蛋白质质量评价技术规范 · PDF第5页",
+      "text": "表1参考氨基酸评分模式单位为毫克每克蛋白质种类年龄/岁<0.50.5~1~3~15~18~组氨酸212018161615异亮氨酸553231303030亮氨酸966663616059赖氨酸695752484745蛋氨酸+半胱氨酸332725232322苯丙氨酸+酪氨酸945246414038苏氨酸443127252423色氨酸178.57.06.66.36.0缬氨酸5543414040394.1.2.2食物蛋白质PDCAAS值T/CNSS",
+      "content_hash": "a860bd92332c4401ae65b1600cfe6f370bb8e553ac272801a127f20d36a61ca2",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820#page=5"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820",
+      "source_page_text_sha256": "3517be9239703d35daf43421338fe66de6568e4175eeb2772fff7a1ec60561fe",
+      "normalized_page_offsets": {
+        "start": 395,
+        "end": 616
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2025",
+      "source_section": "PDF物理第5页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            5
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        4,
+        6
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "食物蛋白质质量评价技术参考，保留检测与计算前提，不自动改写业务食物营养数据。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-quality-035-2025-p6-o0-346258bb122ee528",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-quality-035-2025",
+      "source_url": "",
+      "title": "食物蛋白质质量评价技术规范 · PDF第6页",
+      "text": "T/CNSS035—20254已知被测食物蛋白质真消化率,按4.1.2.1计算食物蛋白质AAS值,再按式(3)计算被测食物蛋白质PDCAAS值。考虑食品加工对蛋白质质量的影响或者缺乏被测食物蛋白质真消化率的数据时,可采用动物实验测定被测食物蛋白质真消化率,再按上述方法计算PDCAAS值。单一蛋白质来源食物的PDCAAS值的计算举例见附录A的表A.1。4.1.3混合蛋白质来源食物对于两种及两种以上蛋白质来源的食物,如果不考虑食品加工对蛋白质质量的影响,可根据被测食物中不同来源蛋白质真消化率,按以下步骤计算被测食物蛋白质PDCAAS值。a)按式(6)~式(8)计算混合食物中加权平均蛋白质真消化率。每种蛋白质来源的食物中可消化蛋白质含量(g)=食物蛋白质含量(g)×该种食物的蛋白质真消化率(%)........................6混合食物中可消化蛋白质总量(g)=Σ每种蛋白质来源的食物中可消化蛋白质含量(g)......7混合食物中加权平均蛋白质真消化率(%)=混合食物中可消化蛋白质总量(g)混合食物中蛋白质总量(g)×100%......8b)采用可消化蛋白质含量和可消化氨基酸含量,按式(9)~式(12)计算混合食物中蛋白质AAS值(以赖氨酸为例)。",
+      "content_hash": "346258bb122ee528ff2bb42407fb64094401ab81ea0f7e44a041809975fd1117",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820#page=6"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820",
+      "source_page_text_sha256": "869a40cdaf66c1e9e401f163e21e8e0edc487e5cf239f5a306c3d52554e714af",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 538
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2025",
+      "source_section": "PDF物理第6页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            6
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        5,
+        7
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "食物蛋白质质量评价技术参考，保留检测与计算前提，不自动改写业务食物营养数据。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-quality-035-2025-p6-o538-e0848e7767ce6111",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-quality-035-2025",
+      "source_url": "",
+      "title": "食物蛋白质质量评价技术规范 · PDF第6页",
+      "text": "每种蛋白质来源的食物中可消化赖氨酸含量(mg)=食物赖氨酸含量(mg/g蛋白质)×该种食物的可消化蛋白质含量(g).....................9混合食物中可消化赖氨酸总量(mg)=Σ每种蛋白质来源的食物中可消化赖氨酸含量(mg)......10每克混合食物蛋白质中可消化赖氨酸含量(mg)=混合食物中可消化赖氨酸总量(mg)混合食物中可消化蛋白质总量(g).........11AAS(赖氨酸)=每克混合食物蛋白质中可消化赖氨酸含量(mg)参考氨基酸评分模式中每克蛋白质中赖氨酸含量(mg)..................12同理,按上述方法计算其他必需氨基酸的AAS值,以最低值作为被测食物蛋白质的AAS值。c)按式(13)计算混合食物蛋白质PDCAAS值。PDCAAS(混合)=混合食物中蛋白质AAS值×混合食物中加权平均蛋白质真消化率(%).........13考虑食品加工对蛋白质质量的影响或者缺乏被测食物中不同蛋白质真消化率的数据时,可采用动物实验测定被测食物蛋白质真消化率,再按上述方法计算被测食物蛋白质PDCAAS值。混合蛋白质来源食物的PDCAAS值的计算举例见附录A的表A.2。4.1.4基于PDCAAS评分的蛋白质质量评价标准T/CNSS",
+      "content_hash": "e0848e7767ce6111e9ccdcb289bf81382b20dbdeb068316a12af700ffede52e2",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820#page=6"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820",
+      "source_page_text_sha256": "869a40cdaf66c1e9e401f163e21e8e0edc487e5cf239f5a306c3d52554e714af",
+      "normalized_page_offsets": {
+        "start": 538,
+        "end": 1076
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2025",
+      "source_section": "PDF物理第6页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            6
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        5,
+        7
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "食物蛋白质质量评价技术参考，保留检测与计算前提，不自动改写业务食物营养数据。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-quality-035-2025-p7-o0-b302be519ba4493f",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-quality-035-2025",
+      "source_url": "",
+      "title": "食物蛋白质质量评价技术规范 · PDF第7页",
+      "text": "T/CNSS035—20255当PDCASS计算值超过1时记为1,即PDCAAS最高值为1。被测食物蛋白质的PDCAAS值越接近1,表明该食物的蛋白质质量越高。4.2DIAAS评分法4.2.1食物蛋白质和氨基酸含量的测定采用国家标准,无国家标准可参考行业标准或权威方法。4.2.2单一蛋白质来源食物已知被测食物回肠必需氨基酸真消化率,结合参考氨基酸评分模式(表1),按式(5)计算被测食物蛋白质DIAAS值。考虑食品加工对蛋白质质量的影响或者缺乏被测食物回肠必需氨基酸真消化率的数据时,可采用动物实验、稳定同位素示踪技术等方法测定被测食物回肠必需氨基酸真消化率,按式(5)计算被测食物蛋白质DIAAS值。单一蛋白质来源食物的DIAAS值的计算举例见附录A的表A.3。4.2.3混合蛋白质来源食物对于两种及两种以上蛋白质来源的食物,如果不考虑食品加工对蛋白质质量的影响,可根据被测食物中不同来源蛋白质的回肠必需氨基酸真消化率数据,按式(14)~式(17)计算公式计算被测食物蛋白质DIAAS值(以赖氨酸为例)。",
+      "content_hash": "b302be519ba4493fb9da41e30217085442bbed72a17a7dccd95bc0f573f5caf2",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820#page=7"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820",
+      "source_page_text_sha256": "dde2543cacb6a823be18ec859fbee5447d780714a7a387ce27b984b6675d7779",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 454
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2025",
+      "source_section": "PDF物理第7页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            7
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        6,
+        8
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "食物蛋白质质量评价技术参考，保留检测与计算前提，不自动改写业务食物营养数据。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-quality-035-2025-p7-o454-35a803cc6b4d3c19",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-quality-035-2025",
+      "source_url": "",
+      "title": "食物蛋白质质量评价技术规范 · PDF第7页",
+      "text": "每种蛋白质来源的食物中可消化赖氨酸含量(mg)=食物赖氨酸含量(mg)×该种食物的回肠赖氨酸真消化率(%)..................14混合食物中可消化赖氨酸总量(mg)=Σ每种蛋白质来源的食物中可消化赖氨酸含量(mg)......15每克混合食物蛋白质中可消化赖氨酸含量(mg)=混合食物中可消化赖氨酸总量(mg)混合食物中蛋白质总量(g).........16DIAAS(赖氨酸)=每克混合食物蛋白质中可消化赖氨酸含量(mg)参考氨基酸评分模式中每克蛋白质中赖氨酸含量(mg)×100............17同理,按上述方法计算其他必需氨基酸的DIAAS值,以最低值作为被测食物蛋白质的DIAAS值。考虑食品加工对蛋白质质量的影响或者缺乏被测食物回肠必需氨基酸真消化率的数据时,可采用动物实验、稳定同位素示踪技术等方法测定被测食物回肠必需氨基酸真消化率,按式(5)计算被测食物蛋白质DIAAS值。无论单一蛋白质来源还是混合蛋白质来源的食物,DIAAS评分分为三个年龄段,小于0.5岁、0.5岁到小于3岁、3岁及以上,分别对应选择参考氨基酸评分模式(表1)中“<0.5”“0.5~”“3~”进行评分。混合蛋白质来源食物的DIAAS值的计算举例见附录A的表A.4。T/CNSS",
+      "content_hash": "35a803cc6b4d3c19ab0d9f991e301baf659583017f14c3f3375a736c121261c8",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820#page=7"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820",
+      "source_page_text_sha256": "dde2543cacb6a823be18ec859fbee5447d780714a7a387ce27b984b6675d7779",
+      "normalized_page_offsets": {
+        "start": 454,
+        "end": 999
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2025",
+      "source_section": "PDF物理第7页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            7
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        6,
+        8
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "食物蛋白质质量评价技术参考，保留检测与计算前提，不自动改写业务食物营养数据。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-quality-035-2025-p8-o0-2acf25a73e45bb30",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-quality-035-2025",
+      "source_url": "",
+      "title": "食物蛋白质质量评价技术规范 · PDF第8页",
+      "text": "T/CNSS035—202564.2.4基于DIAAS评分的蛋白质质量评价标准被测食物蛋白质的DIAAS值越高,表明该食物的蛋白质质量越高。当混合蛋白质来源食物的DIAAS计算值超过100时记为100。常见食物PDCAAS值和DIAAS值见附录B。T/CNSS",
+      "content_hash": "2acf25a73e45bb30cf27916b1d9169c23fbe8e97f24d3b2e3697566e20650903",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820#page=8"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820",
+      "source_page_text_sha256": "cbd646b058a4d60e15e004369ea486ed5f192ae8f7ce10c1b04b3e63a66b6c13",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 130
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2025",
+      "source_section": "PDF物理第8页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            8
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        7,
+        9
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "食物蛋白质质量评价技术参考，保留检测与计算前提，不自动改写业务食物营养数据。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-quality-035-2025-p9-o0-269224edb7ca9f0f",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-quality-035-2025",
+      "source_url": "",
+      "title": "食物蛋白质质量评价技术规范 · PDF第9页",
+      "text": "T/CNSS035—20257附录A(资料性)食物蛋白质PDCAAS值和DIAAS值计算举例单一蛋白质来源食物的PDCAAS值的计算举例见表A.1。表A.1单一蛋白质来源食物的PDCAAS值的计算举例食物名称蛋白质真消化率/%氨基酸评分PDCAAS酪蛋白991.191.00鸡蛋蛋白1001.191.00牛肉980.940.92豌豆粉880.790.69大豆浓缩蛋白951.040.99大豆分离蛋白980.940.92全麦910.440.40T/CNSS",
+      "content_hash": "269224edb7ca9f0f0afa6c1e3633efcb2f0fa19fbd59c7f1c8b5db93999c4fce",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820#page=9"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820",
+      "source_page_text_sha256": "cd00d4b5fbf22ecf264ae6454899fcbb985a9572afbebd7d99ee310092fb756e",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 227
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2025",
+      "source_section": "PDF物理第9页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            9
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        8,
+        10
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "食物蛋白质质量评价技术参考，保留检测与计算前提，不自动改写业务食物营养数据。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-quality-035-2025-p10-o0-b0739fa16c9d3514",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-quality-035-2025",
+      "source_url": "",
+      "title": "食物蛋白质质量评价技术规范 · PDF第10页",
+      "text": "T/CNSS035—20258混合蛋白质来源食物的PDCAAS值的计算举例见表A.2。表A.2混合蛋白质来源食物的PDCAAS值的计算举例食物名称含量混合食物中可消化氨基酸含量—质量蛋白质赖氨酸含硫氨基酸苏氨酸色氨酸蛋白质真消化率可消化蛋白质含量混合食物蛋白质含量赖氨酸含硫氨基酸苏氨酸色氨酸gg/100gmg/g蛋白质%ggmgABCDEFGP=A×B×G/100Q=A×B/100P×CP×DP×EP×F小麦40013253530110.8544.252.01105.01547.01326.0486.2鹰嘴豆10022702542130.8017.622.01232.0440.0739.2228.8奶粉3534803037120.9511.311.9904.4339.2418.3135.7合计———————73.185.93241.42326.22483.5850.7氨基酸(mg/g蛋白质)(每种可消化氨基酸的总量/可消化蛋白质总量)44.331.834.011.6加权平均蛋白质真消化率(P/Q):0.85年龄组(岁)评分模式:mg/g蛋白质—混合食物的氨基酸评分PDCAAS:AAS最低值×加权平均蛋白质真消化率赖氨酸含硫氨基酸苏氨酸色氨酸赖氨酸含硫氨基酸苏氨酸色氨酸—<0.569334417.00.640.960.770.680.55(赖氨酸)0.5~5727318.50.781",
+      "content_hash": "b0739fa16c9d351469cb594970b03d48067d0af0a7d5136ae9b123a05fe44ed9",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820#page=10"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820",
+      "source_page_text_sha256": "a3efa54f1835d7a13073fc7d13355ec5ace011c2088a63a996bf483381f86277",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 600
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2025",
+      "source_section": "PDF物理第10页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            10
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        9,
+        11
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "食物蛋白质质量评价技术参考，保留检测与计算前提，不自动改写业务食物营养数据。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-quality-035-2025-p10-o600-c9c43080da6462c6",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-quality-035-2025",
+      "source_url": "",
+      "title": "食物蛋白质质量评价技术规范 · PDF第10页",
+      "text": ".181.101.370.66(赖氨酸)1~5225277.00.851.271.261.660.73(赖氨酸)3~4823256.60.921.381.361.760.79(赖氨酸)T/CNSS",
+      "content_hash": "c9c43080da6462c6b5feada0d1bcdd850264f0ec12340ea0e90ced0e0b0a4079",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820#page=10"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820",
+      "source_page_text_sha256": "a3efa54f1835d7a13073fc7d13355ec5ace011c2088a63a996bf483381f86277",
+      "normalized_page_offsets": {
+        "start": 600,
+        "end": 698
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2025",
+      "source_section": "PDF物理第10页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            10
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        9,
+        11
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "食物蛋白质质量评价技术参考，保留检测与计算前提，不自动改写业务食物营养数据。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-quality-035-2025-p11-o0-f15292e4cfa3b3bb",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-quality-035-2025",
+      "source_url": "",
+      "title": "食物蛋白质质量评价技术规范 · PDF第11页",
+      "text": "T/CNSS035—20259单一蛋白质来源食物的DIAAS值的计算举例见表A.3。表A.3单一蛋白质来源食物的DIAAS值的计算举例食物名称含量回肠氨基酸真消化率可消化必需氨基酸含量—质量蛋白质赖氨酸含硫氨基酸苏氨酸色氨酸赖氨酸含硫氨基酸苏氨酸色氨酸赖氨酸含硫氨基酸苏氨酸色氨酸gg/100gmg/g蛋白质%mgABCDEFGHIJC×GD×HE×IF×J奶粉10028783544130.950.940.900.9074.132.939.611.7年龄组(岁)评分模式(mg/g蛋白质)—DIAAS(必需氨基酸)DIAAS赖氨酸含硫氨基酸苏氨酸色氨酸赖氨酸含硫氨基酸苏氨酸色氨酸—<0.569334417.01.071.000.900.6969(色氨酸)0.5~5727318.51.301.221.281.38122(含硫氨基酸)3~4823256.61.541.431.581.77143(含硫氨基酸)T/CNSS",
+      "content_hash": "f15292e4cfa3b3bbe042c58fd3010449afb2947779d2da4f8705694b10f92668",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820#page=11"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820",
+      "source_page_text_sha256": "4c11f4f234cf433c8addc0fd7644b9cfdf2d0f12a29e499ccf3525765ab572bd",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 411
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2025",
+      "source_section": "PDF物理第11页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            11
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        10,
+        12
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "食物蛋白质质量评价技术参考，保留检测与计算前提，不自动改写业务食物营养数据。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-quality-035-2025-p12-o0-9137b7fff201e1d6",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-quality-035-2025",
+      "source_url": "",
+      "title": "食物蛋白质质量评价技术规范 · PDF第12页",
+      "text": "T/CNSS035—202510混合蛋白质来源食物的DIAAS值的计算举例见表A.4。表A.4混合蛋白质来源食物的DIAAS值的计算举例食物名称含量回肠氨基酸真消化率混合食物中可消化必需氨基酸含量—质量蛋白质赖氨酸含硫氨基酸苏氨酸色氨酸赖氨酸含硫氨基酸苏氨酸色氨酸混合食物蛋白质含量赖氨酸含硫氨基酸苏氨酸色氨酸gg/100gmg/g蛋白质%gmgABCDEFGHIJQ=A×B/100Q×C×GQ×D×HQ×E×IQ×F×J小麦40011283829120.820.8950.860.9144.01010.21496.41097.4480.5豌豆1002171253790.790.690.730.6621.01177.9362.3567.2124.7奶粉3528783544130.950.940.900.909.8726.2322.4388.1114.7合计535—————————75.02914.32181.12052.7719.9氨基酸(mg/g蛋白质)(每种可消化必需氨基酸的总量/蛋白质总量)39.029.227.49.6年龄组(岁)评分模式(mg/g蛋白质)—DIAAS(必需氨基酸)DIAAS赖氨酸含硫氨基酸苏氨酸色氨酸赖氨酸含硫氨基酸苏氨酸色氨酸—<0.569334417.00.560.880.620.5756(赖氨酸)0.5~5727318.50.681.080.891.13",
+      "content_hash": "9137b7fff201e1d6b3cc44d8096d145d70600d7bb5f47eb0a59044f0aeab0a3d",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820#page=12"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820",
+      "source_page_text_sha256": "04f092e3b608d3ec1b7288a7f0df2fbb9fb4d41ee64878992464753eaa197799",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 600
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2025",
+      "source_section": "PDF物理第12页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            12
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        11,
+        13
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "食物蛋白质质量评价技术参考，保留检测与计算前提，不自动改写业务食物营养数据。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-quality-035-2025-p12-o600-a39af271222c513d",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-quality-035-2025",
+      "source_url": "",
+      "title": "食物蛋白质质量评价技术规范 · PDF第12页",
+      "text": "68(赖氨酸)3~4823256.60.811.271.101.4681(赖氨酸)T/CNSS",
+      "content_hash": "a39af271222c513dd58398a3116ca23f4d76bd406346ac4a50fe09e8625da570",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820#page=12"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820",
+      "source_page_text_sha256": "04f092e3b608d3ec1b7288a7f0df2fbb9fb4d41ee64878992464753eaa197799",
+      "normalized_page_offsets": {
+        "start": 600,
+        "end": 647
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2025",
+      "source_section": "PDF物理第12页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            12
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        11,
+        13
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "食物蛋白质质量评价技术参考，保留检测与计算前提，不自动改写业务食物营养数据。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-quality-035-2025-p13-o0-eaa427eb180a68e0",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-quality-035-2025",
+      "source_url": "",
+      "title": "食物蛋白质质量评价技术规范 · PDF第13页",
+      "text": "T/CNSS035—202511附录B(资料性)常见食物PDCAAS值和DIAAS值常见食物PDCAAS值和DIAAS值见表B.1。表B.1常见食物PDCAAS值和DIAAS值蛋白质来源食物名称PDCAASDIAAS动物来源牛奶浓缩蛋白1.00118全脂牛奶1.00114鸡蛋蛋白1.00113乳清分离蛋白1.00109乳清浓缩蛋白1.0097.3脱脂牛奶1.00—酪蛋白1.00131牛肉0.92~1.00111.6鸡肉0.92~1.00—植物来源大豆粉0.9389大豆分离蛋白0.92~1.0090~92豌豆浓缩蛋白0.8666~82.2鹰嘴豆0.52~0.7467~83豌豆粉0.69—燕麦(煮熟)0.6754.2黑豆(煮熟)0.6559豌豆(煮熟)0.6057.9稻米0.44~0.5747~57麸皮0.5341.1花生粉0.52—花生(烤)0.5143.4花生酱0.4546小麦0.35~0.5440.2~43注:常见食物PDCAAS值和DIAAS值来源于文献资料,鉴于不同食物来源和加工工艺等因素可能对蛋白质质量产生显著影响,因此以上数值仅供参考。实际应用中,鼓励参考本文件的方法进行评价。T/CNSS",
+      "content_hash": "eaa427eb180a68e07b84a5be3e0fd673e5064b816098c4f2dd7d1acf4242ad2a",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820#page=13"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820",
+      "source_page_text_sha256": "fe7352ee93f6aa6c725816914fcde4caa1e4ce5b9bbef147480d7bb7ba1ec732",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 507
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2025",
+      "source_section": "PDF物理第13页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            13
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        12,
+        14
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "食物蛋白质质量评价技术参考，保留检测与计算前提，不自动改写业务食物营养数据。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-quality-035-2025-p14-o0-c4f54448aedc056c",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-quality-035-2025",
+      "source_url": "",
+      "title": "食物蛋白质质量评价技术规范 · PDF第14页",
+      "text": "T/CNSS035—202512参考文献[1]FAO/WHOExpertConsultation.Proteinqualityevaluation.FAOFoodNutrPap.1991(51):1-66.[2]WHO/FAO/UNUExpertConsultation.Proteinandaminoacidrequirementsinhumannutrition.WorldHealthOrganTechRepSer.2007(935):1-265.[3]FAOExpertConsultation.Dietaryproteinqualityevaluationinhumannutrition.FAOFoodNutrPap.2013(92):1-66.T/CNSS",
+      "content_hash": "c4f54448aedc056c3ca7a5ceb943f70090f633244aee2740a764b7e535437615",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820#page=14"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "4866aac3903bbe414dff0046b8f1cc836668c7d5752c367b2a7e18dca41c3820",
+      "source_page_text_sha256": "1f44c8ae48a3c08c599225eb5f641278b2efd1ad4738f8d9bbce4713d05cddaf",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 335
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2025",
+      "source_section": "PDF物理第14页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            14
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        13
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "食物蛋白质质量评价技术参考，保留检测与计算前提，不自动改写业务食物营养数据。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    }
+  ]
+}

@@ -16,7 +16,15 @@ import json
 import logging
 from typing import Any, Dict, List, Optional
 
+from context import truncate_at_sentence
+
 logger = logging.getLogger(__name__)
+
+# LLM 深度校验的输入预算（字符）。句子级截断（truncate_at_sentence）替代裸 [:N]：
+# 硬切会从句中切断，且校验组件看到的文本与模型侧不一致时"校验"就没有意义 ——
+# 这正是 context 层收口时立的规矩（见 ../../docs/archive/AI_NATIVE.md 阶段 2.5）。
+_FACT_KB_CHARS = 600
+_FACT_ANSWER_CHARS = 1000
 
 
 # 绝对化/夸大用语（AI 幻觉高发点）
@@ -139,11 +147,13 @@ class FactChecker:
         if not self.llm:
             return {"passed": True, "issues": [], "severity": "low",
                     "note": "无LLM，跳过深度校验"}
+        kb_text, _ = truncate_at_sentence(kb_context, _FACT_KB_CHARS)
+        answer_text, _ = truncate_at_sentence(text, _FACT_ANSWER_CHARS)
         prompt = (
             "你是医学事实核查员。请检查以下健康回答是否存在事实错误、夸大或误导。\n"
             "只回答JSON：{\"issues\": [{\"type\":\"...\", \"severity\":\"low|medium|high\", "
             "\"message\":\"...\"}], \"passed\": true/false}\n\n"
-            f"【知识库参考】{kb_context[:600]}\n\n【待核查回答】{text[:1000]}\n"
+            f"【知识库参考】{kb_text}\n\n【待核查回答】{answer_text}\n"
         )
         original_mode = getattr(self.llm, "_mode", "cloud")
         try:

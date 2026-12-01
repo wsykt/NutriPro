@@ -87,6 +87,9 @@ export const RECIPE_TAGS = [
   '低GI',
   '高蛋白',
   '均衡',
+  // 2026-10-18：菜谱库已有 8 道菜带「高血压」标签（凉拌黄瓜、白灼菜心…），
+  // 但标签白名单里没有它 → 这些菜永远筛不出来，补上。
+  '高血压',
 ] as const
 
 export const RECIPE_PERSONA_TAGS = [

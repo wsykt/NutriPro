@@ -10,3 +10,11 @@ pydantic>=2.5.0
 loguru>=0.7.2
 python-dotenv>=1.0.0
 markdown>=3.5.0
+# Windows 没有系统 IANA 时区库，zoneinfo 需要这个纯数据包；
+# 缺它会令 tests/unit/test_reminders.py 在收集阶段 ZoneInfoNotFoundError，
+# 提醒链路（proactive/reminders）也就无法在 Windows 上验证。Linux 容器有系统库时可不装。
+tzdata>=2024.1
+# PDF 原件重建（kb_forge/source_rebuild.py、scripts/import_pdf_to_kb.py、
+# scripts/batch_import_pdfs.py 都 import 了它）。2026-10-26 之前漏声明，
+# 导致 test_source_rebuild 在干净环境里直接 ModuleNotFoundError。
+PyPDF2>=3.0.0

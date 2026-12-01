@@ -1,0 +1,355 @@
+{
+  "schema_version": "1.0",
+  "kind": "design_example_not_installed",
+  "team_name": "知衡",
+  "role_count": 16,
+  "default_enabled": false,
+  "roles": [
+    {
+      "role_id": "chief",
+      "display_name": "知衡·总协调",
+      "department": "协调",
+      "can_delegate": true,
+      "delegation_mode": "validated_plan_proposal_only",
+      "tool_allowlist": [
+        "workflow_catalog_read",
+        "task_status_read",
+        "delegation_propose"
+      ],
+      "prompt_file": "runtime/chief.md",
+      "enabled": false,
+      "approval_authority": false,
+      "direct_commit_authority": false,
+      "profile_ref": "route",
+      "model_call_policy": "only_when_semantic_reasoning_needed; deterministic_tools_first"
+    },
+    {
+      "role_id": "consult",
+      "display_name": "健康服务顾问",
+      "department": "用户服务",
+      "can_delegate": false,
+      "delegation_mode": "none",
+      "tool_allowlist": [
+        "knowledge_search_for_purpose",
+        "subject_snapshot_read"
+      ],
+      "prompt_file": "runtime/consult.md",
+      "enabled": false,
+      "approval_authority": false,
+      "direct_commit_authority": false,
+      "profile_ref": "write",
+      "model_call_policy": "only_when_semantic_reasoning_needed; deterministic_tools_first"
+    },
+    {
+      "role_id": "context",
+      "display_name": "上下文专员",
+      "department": "用户服务",
+      "can_delegate": false,
+      "delegation_mode": "none",
+      "tool_allowlist": [
+        "subject_snapshot_read",
+        "relevant_memory_read",
+        "conversation_index_read"
+      ],
+      "prompt_file": "runtime/context.md",
+      "enabled": false,
+      "approval_authority": false,
+      "direct_commit_authority": false,
+      "profile_ref": "extract",
+      "model_call_policy": "only_when_semantic_reasoning_needed; deterministic_tools_first"
+    },
+    {
+      "role_id": "intake",
+      "display_name": "记录专员",
+      "department": "用户服务",
+      "can_delegate": false,
+      "delegation_mode": "none",
+      "tool_allowlist": [
+        "food_catalog_search",
+        "portion_parse",
+        "activity_catalog_read",
+        "action_proposal_build"
+      ],
+      "prompt_file": "runtime/intake.md",
+      "enabled": false,
+      "approval_authority": false,
+      "direct_commit_authority": false,
+      "profile_ref": "extract",
+      "model_call_policy": "only_when_semantic_reasoning_needed; deterministic_tools_first"
+    },
+    {
+      "role_id": "nutrition",
+      "display_name": "营养分析师",
+      "department": "用户服务",
+      "can_delegate": false,
+      "delegation_mode": "none",
+      "tool_allowlist": [
+        "nutrition_snapshot_compute",
+        "coverage_read",
+        "snapshot_version_read"
+      ],
+      "prompt_file": "runtime/nutrition.md",
+      "enabled": false,
+      "approval_authority": false,
+      "direct_commit_authority": false,
+      "profile_ref": "extract",
+      "model_call_policy": "only_when_semantic_reasoning_needed; deterministic_tools_first"
+    },
+    {
+      "role_id": "diet_plan",
+      "display_name": "饮食方案助理",
+      "department": "用户服务",
+      "can_delegate": false,
+      "delegation_mode": "none",
+      "tool_allowlist": [
+        "food_catalog_search",
+        "constraint_check_preview",
+        "approved_guidance_read"
+      ],
+      "prompt_file": "runtime/diet_plan.md",
+      "enabled": false,
+      "approval_authority": false,
+      "direct_commit_authority": false,
+      "profile_ref": "write",
+      "model_call_policy": "only_when_semantic_reasoning_needed; deterministic_tools_first"
+    },
+    {
+      "role_id": "exercise",
+      "display_name": "运动生活助理",
+      "department": "用户服务",
+      "can_delegate": false,
+      "delegation_mode": "none",
+      "tool_allowlist": [
+        "activity_records_read",
+        "approved_guidance_read",
+        "activity_plan_preview"
+      ],
+      "prompt_file": "runtime/exercise.md",
+      "enabled": false,
+      "approval_authority": false,
+      "direct_commit_authority": false,
+      "profile_ref": "write",
+      "model_call_policy": "only_when_semantic_reasoning_needed; deterministic_tools_first"
+    },
+    {
+      "role_id": "research",
+      "display_name": "证据研究员",
+      "department": "内容与知识",
+      "can_delegate": false,
+      "delegation_mode": "none",
+      "tool_allowlist": [
+        "knowledge_search_for_purpose",
+        "source_artifact_read",
+        "allowlisted_literature_read"
+      ],
+      "prompt_file": "runtime/research.md",
+      "enabled": false,
+      "approval_authority": false,
+      "direct_commit_authority": false,
+      "profile_ref": "extract",
+      "model_call_policy": "only_when_semantic_reasoning_needed; deterministic_tools_first"
+    },
+    {
+      "role_id": "knowledge",
+      "display_name": "知识资产专员",
+      "department": "内容与知识",
+      "can_delegate": false,
+      "delegation_mode": "none",
+      "tool_allowlist": [
+        "source_inventory_read",
+        "candidate_quality_read",
+        "shadow_eval_read",
+        "release_diff_preview"
+      ],
+      "prompt_file": "runtime/knowledge.md",
+      "enabled": false,
+      "approval_authority": false,
+      "direct_commit_authority": false,
+      "profile_ref": "extract",
+      "model_call_policy": "only_when_semantic_reasoning_needed; deterministic_tools_first"
+    },
+    {
+      "role_id": "writer",
+      "display_name": "科普编辑",
+      "department": "内容与知识",
+      "can_delegate": false,
+      "delegation_mode": "none",
+      "tool_allowlist": [
+        "fixed_evidence_read",
+        "citation_slot_read",
+        "chart_bundle_read",
+        "draft_validate_preview"
+      ],
+      "prompt_file": "runtime/writer.md",
+      "enabled": false,
+      "approval_authority": false,
+      "direct_commit_authority": false,
+      "profile_ref": "write",
+      "model_call_policy": "only_when_semantic_reasoning_needed; deterministic_tools_first"
+    },
+    {
+      "role_id": "reviewer",
+      "display_name": "证据核查员",
+      "department": "内容与知识",
+      "can_delegate": false,
+      "delegation_mode": "none",
+      "tool_allowlist": [
+        "fixed_evidence_read",
+        "claim_validator",
+        "chart_bundle_verify",
+        "draft_diff_read"
+      ],
+      "prompt_file": "runtime/reviewer.md",
+      "enabled": false,
+      "approval_authority": false,
+      "direct_commit_authority": false,
+      "profile_ref": "verify",
+      "model_call_policy": "only_when_semantic_reasoning_needed; deterministic_tools_first"
+    },
+    {
+      "role_id": "report",
+      "display_name": "周报分析员",
+      "department": "用户服务",
+      "can_delegate": false,
+      "delegation_mode": "none",
+      "tool_allowlist": [
+        "period_snapshot_read",
+        "nutrition_snapshot_compute",
+        "report_version_read"
+      ],
+      "prompt_file": "runtime/report.md",
+      "enabled": false,
+      "approval_authority": false,
+      "direct_commit_authority": false,
+      "profile_ref": "write",
+      "model_call_policy": "only_when_semantic_reasoning_needed; deterministic_tools_first"
+    },
+    {
+      "role_id": "reminder",
+      "display_name": "提醒管家",
+      "department": "用户服务",
+      "can_delegate": false,
+      "delegation_mode": "none",
+      "tool_allowlist": [
+        "subscription_read",
+        "schedule_preview",
+        "notification_channel_capabilities"
+      ],
+      "prompt_file": "runtime/reminder.md",
+      "enabled": false,
+      "approval_authority": false,
+      "direct_commit_authority": false,
+      "profile_ref": "extract",
+      "model_call_policy": "only_when_semantic_reasoning_needed; deterministic_tools_first"
+    },
+    {
+      "role_id": "memory",
+      "display_name": "事实与记忆管家",
+      "department": "用户服务",
+      "can_delegate": false,
+      "delegation_mode": "none",
+      "tool_allowlist": [
+        "memory_scoped_read",
+        "memory_impact_preview",
+        "memory_change_proposal"
+      ],
+      "prompt_file": "runtime/memory.md",
+      "enabled": false,
+      "approval_authority": false,
+      "direct_commit_authority": false,
+      "profile_ref": "extract",
+      "model_call_policy": "only_when_semantic_reasoning_needed; deterministic_tools_first"
+    },
+    {
+      "role_id": "improvement",
+      "display_name": "质量改进专员",
+      "department": "质量与运行",
+      "can_delegate": false,
+      "delegation_mode": "none",
+      "tool_allowlist": [
+        "redacted_feedback_read",
+        "frozen_eval_read",
+        "candidate_change_read",
+        "isolated_eval_preview"
+      ],
+      "prompt_file": "runtime/improvement.md",
+      "enabled": false,
+      "approval_authority": false,
+      "direct_commit_authority": false,
+      "profile_ref": "verify",
+      "model_call_policy": "only_when_semantic_reasoning_needed; deterministic_tools_first"
+    },
+    {
+      "role_id": "ops",
+      "display_name": "运行保障助理",
+      "department": "质量与运行",
+      "can_delegate": false,
+      "delegation_mode": "none",
+      "tool_allowlist": [
+        "redacted_readiness_read",
+        "task_event_read",
+        "backup_manifest_read",
+        "recovery_report_read"
+      ],
+      "prompt_file": "runtime/ops.md",
+      "enabled": false,
+      "approval_authority": false,
+      "direct_commit_authority": false,
+      "profile_ref": "extract",
+      "model_call_policy": "only_when_semantic_reasoning_needed; deterministic_tools_first"
+    }
+  ],
+  "feature_roles": {
+    "F01": [
+      "chief",
+      "consult",
+      "research"
+    ],
+    "F02": [
+      "context",
+      "consult"
+    ],
+    "F03": [
+      "intake",
+      "nutrition"
+    ],
+    "F04": [
+      "nutrition"
+    ],
+    "F05": [
+      "context",
+      "diet_plan",
+      "exercise",
+      "reviewer"
+    ],
+    "F06": [
+      "knowledge",
+      "research"
+    ],
+    "F07": [
+      "research",
+      "writer",
+      "reviewer"
+    ],
+    "F08": [
+      "report",
+      "nutrition",
+      "consult"
+    ],
+    "F09": [
+      "reminder"
+    ],
+    "F10": [
+      "memory",
+      "context"
+    ],
+    "F11": [
+      "chief",
+      "ops"
+    ],
+    "F12": [
+      "improvement",
+      "reviewer"
+    ]
+  }
+}

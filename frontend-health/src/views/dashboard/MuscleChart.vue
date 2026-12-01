@@ -69,6 +69,12 @@
         </div>
       </div>
 
+      <div v-if="workoutSyncError" class="flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900" role="alert">
+        <span class="flex-1"><b>训练记录同步未完成：</b>{{ workoutSyncError }}</span>
+        <button type="button" class="shrink-0 rounded-full border border-amber-400 bg-white px-3 py-1 text-[10px] font-bold text-amber-800" @click="retryWorkoutSyncNow">重试同步</button>
+        <button type="button" class="shrink-0 text-amber-500" aria-label="关闭提示" @click="dismissWorkoutSync">×</button>
+      </div>
+
       <div class="m-blocks">
         <!-- ===== 左 7：双面星盘 + 围度卡片 ===== -->
         <div class="m-block astro-block" data-anim>
@@ -217,7 +223,7 @@
             <b>{{ currentCircPart.nm }}变化</b>
             <span class="p4-hint">cm · 点击圆点载入</span>
           </div>
-          <div class="chart-box" v-html="circChartSvg"></div>
+          <div class="chart-box" role="img" :aria-label="circChartAlt" v-html="circChartSvg"></div>
 
           <!-- 围度录入 -->
           <div class="sec-label"><PencilLine :size="12" />补录围度</div>
@@ -400,12 +406,17 @@ import {
 } from '@/config/trainingData'
 import { useUserStore } from '@/stores/user'
 import { useWorkoutRecords, type Intensity } from '@/composables/useWorkoutRecords'
+import { useToast } from '@/composables/useToast'
+import { localDateString } from '@/utils/date'
 
 INTENSITY_COLORS[1] = '#ffffff'
 
 const router = useRouter()
 const userStore = useUserStore()
 const workout = useWorkoutRecords()
+const workoutSyncError = computed(() => workout.syncError.value)
+function retryWorkoutSyncNow() { void workout.retrySync() }
+function dismissWorkoutSync() { workout.dismissSyncError() }
 
 /* ========== 视图状态 ========== */
 const currentView = ref<'front' | 'back'>('front')
@@ -420,7 +431,7 @@ const duration = ref(30)
 const weight = ref(0)
 const sets = ref(3)
 const reps = ref(10)
-const recordDate = ref(new Date().toISOString().slice(0, 10))
+const recordDate = ref(localDateString())
 
 const savedTip = ref(false)
 const bandRef = ref<HTMLElement | null>(null)
@@ -1109,7 +1120,7 @@ function loadCircRecords(): CircRecord[] {
     for (let i = 0; i < 5; i++) {
       const d = new Date(); d.setDate(d.getDate() - i * 5)
       init.push({
-        d: d.toISOString().slice(0, 10),
+        d: localDateString(d),
         part: p.key,
         val: (p.def + p.dy * i + Math.random() * 0.3).toFixed(1),
       })
@@ -1125,7 +1136,7 @@ function saveCircRecords() {
 const selectedPart = ref<string>('chest')
 const formPart = ref<string>('chest')
 const formVal = ref<number>(92.0)
-const formDate = ref<string>(new Date().toISOString().slice(0, 10))
+const formDate = ref<string>(localDateString())
 
 const currentCircPart = computed(() => CIRC.find(p => p.key === selectedPart.value) || CIRC[0])
 
@@ -1166,6 +1177,15 @@ const recentCircLogs = computed(() => {
     .filter(r => r.part === selectedPart.value)
     .sort((a, b) => a.d < b.d ? 1 : -1)
     .slice(0, 6)
+})
+
+/** 围度趋势图的文字替代（图表本身对读屏不可读） */
+const circChartAlt = computed(() => {
+  const recs = circRecords.value.filter(r => r.part === selectedPart.value).sort((a, b) => a.d < b.d ? -1 : 1)
+  const name = currentCircPart.value?.nm || '围度'
+  if (recs.length < 2) return `${name}趋势图：暂无趋势数据`
+  const vals = recs.map(r => parseFloat(r.val))
+  return `${name}趋势图：共 ${vals.length} 条记录，从 ${vals[0].toFixed(1)} 厘米到 ${vals[vals.length - 1].toFixed(1)} 厘米，最高 ${Math.max(...vals).toFixed(1)}，最低 ${Math.min(...vals).toFixed(1)}`
 })
 
 const circChartSvg = computed(() => {
@@ -1217,16 +1237,8 @@ function saveCirc() {
   showToast('已写入 · ' + partName + ' ' + formVal.value.toFixed(1) + ' cm')
 }
 
-/* ========== Toast ========== */
-const toastMsg = ref('')
-const toastErr = ref(false)
-let toastTimer: any = null
-function showToast(msg: string, isErr = false) {
-  toastMsg.value = msg
-  toastErr.value = isErr
-  if (toastTimer) clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => { toastMsg.value = '' }, 2600)
-}
+/* ========== Toast（逻辑收敛到 @/composables/useToast） ========== */
+const { toastMsg, toastErr, showToast } = useToast(2600)
 
 /* ========== 生命周期 ========== */
 onMounted(() => {
@@ -1296,7 +1308,7 @@ onMounted(() => {
 onUnmounted(() => {
   if (frontChart) frontChart.destroy()
   if (backChart) backChart.destroy()
-  if (toastTimer) clearTimeout(toastTimer)
+  // toastTimer 的清理已内置在 useToast 的 onUnmounted 中
 })
 </script>
 

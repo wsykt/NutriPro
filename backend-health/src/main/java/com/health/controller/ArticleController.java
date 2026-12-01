@@ -3,10 +3,12 @@ package com.health.controller;
 import com.health.entity.Article;
 import com.health.service.ArticleService;
 import com.health.service.AsyncArticleTaskService;
+import com.health.util.BusinessException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.InetAddress;
@@ -26,50 +28,73 @@ public class ArticleController {
     @Autowired
     private AsyncArticleTaskService asyncArticleTaskService;
 
+    /**
+     * 文章列表。
+     *
+     * 对外默认只返回 published——改造前这里直接 findAll()，草稿与被阻断的文章
+     * 也会被前端读到。管理端要全量时显式带 includeUnpublished=true。
+     */
     @GetMapping
+    @PreAuthorize("#p2 != true or hasRole('ADMIN')")
     public ResponseEntity<List<Article>> getAllArticles(
             @RequestParam(required = false) String category,
-            @RequestParam(required = false) String audience) {
+            @RequestParam(required = false) String audience,
+            @RequestParam(required = false) Boolean includeUnpublished) {
+        // 撤回后必须立即不可见：不允许中间层缓存旧的公开结果。
         if ((category != null && !category.isEmpty()) || (audience != null && !audience.isEmpty())) {
-            return ResponseEntity.ok(articleService.getArticlesByFilter(category, audience));
+            return noStore(articleService.getArticlesByFilter(category, audience));
         }
-        return ResponseEntity.ok(articleService.getAllArticlesForAdmin());
+        if (Boolean.TRUE.equals(includeUnpublished)) {
+            return noStore(articleService.getAllArticlesForAdmin());
+        }
+        return noStore(articleService.getPublishedArticles());
+    }
+
+    /** 质量报告：为什么这篇文章能发布 / 为什么被拦住 */
+    @GetMapping("/{id}/quality-report")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Map<String, Object>> getQualityReport(@PathVariable Integer id) {
+        Map<String, Object> report = articleService.getQualityReport(id);
+        return report != null ? ResponseEntity.ok(report) : ResponseEntity.notFound().build();
     }
 
     @GetMapping("/latest")
     public ResponseEntity<List<Article>> getLatestArticles(@RequestParam(defaultValue = "10") int limit) {
-        return ResponseEntity.ok(articleService.getLatestArticles(limit));
+        return noStore(articleService.getLatestArticles(limit));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Article> getArticleById(@PathVariable Integer id) {
-        Article article = articleService.getArticleByIdWithView(id);
-        return article != null ? ResponseEntity.ok(article) : ResponseEntity.notFound().build();
+    public ResponseEntity<Article> getArticleById(@PathVariable Integer id, Authentication authentication) {
+        boolean admin = authentication != null && authentication.isAuthenticated()
+                && authentication.getAuthorities().stream().anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+        Article article = articleService.getArticleByIdWithView(id, admin);
+        // 公开正文同样禁止缓存：撤回后再次访问必须立即 404，而不是拿到旧正文。
+        return article != null ? noStore(article) : ResponseEntity.notFound().build();
     }
 
     @GetMapping("/category/{category}")
     public ResponseEntity<List<Article>> getArticlesByCategory(@PathVariable String category) {
-        return ResponseEntity.ok(articleService.getArticlesByCategory(category));
+        return noStore(articleService.getArticlesByCategory(category));
     }
 
     @GetMapping("/topic/{topic}")
     public ResponseEntity<List<Article>> getArticlesByTopic(@PathVariable String topic) {
-        return ResponseEntity.ok(articleService.getArticlesByTopic(topic));
+        return noStore(articleService.getArticlesByTopic(topic));
     }
 
     @GetMapping("/search")
     public ResponseEntity<List<Article>> searchArticles(@RequestParam String keyword) {
-        return ResponseEntity.ok(articleService.searchArticles(keyword));
+        return noStore(articleService.searchArticles(keyword));
     }
 
     @GetMapping("/top/views")
     public ResponseEntity<List<Article>> getTopByViews() {
-        return ResponseEntity.ok(articleService.getTopByViews());
+        return noStore(articleService.getTopByViews());
     }
 
     @GetMapping("/top/likes")
     public ResponseEntity<List<Article>> getTopByLikes() {
-        return ResponseEntity.ok(articleService.getTopByLikes());
+        return noStore(articleService.getTopByLikes());
     }
 
     @GetMapping("/categories")
@@ -118,7 +143,7 @@ public class ArticleController {
         String topic = request.get("topic");
         String persona = request.get("persona");
         if (persona == null || persona.trim().isEmpty()) {
-            persona = request.getOrDefault("target_crowd", "普通人群");
+            persona = request.get("target_crowd");
         }
 
         if (topic == null || topic.trim().isEmpty()) {
@@ -127,10 +152,15 @@ public class ArticleController {
             err.put("message", "主题不能为空");
             return ResponseEntity.badRequest().body(err);
         }
+        if (persona == null || persona.trim().isEmpty()) {
+            throw BusinessException.articleAudienceNotDeclared("请先选择文章目标人群");
+        }
 
         try {
-            Map<String, Object> result = articleService.generateAndSave(topic.trim(), persona);
+            Map<String, Object> result = articleService.generateAndSave(topic.trim(), persona.trim());
             return ResponseEntity.ok(result);
+        } catch (BusinessException e) {
+            throw e;
         } catch (Exception e) {
             Map<String, Object> err = new LinkedHashMap<String, Object>();
             err.put("code", 500);
@@ -173,13 +203,14 @@ public class ArticleController {
     public ResponseEntity<List<Article>> getRelatedArticles(
             @PathVariable String topicGroupId,
             @RequestParam(required = false) Integer excludeId) {
-        return ResponseEntity.ok(articleService.getRelatedArticles(topicGroupId, excludeId));
+        // 相关推荐同样会出现在公开正文页，撤回后不能从缓存里把旧推荐带回来。
+        return noStore(articleService.getRelatedArticles(topicGroupId, excludeId));
     }
 
     /** 按主题分组ID获取三版文章 */
     @GetMapping("/topic-group/{topicGroupId}")
     public ResponseEntity<List<Article>> getByTopicGroup(@PathVariable String topicGroupId) {
-        return ResponseEntity.ok(articleService.getArticlesByTopicGroup(topicGroupId));
+        return noStore(articleService.getArticlesByTopicGroup(topicGroupId));
     }
 
     /**
@@ -252,6 +283,7 @@ public class ArticleController {
      * 知识库自学习：查询知识库文档列表。
      */
     @GetMapping("/knowledge/list")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Map<String, Object>> listKnowledgeDocuments(
             @RequestParam(name = "limit", defaultValue = "50") int limit) {
         try {
@@ -330,6 +362,7 @@ public class ArticleController {
      * RAG 素材热度统计：帮助管理员识别知识缺口，定向补充文档。
      */
     @GetMapping("/knowledge/hot-stat")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Map<String, Object>> getRagHotStats() {
         try {
             Map<String, Object> result = articleService.getRagHotStats();
@@ -491,6 +524,7 @@ public class ArticleController {
      * status：PENDING / RUNNING / SUCCESS / FAILED；成功时 result 携带完整生成结果。
      */
     @GetMapping("/task/{taskId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Map<String, Object>> getTaskStatus(@PathVariable String taskId) {
         return ResponseEntity.ok(asyncArticleTaskService.getTaskStatus(taskId));
     }
@@ -537,5 +571,12 @@ public class ArticleController {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    /**
+     * 公开文章读取一律 no-store：撤回/回滚后，任何浏览器或中间缓存都不该继续供旧正文。
+     */
+    private static <T> ResponseEntity<T> noStore(T body) {
+        return ResponseEntity.ok().header("Cache-Control", "no-store").body(body);
     }
 }

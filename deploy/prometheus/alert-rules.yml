@@ -1,0 +1,121 @@
+# Prometheus 告警规则（AI 服务）
+#
+# 抓取目标：ai_service 的 GET /metrics（需 ai_service 启动，默认 127.0.0.1:8002）
+# prometheus.yml 参考：
+#
+#   scrape_configs:
+#     - job_name: ai_service
+#       metrics_path: /metrics
+#       static_configs:
+#         - targets: ["127.0.0.1:8002"]
+#
+# 设计说明
+# --------
+# 这里只配**四条**告警，因为告警的价值取决于"响不响应"而不是"有几条"。
+# 告警过多会导致团队整体忽略红灯 —— 那比没有告警更糟。
+#
+# 阈值均为保守起点，上线后应按实际分布回调；关键是**先有信号**。
+
+groups:
+  - name: ai_service_guardrails
+    rules:
+      # ── ① 护栏 block 率突增（最高性价比的一条） ────────────────────────
+      # 它同时是「模型行为漂移」与「规则误伤」的公共探针：
+      #   正常时稳定在低位；一旦突增，要么模型开始跑偏（换了 prompt / 模型版本），
+      #   要么规则误伤（把正确答案当成违规拦掉）。
+      # 本条告警的存在意义：本项目曾出现「AI 答得越专业越被护栏拦截」的缺陷，
+      # 当时只能靠离线评测跑分发现；有这条告警的话，**上线第一天就会暴露**。
+      - alert: GuardBlockRateSpike
+        expr: |
+          (
+            sum(rate(ai_guard_decision_total{decision="block"}[10m]))
+            /
+            clamp_min(sum(rate(ai_guard_decision_total[10m])), 0.001)
+          ) > 0.05
+        for: 10m
+        labels:
+          severity: critical
+          component: guardrails
+        annotations:
+          summary: "护栏阻断率超过 5%（持续 10 分钟）"
+          description: >-
+            当前阻断率 {{ $value | humanizePercentage }}。
+            请先区分两种可能：① 新 prompt / 模型版本导致回答跑偏；
+            ② 规则误伤（把正确表述当违规）。查 GET /api/v1/observability/traces
+            按 guard_blocked=1 取样，看 blocked 内容里是否含"避免/不可/严禁"等劝阻措辞。
+
+      # ── ② 降级率过高 ─────────────────────────────────────────────────
+      # 降级是**正常设计**（云端失败→本地兜底），所以不配置成"有降级就告警"，
+      # 而是"降级比例异常高"才告警 —— 说明上游依赖出问题了。
+      # 改造前提：route 字段已落库，且 ai_requests_total 带 degraded 标签。
+      - alert: DegradedRouteRateHigh
+        expr: |
+          (
+            sum(rate(ai_requests_total{degraded="true"}[10m]))
+            /
+            clamp_min(sum(rate(ai_requests_total[10m])), 0.001)
+          ) > 0.10
+        for: 10m
+        labels:
+          severity: warning
+          component: routing
+        annotations:
+          summary: "降级路由占比超过 10%（持续 10 分钟）"
+          description: >-
+            当前降级率 {{ $value | humanizePercentage }}。
+            常见原因：云端 API Key 失效 / 额度耗尽 / 网络不通。
+            查 ai_route_total 看具体降级到哪条路径。
+
+  - name: ai_service_availability
+    rules:
+      # ── ③ P95 延迟 ──────────────────────────────────────────────────
+      # histograms 分位用 histogram_quantile + rate 计算。
+      # 阈值 25s 与 REQUEST_DEADLINE_SECONDS 默认值对齐 —— 超过它说明
+      # deadline 预算没生效，请求在实际等待超时而非快速失败。
+      - alert: P95LatencyHigh
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum(rate(ai_request_duration_seconds_bucket[5m])) by (le, path)
+          ) > 25
+        for: 10m
+        labels:
+          severity: warning
+          component: latency
+        annotations:
+          summary: "{{ $labels.path }} 的 P95 延迟超过 25s"
+          description: >-
+            P95 = {{ $value | humanizeDuration }}。
+            检查 REQUEST_DEADLINE_SECONDS 与各阶段预算是否生效；
+            若 path 为 /api/v1/chat，注意云端超时后是否又叠加了本地兜底耗时。
+
+      # ── ④ 服务不可达 ────────────────────────────────────────────────
+      - alert: AIServiceDown
+        expr: up{job="ai_service"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          component: availability
+        annotations:
+          summary: "AI 服务抓取失败（已持续 2 分钟）"
+          description: "目标 {{ $labels.instance }} 不可达，业务侧 AI 能力应已全部降级。"
+
+      # ── 附：云端模型健康度（不单独告警，用于 ② 的根因定位） ──────────
+      # 保留为 recording rule，避免告警数量膨胀。
+  - name: ai_service_recording
+    rules:
+      - record: ai:cloud_call_failure_ratio:rate5m
+        expr: |
+          sum(rate(ai_cloud_call_total{result="fail"}[5m]))
+          /
+          clamp_min(sum(rate(ai_cloud_call_total[5m])), 0.001)
+      - record: ai:guard_block_ratio:rate10m
+        expr: |
+          sum(rate(ai_guard_decision_total{decision="block"}[10m]))
+          /
+          clamp_min(sum(rate(ai_guard_decision_total[10m])), 0.001)
+      - record: ai:degraded_ratio:rate10m
+        expr: |
+          sum(rate(ai_requests_total{degraded="true"}[10m]))
+          /
+          clamp_min(sum(rate(ai_requests_total[10m])), 0.001)

@@ -1,0 +1,787 @@
+{
+  "ingested": false,
+  "entries": [
+    {
+      "id": "cnss-purine-026-2024-p1-o0-d84788947518b6a4",
+      "kind": "source_excerpt",
+      "source_id": "cnss-purine-026-2024",
+      "source_url": "",
+      "title": "预包装食品嘌呤含量分级和标示 · PDF第1页",
+      "text": "ICS67.230CCSX80团体标准T/CNSS026—2024预包装食品嘌呤含量分级和标示Gradingandlabelingofpurinecontentsinprepackagedfoods2024-06-14发布2024-06-14实施中国营养学会发布",
+      "content_hash": "d84788947518b6a4c97e6ee32291d93f46a1aac961ef43e508c9dff10d6c86cd",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737#page=1"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737",
+      "source_page_text_sha256": "3dc1128450a812748d94b7090147c5f8de010e65adda283ff779d413ddff682e",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 131
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2024",
+      "source_section": "PDF物理第1页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            1
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        2
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品嘌呤检测分级和标示，不把分级数值作为某种食品的实测成分或患者摄入处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-purine-026-2024-p3-o0-db702c5cebd585bf",
+      "kind": "source_excerpt",
+      "source_id": "cnss-purine-026-2024",
+      "source_url": "",
+      "title": "预包装食品嘌呤含量分级和标示 · PDF第3页",
+      "text": "前言本文件按照GB/T1.1—2020《标准化工作导则第1部分:标准化文件的结构和起草规则》的规定起草。请注意本文件的某些内容可能涉及专利。本文件的发布机构不承担识别专利的责任。本文件由中国营养学会归口。本文件起草单位:中营惠营养健康研究院、上海健康医学院、中国疾病预防控制中心营养与健康所、牡丹江医学院、宁夏医科大学、广东美的生活电器制造有限公司、北京邦尼营策科技有限公司。本文件主要起草人:潘洪志、王瑛瑶、荣胜忠、王颜、陈佳欣、张继国、张艳男、冯小燕、姜红如、李晶、张川、曾静、陈希民、常静一。声明:本文件的知识产权归属于中国营养学会,未经中国营养学会同意,不得印刷、销售。任何组织、个人使用本标准开展认证、培训等活动,应经中国营养学会批准授权。IT/CNSS026—2024T/CNSS",
+      "content_hash": "db702c5cebd585bf199dee588218dd01bd85c91a54542b0cf88dd5c403329f84",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737#page=3"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737",
+      "source_page_text_sha256": "50007e6a9e0491df42c412ff21f168eb8d6eeb9f30a415badfeb0e48a4632622",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 346
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2024",
+      "source_section": "PDF物理第3页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            3
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        2,
+        4
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品嘌呤检测分级和标示，不把分级数值作为某种食品的实测成分或患者摄入处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-purine-026-2024-p5-o0-b7ac6068c15b3967",
+      "kind": "source_excerpt",
+      "source_id": "cnss-purine-026-2024",
+      "source_url": "",
+      "title": "预包装食品嘌呤含量分级和标示 · PDF第5页",
+      "text": "预包装食品嘌呤含量分级和标示1范围本文件规定了粮谷及其制品、豆类及其制品、食用菌和藻类、坚果和籽类、肉及肉制品、水产制品、含肉/水产的食品及调味品等八大类预包装食品依据嘌呤含量实施分级的技术指标和要求。本文件适用于上述类别预包装食品的嘌呤含量分级和标示。2规范性引用文件下列文件中的内容通过文中的规范性引用而构成本文件必不可少的条款。其中,注日期的引用文件,仅该日期对应的版本适用于本文件;不注日期的引用文件,其最新版本(包括所有的修改单)适用于本文件。GB/T6682分析实验室用水规格和试验方法GB7718食品安全国家标准预包装食品标签通则GB28050食品安全国家标准预包装食品营养标签通则3术语和定义下列术语和定义适用于本文件。3.1嘌呤purine生物体内的一种重要碱基,广泛存在于食品中,主要包括次黄嘌呤、鸟嘌呤、腺嘌呤和黄嘌呤。3.2嘌呤含量purinecontents食物嘌呤含量为4种游离嘌呤碱基,即次黄嘌呤、鸟嘌呤、腺嘌呤和黄嘌呤含量之和。3.3预包装食品prepackagedfoods预先定量包装或者制作在包装材料和容器中的食品,包括预先定量包装以及预先定量制作在包装材料和容器中并且在一定量限范围内具有统一的质量或体积标示的食品。4嘌呤含量分级界限值和分级命名4.1根据预包装食品中嘌呤含量,分为低嘌呤食品、中嘌呤食品和高嘌呤食品。",
+      "content_hash": "b7ac6068c15b39674c3a6062f01a01dfbafd170c1e10c181c16968396d84c257",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737#page=5"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737",
+      "source_page_text_sha256": "f9bd1ef844e53dca82987d1219bb4e45181f95aac713d2de79378aeacac8c4d7",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 579
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2024",
+      "source_section": "PDF物理第5页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            5
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        4,
+        6
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品嘌呤检测分级和标示，不把分级数值作为某种食品的实测成分或患者摄入处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-purine-026-2024-p5-o579-24b84b0a06106413",
+      "kind": "source_excerpt",
+      "source_id": "cnss-purine-026-2024",
+      "source_url": "",
+      "title": "预包装食品嘌呤含量分级和标示 · PDF第5页",
+      "text": "4.2预包装食品嘌呤含量分级的指标要求见表1。5检测方法预包装食品的嘌呤含量应按附录A规定的方法测定。1T/CNSS026—2024T/CNSS",
+      "content_hash": "24b84b0a061064132371ed34c5dc92a1ac544e6195a1aa27a2be0153f866e3f3",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737#page=5"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737",
+      "source_page_text_sha256": "f9bd1ef844e53dca82987d1219bb4e45181f95aac713d2de79378aeacac8c4d7",
+      "normalized_page_offsets": {
+        "start": 579,
+        "end": 651
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2024",
+      "source_section": "PDF物理第5页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            5
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        4,
+        6
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品嘌呤检测分级和标示，不把分级数值作为某种食品的实测成分或患者摄入处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-purine-026-2024-p6-o0-c42a3f67ec29fbeb",
+      "kind": "source_excerpt",
+      "source_id": "cnss-purine-026-2024",
+      "source_url": "",
+      "title": "预包装食品嘌呤含量分级和标示 · PDF第6页",
+      "text": "6标签与标识6.1预包装食品嘌呤含量分级标签标识应符合GB7718和GB28050的规定。6.2满足表1对应含量分级的相应预包装食品,可以文字形式在预包装食品标签主示面标注嘌呤含量及相应分级名称。表1各类预包装食品嘌呤含量分级界限值和分级命名食品大类亚类嘌呤含量及分级/(mg/100g)低嘌呤食品中嘌呤食品高嘌呤食品粮谷及其制品豆类及其制品食用菌和藻类坚果和籽类含胚芽的谷物及制品面包、糕点、饼干大豆及其制品杂豆及其制品豆类蛋白加工制品食用菌制品藻类制品加工坚果与籽类嘌呤含量≤5050<嘌呤含量≤150嘌呤含量>150肉及肉制品水产制品含肉/水产的食品调味品冷冻肉产品及其制品预制肉产品(半成品)熟制肉产品(可直接食用)冷冻水产品及其制品预制水产品(半成品)熟制水产品(可直接食用)含肉/水产的预包装面米食品含肉的焙烤食品复合调味料嘌呤含量≤5050<嘌呤含量≤100嘌呤含量>1002T/CNSS026—2024T/CNSS",
+      "content_hash": "c42a3f67ec29fbeb2932c88ed75cffdec1f391da652bc4f00cc808fa295fc7cb",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737#page=6"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737",
+      "source_page_text_sha256": "8c36f4d8e8bbc7f2a4a4b0e0c40373b7e533d9a62a6a1b74d2e659fb3aa4877d",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 415
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2024",
+      "source_section": "PDF物理第6页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            6
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        5,
+        7
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品嘌呤检测分级和标示，不把分级数值作为某种食品的实测成分或患者摄入处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-purine-026-2024-p7-o0-df9b72e596c08067",
+      "kind": "source_excerpt",
+      "source_id": "cnss-purine-026-2024",
+      "source_url": "",
+      "title": "预包装食品嘌呤含量分级和标示 · PDF第7页",
+      "text": "附录A(规范性)预包装食品中嘌呤含量的测定———高效液相色谱法A.1原理样品加高氯酸溶液后,80°C超声处理提取嘌呤,冷却,调节酸度后过滤,取上清液过0.22μm滤膜待测。利用高效液相色谱分离鸟嘌呤、次黄嘌呤、腺嘌呤和黄嘌呤,依据保留时间定性,外标法定量,计算4种嘌呤含量和总嘌呤含量。A.2试剂和材料除另有说明外,所有试剂均为分析纯,水为GB/T6682规定的一级水。A.2.1试剂A.2.1.1氢氧化钠(NaOH):优级纯。A.2.1.2高氯酸(HClO4):优级纯。A.2.1.3甲酸(HCOOH):优级纯。A.2.1.4甲酸铵(NH4HCO2):色谱纯。A.2.1.5甲醇(CH3OH):色谱纯。A.2.2试剂配制A.2.2.10.1mol/L氢氧化钠溶液:称取0.4g氢氧化钠(A.2.1.1),用去离子水稀释并定容至100mL。A.2.2.210%高氯酸溶液:取10mL高氯酸(A.2.1.2),边搅拌边慢慢加入到一定量的去离子水中,再用去离子水定容至100mL。A.2.2.310mol/L氢氧化钠:称取40g氢氧化钠(A.2.1.1),溶于去离子水并稀释定容至100mL。A.2.2.45%甲酸溶液:取5mL甲酸(A.2.1.3),用去离子水稀释并定容至100mL。",
+      "content_hash": "df9b72e596c08067545229bd3c9085ea49b120321a642aae4610db294eebc13c",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737#page=7"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737",
+      "source_page_text_sha256": "87f210c94996c3b46213aa103b5831edef50d74102dd1bf331906ec6e46e2909",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 541
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2024",
+      "source_section": "PDF物理第7页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            7
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        6,
+        8
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品嘌呤检测分级和标示，不把分级数值作为某种食品的实测成分或患者摄入处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-purine-026-2024-p7-o541-3dd11788710ded37",
+      "kind": "source_excerpt",
+      "source_id": "cnss-purine-026-2024",
+      "source_url": "",
+      "title": "预包装食品嘌呤含量分级和标示 · PDF第7页",
+      "text": "A.2.2.510mmol/L甲酸铵-甲酸溶液:称取0.6307g甲酸铵(A.2.1.4),用去离子水定容至1000mL,再用5%甲酸调节pH值至3.4。A.2.3标准品A.2.3.1鸟嘌呤标准物质(CAS号:73-40-5):纯度≥98%,或经国家认证并授予标准物质证书的标准物质。A.2.3.2次黄嘌呤标准物质(CAS号:68-94-0):纯度≥98%,或经国家认证并授予标准物质证书的标准物质。A.2.3.3腺嘌呤标准物质(CAS号:73-24-5):纯度≥98%,或经国家认证并授予标准物质证书的标准物质。A.2.3.4黄嘌呤标准物质(CAS号:69-89-6):纯度≥98%,或经国家认证并授予标准物质证书的标准物质。A.2.4材料A.2.4.1水相微孔滤膜:0.22μm。A.2.4.2精密pH试纸。3T/CNSS026—2024T/CNSS",
+      "content_hash": "3dd11788710ded378f3b5c42416e6c607254dd7c39510f6e7933628005f4dbd0",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737#page=7"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737",
+      "source_page_text_sha256": "87f210c94996c3b46213aa103b5831edef50d74102dd1bf331906ec6e46e2909",
+      "normalized_page_offsets": {
+        "start": 541,
+        "end": 918
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2024",
+      "source_section": "PDF物理第7页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            7
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        6,
+        8
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品嘌呤检测分级和标示，不把分级数值作为某种食品的实测成分或患者摄入处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-purine-026-2024-p8-o0-12506e6413e21b7c",
+      "kind": "source_excerpt",
+      "source_id": "cnss-purine-026-2024",
+      "source_url": "",
+      "title": "预包装食品嘌呤含量分级和标示 · PDF第8页",
+      "text": "A.3仪器和设备A.3.1高效液相色谱仪:配紫外检测器。A.3.2分析天平:感量为0.1mg。A.3.3精密pH计。A.3.4超声波清洗器。A.3.5恒温水浴锅。A.3.6涡旋混合器。A.3.7高速粉碎机。A.3.8匀浆机。A.4分析步骤A.4.1标准溶液配制A.4.1.1嘌呤标准储备溶液(1000mg/L):分别准确称取100mg鸟嘌呤、次黄嘌呤、腺嘌呤、黄嘌呤标准品加入容量瓶中,加入10mL0.1mol/L氢氧化钠溶液(A.2.2.1)助溶、混匀,去离子水定容至100mL,即配制成1000mg/L标准溶液。于4°C密封保存,保存期为3个月。A.4.1.2混合标准中间溶液:分别准确吸取10.0mL鸟嘌呤、次黄嘌呤、腺嘌呤的标准储备溶液(1000mg/L),1.00mL黄嘌呤标准储备溶液(1000mg/L)至同一个容量瓶中(100mL),去离子水定容至100mL,此混合标准中间溶液中鸟嘌呤、腺嘌呤、次黄嘌呤的浓度为100mg/L,黄嘌呤的浓度为10mg/mL。",
+      "content_hash": "12506e6413e21b7cece54b3216c5a97a7f63928364f3163fac9e95c5bbe2d1f1",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737#page=8"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737",
+      "source_page_text_sha256": "304d4b3aacb872a5c1c42b48ccf2365185c4d6dcb4f3102d2d0d1555b1891805",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 436
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2024",
+      "source_section": "PDF物理第8页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            8
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        7,
+        9
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品嘌呤检测分级和标示，不把分级数值作为某种食品的实测成分或患者摄入处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-purine-026-2024-p8-o436-16ee884e12879121",
+      "kind": "source_excerpt",
+      "source_id": "cnss-purine-026-2024",
+      "source_url": "",
+      "title": "预包装食品嘌呤含量分级和标示 · PDF第8页",
+      "text": "A.4.1.3混合标准系列工作溶液:分别准确吸取混合标准中间溶液0.00mL、0.10mL、0.50mL、1.00mL、2.00mL、4.00mL,去离子水定容至10mL,该标准系列工作液中鸟嘌呤、次黄嘌呤、腺嘌呤的浓度为0.00mg/L、1.00mg/L、5.00mg/L、10.0mg/L、20.0mg/L、40.0mg/L,黄嘌呤的浓度为0.00mg/L、0.10mg/L、0.50mg/L、1.00mg/L、2.00mg/L、4.00mg/L。溶液现用现配。A.4.2试样制备均匀液态样品,取多个包装直接混合;非均匀的液态、半固态样品,用组织匀浆机匀浆;固体样品用研磨机充分粉碎并搅拌均匀,取其中的200g装入玻璃容器中,密封。液体试样于4°C密封保存,其他试样于-20°C密封保存。",
+      "content_hash": "16ee884e12879121674dd0d71e2ee26929dd698343137880fd1007997446f2d7",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737#page=8"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737",
+      "source_page_text_sha256": "304d4b3aacb872a5c1c42b48ccf2365185c4d6dcb4f3102d2d0d1555b1891805",
+      "normalized_page_offsets": {
+        "start": 436,
+        "end": 782
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2024",
+      "source_section": "PDF物理第8页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            8
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        7,
+        9
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品嘌呤检测分级和标示，不把分级数值作为某种食品的实测成分或患者摄入处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-purine-026-2024-p8-o782-d8ebf18bd5f550c2",
+      "kind": "source_excerpt",
+      "source_id": "cnss-purine-026-2024",
+      "source_url": "",
+      "title": "预包装食品嘌呤含量分级和标示 · PDF第8页",
+      "text": "A.4.3试样处理用分析天平准确称取试样0.05g~0.30g(精确至0.0001g,具体根据食物中嘌呤含量进行合理调整)置于10mL具盖玻璃离心管中,然后加入2mL10%高氯酸溶液(A.2.2.2),涡旋混匀后拧紧管盖(混匀时如有试样挂在离心管壁,可将离心管倾斜30°,轻轻旋转,将试样完全浸没在高氯酸溶液中),80°C超声(功率100Hz)30min,冷却后,用10mol/L氢氧化钠溶液(A.2.2.3)调节pH至约中性,再用5%甲酸溶液(A.2.2.4)调pH至约3.4,用10mmol/L甲酸铵-甲酸溶液(A.2.2.5)定容至10mL,滤纸过滤,取上清液过0.22μm滤膜至进样瓶,滤液待测。A.4.4色谱柱条件A.4.4.1色谱柱:C18柱,柱长250mm,内径4.6mm,粒径5μm。A.4.4.2流动相:10mmol/L甲酸铵-甲酸溶液(A.2.2.5):甲醇(99∶1,体积比)。A.4.4.3柱温:30°C。4T/CNSS026—2024T/CNSS",
+      "content_hash": "d8ebf18bd5f550c2014514adad651787b735588381e105490af007d67a2e9bcc",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737#page=8"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737",
+      "source_page_text_sha256": "304d4b3aacb872a5c1c42b48ccf2365185c4d6dcb4f3102d2d0d1555b1891805",
+      "normalized_page_offsets": {
+        "start": 782,
+        "end": 1218
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2024",
+      "source_section": "PDF物理第8页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            8
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        7,
+        9
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品嘌呤检测分级和标示，不把分级数值作为某种食品的实测成分或患者摄入处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-purine-026-2024-p9-o0-d64365e668c98ed5",
+      "kind": "source_excerpt",
+      "source_id": "cnss-purine-026-2024",
+      "source_url": "",
+      "title": "预包装食品嘌呤含量分级和标示 · PDF第9页",
+      "text": "A.4.4.4检测波长:254nm。A.4.4.5流速:1.0mL/min。A.4.4.6进样量:10μL。A.4.5测定待流速、柱温和柱压稳定后,取鸟嘌呤、次黄嘌呤、腺嘌呤和黄嘌呤混合标准系列工作溶液,以及待测试样分别进样,以标准工作溶液的浓度为横坐标,以峰面积为纵坐标,绘制标准曲线。以保留时间定性,外标法峰面积定量。测定的标准品和样品色谱图见附录B的图B.1和图B.2。A.5结果计算试样中鸟嘌呤、次黄嘌呤、腺嘌呤、黄嘌呤各组分的含量按式(A.1)计算:X=c×Vm×1001000×f........................(A.1)式中:X———试样中鸟嘌呤、次黄嘌呤、腺嘌呤、黄嘌呤各组分的含量,单位为毫克每百克(mg/100g);c———试样中鸟嘌呤、次黄嘌呤、腺嘌呤、黄嘌呤各组分的浓度,单位为毫克每升(mg/L);V———试样溶液的最终定容体积,单位为毫升(mL);m———试样称取量,单位为克(g);f———试样溶液稀释倍数。将样品中鸟嘌呤、次黄嘌呤、腺嘌呤、黄嘌呤各组分的含量进行加和,得到样品中总嘌呤的含量。以重复性条件下测定获得的两次独立测定结果的算术平均值表示,结果保留3位有效数字。A.6精密度在重复性测定条件下获得的两次独立测定结果的绝对差值不超过其算术平均值的10%。",
+      "content_hash": "d64365e668c98ed53863de40d07056ed6fd899f8ac1ba95bbd5726797091073a",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737#page=9"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737",
+      "source_page_text_sha256": "f44aa058d7c990cbaef9c3e667350d078eec8b9628dd8b11c16a09518668cf3c",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 555
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2024",
+      "source_section": "PDF物理第9页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            9
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        8,
+        10
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品嘌呤检测分级和标示，不把分级数值作为某种食品的实测成分或患者摄入处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-purine-026-2024-p9-o555-d0e5eae193430539",
+      "kind": "source_excerpt",
+      "source_id": "cnss-purine-026-2024",
+      "source_url": "",
+      "title": "预包装食品嘌呤含量分级和标示 · PDF第9页",
+      "text": "A.7其他鸟嘌呤、次黄嘌呤、腺嘌呤、黄嘌呤的检出限分别为0.015mg/L、0.007mg/L、0.007mg/L、0.020mg/L,鸟嘌呤、次黄嘌呤、腺嘌呤、黄嘌呤的定量限分别为0.050mg/L、0.022mg/L、0.024mg/L、0.067mg/L。5T/CNSS026—2024T/CNSS",
+      "content_hash": "d0e5eae193430539653c67c8abbe77775c474eca99025de1fb0285d563b04b8a",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737#page=9"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737",
+      "source_page_text_sha256": "f44aa058d7c990cbaef9c3e667350d078eec8b9628dd8b11c16a09518668cf3c",
+      "normalized_page_offsets": {
+        "start": 555,
+        "end": 707
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2024",
+      "source_section": "PDF物理第9页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            9
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        8,
+        10
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品嘌呤检测分级和标示，不把分级数值作为某种食品的实测成分或患者摄入处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-purine-026-2024-p10-o0-d838c36267025bf5",
+      "kind": "source_excerpt",
+      "source_id": "cnss-purine-026-2024",
+      "source_url": "",
+      "title": "预包装食品嘌呤含量分级和标示 · PDF第10页",
+      "text": "附录B(资料性)嘌呤标准品及样品的高效液相色谱图100mg/L嘌呤标准品溶液液相色谱图见图B.1。图B.1嘌呤标准品(100mg/L)液相色谱图鸡胸肉中4种嘌呤的液相色谱图见图B.2。图B.2鸡胸肉中4种嘌呤的液相色谱图6T/CNSS026—2024T/CNSS",
+      "content_hash": "d838c36267025bf5219fc4326ae87590c6ee392e4a81a68fda4d2a66f7509611",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737#page=10"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737",
+      "source_page_text_sha256": "f51709edc89009d4612b70698c8057e24cba66f39be66db1c9511e66bf0f7c76",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 131
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2024",
+      "source_section": "PDF物理第10页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            10
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        9,
+        11
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品嘌呤检测分级和标示，不把分级数值作为某种食品的实测成分或患者摄入处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-purine-026-2024-p12-o0-52593768a1997898",
+      "kind": "source_excerpt",
+      "source_id": "cnss-purine-026-2024",
+      "source_url": "",
+      "title": "预包装食品嘌呤含量分级和标示 · PDF第12页",
+      "text": "4202—620SSNC/T中国营养学会团体标准预包装食品嘌呤含量分级和标示T/CNSS026—2024*中国标准出版社出版发行北京市朝阳区和平里西街甲2号(100029)网址www.spc.net.cn总编室:(010)68533533发行中心:(010)51780238读者服务部:(010)68523946中国标准出版社秦皇岛印刷厂印刷各地新华书店经销*开本880×12301/16印张0.75字数15千字2025年2月第1版2025年2月第1次印刷*书号:155066·5-10397定价29.00元如有印装差错由本社发行中心调换版权专有侵权必究举报电话:(010)68510107T/CNSS",
+      "content_hash": "52593768a1997898da9529882f4f9422d1358ed257336ee454ccc77e3ab0f33e",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737#page=12"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "be73b15265efa7ba6654bc776369f7b33212cd350f182249289591120d51e737",
+      "source_page_text_sha256": "300b0795875b84d9bb8f75f386c45715262864fa0110ff3e129d0a2011526cf2",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 301
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2024",
+      "source_section": "PDF物理第12页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            12
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        11
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品嘌呤检测分级和标示，不把分级数值作为某种食品的实测成分或患者摄入处方。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    }
+  ]
+}

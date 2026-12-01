@@ -966,8 +966,11 @@ public class AiPipelineController {
         m.put("username", profile.get("username"));
         m.put("gender", profile.get("gender"));
         m.put("age", profile.get("age"));
-        m.put("height", profile.get("height"));
-        m.put("weight", profile.get("weight"));
+        // 出网口径统一为规范名 height_cm/weight_kg（与 AiChatContextBuilder、
+        // InternalToolsController 一致）。输入仍是 camelCase 内部 profile，
+        // 这里只改"送给 ai_service 的键名"，不触动内部结构与前端边界。
+        m.put("height_cm", profile.get("height"));
+        m.put("weight_kg", profile.get("weight"));
         m.put("crowd_type", crowd == null ? "普通人" : crowd);
         m.put("taste_preference", profile.get("tastePreference"));
         m.put("allergic_foods", profile.get("allergicFoods"));

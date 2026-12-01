@@ -5,6 +5,25 @@ import {
   getActAsUserId, setActAsUserId,
   getHighPerformance, setHighPerformance,
 } from '@/utils/storage'
+import { resetWorkoutRecords } from '@/composables/useWorkoutRecords'
+import { useDietStore } from './diet'
+import { useRecipeStore } from './recipe'
+
+/**
+ * 身份变化后清掉所有「按用户维度」的内存状态。
+ *
+ * 缓存键已经按身份分片（见 utils/storage 的 getIdentityScope），但
+ * **Pinia store 的 state 和 composable 的模块级 ref 不会自己消失**。
+ * 不清的话，A 登出、B 登录后，B 的界面上还挂着 A 的训练/饮食/收藏，
+ * 直到对应组件重新拉数据为止 —— 这个窗口足够让人看到别人的数据。
+ *
+ * 只清个性化 store：article 是公开内容，清了只是白等一次请求。
+ */
+function resetIdentityBoundState(): void {
+  resetWorkoutRecords()
+  useDietStore().$reset()
+  useRecipeStore().$reset()
+}
 
 export interface User {
   username: string
@@ -26,8 +45,8 @@ export interface User {
 export const useUserStore = defineStore('user', {
   state: () => ({
     user: null as User | null,
-    // 我监护的亲属列表（用于操作身份切换）
-    wards: [] as Array<{ wardId: number; wardUsername: string; status?: string }>,
+    // 我监护的亲属列表（用于操作身份切换；relationId 供代管入口使用）
+    wards: [] as Array<{ wardId: number; wardUsername: string; relationId?: number; status?: string }>,
     // 当前替谁操作：null 表示操作自己；否则是被监护人 userId
     actAsUserId: getActAsUserId(),
     // AI 处理模式：true=高性能（云端直连） false=普通模式；默认普通模式
@@ -56,6 +75,8 @@ export const useUserStore = defineStore('user', {
           this.user = user
           setToken(token) // 单一事实源，不再双写 user_token + token
           if (uid != null) setCurrentUserId(uid)
+          // 换了账号：把上一个账号留在内存里的个性化数据清掉
+          resetIdentityBoundState()
           this.setActAs(null)
           try { await this.loadWards() } catch {}
           return { success: true }
@@ -138,6 +159,9 @@ export const useUserStore = defineStore('user', {
       this.wards = []
       this.actAsUserId = null
       clearSession()
+      // clearSession 只清 token 与该身份的 localStorage 缓存；
+      // 内存里的 store state 和 composable 单例要单独清
+      resetIdentityBoundState()
     },
     // 头像上传成功后同步本地与 storage（移植自 health1）
     updateAvatar(url: string) {
@@ -170,11 +194,14 @@ export const useUserStore = defineStore('user', {
     async loadWards() {
       const { api } = await import('../api')
       const list: any = await api.relation.myWards()
-      const arr: Array<{ wardId: number; wardUsername: string; status?: string }> =
+      const arr: Array<{ wardId: number; wardUsername: string; relationId?: number; status?: string }> =
         (Array.isArray(list) ? list : []).map((r: any) => ({
           wardId: r.wardId ?? r.ward_id,
-          wardUsername: r.wardUsername ?? r.ward_username
-        }))
+          wardUsername: r.wardUsername ?? r.ward_username,
+          // 代管入口只认 relationId：丢了它前端就不知道走哪条关系
+          relationId: r.relationId ?? r.relation_id,
+          status: r.status
+        })).filter(x => x.wardId != null)
       this.wards = arr
     },
     async loadUserProfile() {
@@ -201,8 +228,11 @@ export const useUserStore = defineStore('user', {
     },
     // 切换当前操作身份：传 null 代表操作自己
     setActAs(userId: number | null) {
+      const changed = this.actAsUserId !== userId
       this.actAsUserId = userId
       setActAsUserId(userId)
+      // 换成替亲属操作后，本人的训练/饮食/收藏不能继续留在界面上
+      if (changed) resetIdentityBoundState()
     },
     // 切换 AI 处理模式：true=高性能（云端直连），false=普通模式（默认）
     setHighPerformance(enabled: boolean) {
@@ -221,6 +251,13 @@ export const useUserStore = defineStore('user', {
       if (state.actAsUserId != null) return state.actAsUserId
       const id = state.user.user_id || state.user.userId || state.user.id
       return typeof id === 'number' ? id : id != null ? parseInt(String(id), 10) : null
+    },
+    // 当前代管对象对应的关系 ID；不在代管态或关系未加载时为 null。
+    // 代管入口（饮食代录/周报）必须带它，不能用 wardId 自行拼关系。
+    actAsRelationId: (state): number | null => {
+      if (state.actAsUserId == null) return null
+      const w = state.wards.find(x => x.wardId === state.actAsUserId)
+      return w?.relationId ?? null
     },
     // 当前操作对象的显示名
     activeUserLabel: (state): string => {

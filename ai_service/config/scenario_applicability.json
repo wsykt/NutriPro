@@ -1,0 +1,39 @@
+{
+  "version": "scenario-applicability-v2",
+  "description": "场景适用性门禁。范围覆盖试点证据和 295 核认的四个旧文档 ID。",
+  "fallback_document_prefixes": ["pilot-20261121-"],
+  "rules": [
+    {
+      "id": "pilot-obesity-meals-v1",
+      "enabled": true,
+      "selector": {
+        "document_id_group": "obesity_meals"
+      },
+      "required_population_tags": ["成人肥胖"],
+      "excluded_population_tags": [
+        "糖尿病",
+        "痛风",
+        "高尿酸血症",
+        "高血压",
+        "心血管疾病",
+        "慢性肾病",
+        "脂肪肝",
+        "孕妇",
+        "哺乳期",
+        "青少年",
+        "儿童",
+        "体重正常"
+      ],
+      "allowed_topics": ["meal_adjustment", "weight_management"],
+      "excluded_topics": ["medication", "prescription", "disease_nutrition_therapy"],
+      "codes": {
+        "allowed": "allowed",
+        "clarify": "population_context_unclear",
+        "population_excluded": "population_out_of_scope",
+        "topic_excluded": "out_of_scope_topic",
+        "unavailable": "scenario_gate_unavailable"
+      },
+      "note": "适用范围：减重期、无合并症和并发症的成人肥胖人群的三餐调整。"
+    }
+  ]
+}

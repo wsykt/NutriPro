@@ -81,6 +81,13 @@ DIETARY_RESTRICTIONS = {
     },
 }
 
+_DECLARED_NONE = {"无", "暂无", "没有", "否", "none", "null", "no", "-", "—"}
+
+
+def _declared_none(value: str) -> bool:
+    return str(value or "").strip().lower() in _DECLARED_NONE
+
+
 DEFAULT_MEALS = {
     "早餐": [{"food": "燕麦", "portion": "80克"}, {"food": "鸡蛋", "portion": "1个"}],
     "午餐": [{"food": "鸡胸肉", "portion": "150克"}, {"food": "糙米", "portion": "100克"}, {"food": "西兰花", "portion": "200克"}],
@@ -158,13 +165,21 @@ class DietPlanAgent(BaseAgent):
 
     @staticmethod
     def generate(user_profile: dict, goal: str = "") -> dict:
-        allergies = user_profile.get("allergies", []) or []
+        # Java 档案返回 allergic_foods；旧调用方/测试可能仍传 allergies。
+        # 只认一个会说谎：先取 allergic_foods，缺失时再回退 allergies。
+        allergies = user_profile.get("allergic_foods")
+        if allergies in (None, "", [], {}):
+            allergies = user_profile.get("allergies", []) or []
         dietary_restrictions = user_profile.get("dietary_restrictions", []) or []
 
         if isinstance(allergies, str):
             allergies = [a.strip() for a in allergies.split(",") if a.strip()]
         if isinstance(dietary_restrictions, str):
             dietary_restrictions = [d.strip() for d in dietary_restrictions.split(",") if d.strip()]
+        # "无/暂无/否" 表示明确没有，不能当作过敏原参与子串过滤。
+        allergies = [item for item in allergies if not _declared_none(item)]
+        dietary_restrictions = [item for item in dietary_restrictions
+                                if not _declared_none(item)]
 
         crowd_type = user_profile.get("crowd_type", "")
         kb_context = DietPlanAgent.get_kb_context(f"{crowd_type} {goal} 膳食方案")

@@ -1,0 +1,100 @@
+{
+  "chartId": "chart-tfda-fiber-veg-6",
+  "evidenceVersion": "1.0.0",
+  "datasetId": "tw-tfda",
+  "datasetLabel": "食品營養成分資料集（衛生福利部食品藥物管理署）",
+  "datasetVersionNote": "來源入口未標明發布版次；以檔案內容摘要定版",
+  "chartVersionNote": "來源入口未標明發布版次；本圖以檔案內容摘要定版",
+  "sourceFile": "test_results/s2-tfda-20261102/20_2.csv",
+  "outDir": "test_results/s3-minimal-dataset",
+  "selection": {
+    "analyte": "膳食纖維",
+    "category": "蔬菜類",
+    "dataCategory": "樣品基本資料",
+    "basisColumn": "每100克含量",
+    "expectedUnit": "g",
+    "minSampleCount": 3,
+    "foodIds": [
+      "E0100101",
+      "E0200101",
+      "E2100201",
+      "E3100101",
+      "E4800201",
+      "E5900101"
+    ],
+    "excludeNamePatterns": [
+      "有機",
+      "取樣",
+      "去皮",
+      "冷凍",
+      "乾",
+      "平均值",
+      "進口",
+      "油",
+      "粉",
+      "汁",
+      "醬",
+      "罐頭",
+      "餅乾"
+    ]
+  },
+  "axis": {
+    "max": 7.5,
+    "ticks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "titles": {
+    "htmlTitle": "TFDA 膳食纖維每100克含量（6 条来源记录）",
+    "heading": "膳食纖維 每 100 克含量 · 6 條來源記錄",
+    "ariaLabel": "TFDA 膳食纖維每100克含量",
+    "tableHeader": "膳食纖維 g/100g"
+  },
+  "wordingGuard": {
+    "allowed": [
+      "这6条来源记录中，牛蒡所报数值最大",
+      "6条与原始记录及选样条件一致"
+    ],
+    "forbidden": [
+      "牛蒡纤维最高",
+      "最健康",
+      "膳食纤维含量排名第一"
+    ],
+    "why": "核对通过只表示与原始记录及选样条件一致，不代表医学审核或全部口径已核；6 条样本不足以支撑'最高/最健康'这类结论"
+  },
+  "englishNameNotes": {
+    "E2100201": {
+      "englishRaw": "Garlic",
+      "flag": "broad_alias",
+      "note": "青蒜（蒜苗）与蒜头不是同一形态，此英文名过宽，仅供召回，不可直接匹配"
+    }
+  },
+  "texts": {
+    "methodStatement": "測定方法未核，本圖展示來源所報數值",
+    "methodNotClaim": "不推斷這 {count} 條使用了相同測定方法",
+    "edibleBasisStatement": "「每100克含量」是否按可食部計，來源未明示",
+    "edibleBasisEvidence": "前處理描述寫有去皮/去根部，僅為暗示",
+    "samplingYear": "本批 {count} 條名稱中無取樣年份",
+    "sdConfirmed": [
+      "與{analyte}同一行、同一整合編號、同一分析項",
+      "欄位名為「標準差」而非「標準誤」"
+    ],
+    "sdNotConfirmed": [
+      "計算方式（n 或 n−1）未文檔化",
+      "離散來源（同批次重複或跨年跨產地）未說明"
+    ],
+    "captionLine1": "誤差棒表示來源提供的標準差，不是信賴區間；樣本數按來源紀錄展示。",
+    "captionLine2": "原始樣品狀態：生（來源「內容物描述」明示）；前處理各不相同（去皮／去根部／去粗莖等）。",
+    "captionLine3": "基準：每100克含量。測定方法未核，本圖展示來源所報數值，不推斷六條同方法。",
+    "captionLine4": "「每100克」是否按可食部計，來源未明示。n ≥ {minSampleCount} 為選樣條件，不代表資料品質已通過。",
+    "captionLine5": "排序按整合編號固定，不是營養高低排名。",
+    "verificationScope": "{count} 條與原始記錄及選樣條件一致；不代表醫學審核，也不代表全部口徑已核"
+  }
+}

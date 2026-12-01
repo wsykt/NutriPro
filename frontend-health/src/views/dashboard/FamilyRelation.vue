@@ -98,7 +98,7 @@
             <span class="inv-orb"><Bell :size="14" /></span>
             <div class="ki-txt">
               <b>来自：{{ item.guardianUsername }}</b>
-              <span>邀请您作为被监护人 · {{ formatDate(item.createdAt) }}</span>
+              <span>邀请您作为被监护人 · {{ formatDateTimeCN(item.createdAt) }}</span>
             </div>
             <div class="op">
               <button class="btn-mini gold" @click="handleConfirm(item.relationId)">接受</button>
@@ -150,6 +150,75 @@
         <button class="btn-mini plain" @click="removeTarget = null">取消</button>
       </div>
     </div>
+
+    <!-- ===== G-4 健康数据分享（加密协作网络） ===== -->
+    <div class="share-panel">
+      <div class="sp-head">
+        <div>
+          <div class="sp-title">健康数据分享</div>
+          <div class="sp-sub">生成只读链接给家人或医生 · 限期有效 · 随时可撤销</div>
+        </div>
+        <button class="btn-mini plain" @click="shareOpen = !shareOpen">
+          {{ shareOpen ? '收起' : '新建分享' }}
+        </button>
+      </div>
+
+      <div v-if="shareOpen" class="sp-form">
+        <div class="sp-scopes">
+          <label v-for="s in SHARE_SCOPES" :key="s.value" class="sp-check">
+            <input v-model="shareScopes" type="checkbox" :value="s.value" />
+            <span>{{ s.label }}</span>
+          </label>
+        </div>
+        <div class="sp-row">
+          <label class="sp-ttl">
+            有效期
+            <select v-model.number="shareTtl">
+              <option :value="1">1 小时</option>
+              <option :value="24">24 小时</option>
+              <option :value="168">7 天</option>
+              <option :value="720">30 天</option>
+            </select>
+          </label>
+          <input v-model="shareNote" class="sp-note" maxlength="100" placeholder="备注（可选，如：给张医生看血糖）" />
+          <button class="btn-mini gold" :disabled="shareBusy || !shareScopes.length" @click="createShare">
+            {{ shareBusy ? '生成中…' : '生成链接' }}
+          </button>
+        </div>
+        <p class="sp-tip">
+          链接包含敏感健康信息：姓名会打星、年龄转区间、不提供逐条记录；过期或撤销后立即失效。
+        </p>
+
+        <div v-if="shareJustCreated" class="sp-created">
+          <div class="sp-created-label">链接已生成（只显示这一次，请立即复制）</div>
+          <div class="sp-link">
+            <input :value="shareJustCreated" readonly @focus="($event.target as HTMLInputElement).select()" />
+            <button class="btn-mini gold" @click="copyShareLink(shareJustCreated)">复制</button>
+          </div>
+        </div>
+      </div>
+
+      <div v-if="shares.length" class="sp-list">
+        <div v-for="s in shares" :key="s.id" class="sp-item" :class="{ dead: s.revoked || s.expired }">
+          <div class="sp-item-main">
+            <b>{{ scopeLabels(s.scopes) }}</b>
+            <span>
+              创建 {{ s.created_at || '—' }} · 到期 {{ s.expires_at || '—' }}
+              · 已访问 {{ s.access_count }} 次
+              <template v-if="s.revoked"> · 已撤销</template>
+              <template v-else-if="s.expired"> · 已过期</template>
+            </span>
+            <span v-if="s.note" class="sp-item-note">{{ s.note }}</span>
+          </div>
+          <button
+            v-if="!s.revoked && !s.expired"
+            class="btn-mini red"
+            @click="revokeShare(s.id)"
+          >撤销</button>
+        </div>
+      </div>
+      <div v-else class="sp-empty">还没有分享链接</div>
+    </div>
   </div>
 </template>
 
@@ -162,6 +231,9 @@ import {
 } from 'lucide-vue-next'
 import { useUserStore } from '@/stores/user'
 import { api } from '@/api'
+import { useToast } from '@/composables/useToast'
+import { writeFailureText } from '@/utils/apiError'
+import { formatDateTimeCN } from '@/utils/date'
 
 const userStore = useUserStore()
 const router = useRouter()
@@ -169,8 +241,8 @@ const router = useRouter()
 const wardUsername = ref('')
 const submitting = ref(false)
 const loading = ref(false)
-const toastMsg = ref('')
-const toastErr = ref(false)
+// Toast 逻辑已收敛到 @/composables/useToast（各页 CSS class 保持不变）
+const { toastMsg, toastErr, showToast } = useToast()
 const removeTarget = ref<{ relationId: number; name: string } | null>(null)
 
 const wards = ref<Array<{ relationId: number; wardId: number; wardUsername: string }>>([])
@@ -201,14 +273,11 @@ const stations = computed(() => {
   return list
 })
 
-function popToast(msg: string, isErr = false) {
-  toastMsg.value = msg
-  toastErr.value = isErr
-  setTimeout(() => { if (toastMsg.value === msg) toastMsg.value = '' }, 3200)
-}
+// Toast 逻辑（含定时器清理）已收敛到 @/composables/useToast
 
 function errMsg(e: any) {
-  return e?.response?.data?.message || e?.message || '操作失败'
+  // 邀请/同意/解除等写操作失败时，说明是否写入以及下一步；表单与列表保留可原地重试
+  return writeFailureText(e)
 }
 
 function goHome() { router.push('/dashboard/home') }
@@ -217,22 +286,22 @@ function goHub() { router.push({ path: '/dashboard/hub', query: { group: 'user' 
 // ---- 去代录：切换 actAs 身份并前往记录三餐 ----
 function goActAs(w: { wardId: number; wardUsername: string }) {
   userStore.setActAs(w.wardId)
-  popToast(`已切换为替 ${w.wardUsername} 记录 · 前往记录三餐`)
+  showToast(`已切换为替 ${w.wardUsername} 记录 · 前往记录三餐`)
   setTimeout(() => { router.push('/dashboard/food-input') }, 650)
 }
 
 // ---- 发起邀请 ----
 async function handleAdd() {
   const name = wardUsername.value.trim()
-  if (!name) { popToast('请输入对方用户名', true); return }
+  if (!name) { showToast('请输入对方用户名', true); return }
   submitting.value = true
   try {
     await api.relation.add(name)
     wardUsername.value = ''
-    popToast('邀请已发送 · 星轨上出现红点脉冲星球，等待对方确认')
+    showToast('邀请已发送 · 星轨上出现红点脉冲星球，等待对方确认')
     await loadAll()
   } catch (e: any) {
-    popToast(errMsg(e), true)
+    showToast(errMsg(e), true)
   } finally {
     submitting.value = false
   }
@@ -243,7 +312,7 @@ async function handleConfirm(relationId: number) {
   const before = new Set(stations.value.map(s => s.key))
   try {
     await api.relation.confirm(relationId)
-    popToast('已接受邀请 · 对方星球已加入你的监护轨道')
+    showToast('已接受邀请 · 对方星球已加入你的监护轨道')
     await loadAll()
     await nextTick()
     const newKey = stations.value.find(s => !before.has(s.key))?.key
@@ -257,17 +326,17 @@ async function handleConfirm(relationId: number) {
       }
     }
   } catch (e: any) {
-    popToast(errMsg(e), true)
+    showToast(errMsg(e), true)
   }
 }
 
 async function handleReject(relationId: number) {
   try {
     await api.relation.reject(relationId)
-    popToast('已拒绝邀请 · 星球从轨道淡出')
+    showToast('已拒绝邀请 · 星球从轨道淡出')
     await loadAll()
   } catch (e: any) {
-    popToast(errMsg(e), true)
+    showToast(errMsg(e), true)
   }
 }
 
@@ -282,14 +351,80 @@ async function confirmRemove() {
   removeTarget.value = null
   try {
     await api.relation.remove(relationId)
-    popToast(`已解除与 ${name} 的星链 · 星球已从轨道移除`)
+    showToast(`已解除与 ${name} 的星链 · 星球已从轨道移除`)
     await loadAll()
   } catch (e: any) {
-    popToast(errMsg(e), true)
+    showToast(errMsg(e), true)
   }
 }
 
 // ---- 数据加载（兼容 camelCase / snake_case 字段） ----
+// ---- G-4 健康数据分享（加密协作网络） ----
+const SHARE_SCOPES = [
+  { value: 'profile_basic', label: '基本信息（姓名打星/年龄段/人群/过敏忌口）' },
+  { value: 'body_metrics', label: '身体指标（身高/体重/BMI）' },
+  { value: 'exercise_summary', label: '运动汇总（近 30 天次数与时长）' },
+]
+const SHARE_SCOPE_LABELS: Record<string, string> = {
+  profile_basic: '基本信息', body_metrics: '身体指标', exercise_summary: '运动汇总',
+}
+const shareOpen = ref(false)
+const shareScopes = ref<string[]>(['profile_basic'])
+const shareTtl = ref(24)
+const shareNote = ref('')
+const shareBusy = ref(false)
+const shareJustCreated = ref('')
+const shares = ref<any[]>([])
+
+function scopeLabels(scopes: string[]): string {
+  return (scopes || []).map(s => SHARE_SCOPE_LABELS[s] || s).join(' · ')
+}
+
+async function loadShares() {
+  try {
+    shares.value = await api.share.my() as any[]
+  } catch { /* 分享列表是增益，失败不影响页面 */ }
+}
+
+async function createShare() {
+  if (!shareScopes.value.length) { showToast('至少选择一个分享范围', true); return }
+  shareBusy.value = true
+  try {
+    const out: any = await api.share.create({
+      scopes: shareScopes.value,
+      ttl_hours: shareTtl.value,
+      note: shareNote.value.trim() || undefined,
+    })
+    shareJustCreated.value = `${window.location.origin}${window.location.pathname}#/share?token=${out.token}`
+    shareNote.value = ''
+    showToast('分享链接已生成 · 只显示这一次，请立即复制')
+    await loadShares()
+  } catch (e: any) {
+    showToast(errMsg(e), true)
+  } finally {
+    shareBusy.value = false
+  }
+}
+
+async function copyShareLink(link: string) {
+  try {
+    await navigator.clipboard.writeText(link)
+    showToast('已复制到剪贴板')
+  } catch {
+    showToast('复制失败，请手动选中复制', true)
+  }
+}
+
+async function revokeShare(id: number) {
+  try {
+    await api.share.revoke(id)
+    showToast('已撤销 · 该链接立即失效')
+    await loadShares()
+  } catch (e: any) {
+    showToast(errMsg(e), true)
+  }
+}
+
 async function loadAll() {
   loading.value = true
   try {
@@ -320,14 +455,6 @@ async function loadAll() {
   loading.value = false
 }
 
-function formatDate(v: any) {
-  if (!v) return '刚刚'
-  try {
-    const d = new Date(v)
-    if (Number.isNaN(d.getTime())) return String(v)
-    return d.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
-  } catch { return String(v) }
-}
 
 // ---- 星轨站点：横向分布 + 各自漂浮节奏 ----
 function stationLeft(i: number, total: number): number {
@@ -370,6 +497,7 @@ function animateEntrance() {
 onMounted(async () => {
   animateEntrance()
   userStore.init().then(() => loadAll()).catch(() => loadAll())
+  loadShares()
 })
 </script>
 
@@ -818,6 +946,49 @@ button.crumb-node:hover { color: #E8B973; }
 .kr-bubble-op {
   display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px;
 }
+
+/* ---- G-4 健康数据分享面板 ---- */
+.share-panel {
+  max-width: 1120px; margin: 22px auto 0; padding: 16px 18px;
+  background: #fff; border: 1px solid rgba(184, 134, 59, 0.22); border-radius: 14px;
+}
+.sp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sp-title { font-size: 14px; font-weight: 600; color: #3A3228; }
+.sp-sub { margin-top: 3px; font-size: 11.5px; color: #8C7A5E; }
+.sp-form { margin-top: 14px; border-top: 1px dashed rgba(184, 134, 59, 0.25); padding-top: 14px; }
+.sp-scopes { display: grid; gap: 7px; }
+.sp-check { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: #4A4238; cursor: pointer; }
+.sp-check input { margin-top: 2px; accent-color: #B8863B; }
+.sp-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.sp-ttl { font-size: 12px; color: #6E6350; display: flex; align-items: center; gap: 6px; }
+.sp-ttl select {
+  padding: 4px 8px; border-radius: 7px; font-size: 12px; font-family: inherit;
+  border: 1px solid rgba(184, 134, 59, 0.35); background: #fff; color: #3A3228;
+}
+.sp-note {
+  flex: 1; min-width: 200px; padding: 5px 10px; border-radius: 8px; font-size: 12px;
+  border: 1px solid rgba(184, 134, 59, 0.28); font-family: inherit; color: #3A3228;
+}
+.sp-tip { margin: 10px 0 0; font-size: 11px; color: #8C7A5E; line-height: 1.6; }
+.sp-created { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #FAEEDA; }
+.sp-created-label { font-size: 11px; color: #854F0B; margin-bottom: 7px; }
+.sp-link { display: flex; gap: 8px; }
+.sp-link input {
+  flex: 1; padding: 6px 10px; border-radius: 8px; font-size: 11.5px;
+  border: 1px solid rgba(184, 134, 59, 0.35); background: #fff; color: #3A3228; font-family: inherit;
+}
+.sp-list { margin-top: 14px; display: grid; gap: 8px; }
+.sp-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 9px 12px; border-radius: 10px; background: #FBF7F0;
+  border: 1px solid rgba(184, 134, 59, 0.16);
+}
+.sp-item.dead { opacity: 0.55; }
+.sp-item-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.sp-item-main b { font-size: 12.5px; color: #3A3228; }
+.sp-item-main span { font-size: 11px; color: #8C7A5E; }
+.sp-item-note { color: #6E6350; }
+.sp-empty { margin-top: 12px; font-size: 12px; color: #8C7A5E; }
 
 /* ---- 响应式 ---- */
 @media (max-width: 1000px) {

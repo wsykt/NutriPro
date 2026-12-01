@@ -70,7 +70,7 @@
         </div>
       </div>
 
-      <div v-if="toastMsg" class="db-toast" data-anim>{{ toastMsg }}</div>
+      <div v-if="toastMsg" class="db-toast" :class="{ err: toastErr }" data-anim>{{ toastMsg }}</div>
 
       <div class="db-blocks">
         <!-- 左：过敏食材 + 禁忌 + 保存 -->
@@ -157,6 +157,8 @@ import {
 } from 'lucide-vue-next'
 import type { Component } from 'vue'
 import { api } from '@/api'
+import { useToast } from '@/composables/useToast'
+import { writeFailureText } from '@/utils/apiError'
 
 const router = useRouter()
 
@@ -174,7 +176,8 @@ const selectedRestrictions = ref<string[]>([])
 const allergicTags = ref<string[]>([])
 const tagInput = ref('')
 const saving = ref(false)
-const toastMsg = ref('')
+// Toast 逻辑已收敛到 @/composables/useToast（各页 CSS class 保持不变）
+const { toastMsg, toastErr, showToast } = useToast()
 
 interface RestrictionItem { value: string; label: string; icon: Component }
 
@@ -257,15 +260,11 @@ async function saveProfile() {
     showToast('饮食档案已保存 · 菜谱推荐将避开所选禁忌')
   } catch (e) {
     console.error('保存饮食档案失败', e)
-    showToast('保存失败，请重试')
+    // 表单内容保留，用户可直接再次点保存
+    showToast(writeFailureText(e), true)
   } finally {
     saving.value = false
   }
-}
-
-function showToast(msg: string) {
-  toastMsg.value = msg
-  setTimeout(() => { toastMsg.value = '' }, 3200)
 }
 
 // ====== 星轨站点分布 & 漂浮节奏 ======
@@ -558,6 +557,7 @@ button.crumb-node:hover { color: #E8B973; }
   font-size: 12px; color: #2F7D5B; font-weight: 600;
   animation: toastPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
+.db-toast.err { border-color: rgba(192, 82, 47, 0.25); color: #A34525; background: rgba(192, 82, 47, 0.06); }
 @keyframes toastPop {
   from { transform: scale(0.85) translateY(-8px); opacity: 0; }
   to   { transform: scale(1) translateY(0); opacity: 1; }

@@ -1,0 +1,69 @@
+{
+  "schema_version": "governance-agent/1",
+  "role_id": "release_gate",
+  "display_name": "审核发布闸门核验员",
+  "department": "governance",
+  "output_type": "release_gate_report",
+  "kind": "deterministic",
+  "catalog_role": "ops",
+  "action": "READ",
+  "budget": {
+    "max_tokens": 2000,
+    "max_calls": 1,
+    "basis": "确定性核验（哈希、评测证据、人工批准记录），不调用模型；上限仅用于账本预扣与失败结算"
+  },
+  "on_failure": "partial",
+  "handoff_to": null,
+  "escalate_to": "chief",
+  "adapter": {
+    "module": "agent.team.roles.governance.adapters.release_gate",
+    "entry": "run"
+  },
+  "inputs": {
+    "required": ["target_kind"],
+    "optional": ["request_id", "candidate_id", "registry", "file_name", "article_id"]
+  },
+  "outputs": [
+    "target_kind", "target", "blocking", "checks",
+    "ready_for_human_action", "human_action_required", "publication_allowed"
+  ],
+  "tools": [
+    {"tool_id": "prompt_request_load", "target": "generations.prompt_control.load_request", "access": "READ"},
+    {"tool_id": "prompt_eval_evidence", "target": "generations.prompt_control.eval_evidence_for", "access": "READ"},
+    {"tool_id": "prompt_human_approval", "target": "generations.prompt_control.human_approval_for", "access": "READ"},
+    {"tool_id": "candidate_load", "target": "optimization.candidates.CandidateStore.load", "access": "READ"},
+    {"tool_id": "candidate_precheck", "target": "optimization.approval.latest_precheck", "access": "READ"},
+    {"tool_id": "candidate_human_approval", "target": "optimization.approval.human_approval_for", "access": "READ"},
+    {"tool_id": "ledger_read_json", "target": "optimization.ledger.Ledger.read_json", "access": "READ"},
+    {"tool_id": "eval_suite_lock", "target": "eval.self_optimization.evaluation.verify_lock", "access": "READ"},
+    {"tool_id": "kb_approval_status", "target": "scripts.kb_approval.status", "access": "READ"},
+    {"tool_id": "kb_approval_files", "target": "scripts.kb_approval.list_files", "access": "READ"}
+  ],
+  "blocked_tools": [
+    {"target": "generations.prompt_control.approve_override", "reason": "人工批准入口，Agent 不得调用"},
+    {"target": "generations.prompt_control.apply_override", "reason": "唯一写覆盖文件入口，必须人工执行"},
+    {"target": "generations.prompt_control.rollback_override", "reason": "回退覆盖必须人工执行"},
+    {"target": "scripts.kb_approval.decide", "reason": "按文件审批写入，必须由真实审批人执行"},
+    {"target": "optimization.approval.approve", "reason": "人工批准入口（要求 human:<name>）"},
+    {"target": "optimization.apply.apply_approved_candidate", "reason": "生效写操作，必须人工执行"}
+  ],
+  "external_evidence": [
+    {"path": "backend-health/src/main/java/com/health/util/ArticlePublishGate.java", "kind": "java_gate"}
+  ],
+  "human_gate": {
+    "required": true,
+    "agent_may_execute": false,
+    "human_actions": [
+      "审批人核对评测证据与候选哈希后执行批准",
+      "人工执行 prompt override 生效或候选 apply",
+      "文章发布由后端发布门禁与人工确认执行"
+    ],
+    "agent_forbidden": [
+      "approve",
+      "publish",
+      "apply_override",
+      "kb_approval_decide",
+      "apply_candidate"
+    ]
+  }
+}

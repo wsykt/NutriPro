@@ -1,0 +1,40 @@
+{
+  "schema_version": "retrieval-agent/1",
+  "role_id": "consult",
+  "display_name": "健康服务顾问",
+  "department": "retrieval",
+  "output_type": "grounded_answer_bundle",
+  "action": "READ",
+  "budget": {
+    "max_tokens": 8000,
+    "max_calls": 1
+  },
+  "on_failure": "stop",
+  "handoff_to": null,
+  "adapter": {
+    "module": "agent.team.roles.retrieval.adapters.consult",
+    "entry": "run"
+  },
+  "inputs": {
+    "required": ["question"],
+    "optional": ["usage", "population", "top_k", "doc_level", "snapshot"]
+  },
+  "outputs": [
+    "answer",
+    "scope",
+    "applicable_population",
+    "limitations",
+    "execution_notice",
+    "clarification_questions",
+    "evidence_refs",
+    "retrieval_report"
+  ],
+  "tools": [
+    {"tool_id": "knowledge_search_for_purpose", "purpose": "knowledge_search_for_purpose", "target": "services.retrieval_service.retrieve_knowledge", "mode": "read"},
+    {"tool_id": "knowledge_usage_gate", "purpose": "knowledge_search_for_purpose", "target": "services.knowledge_policy.filter_hits", "mode": "read"},
+    {"tool_id": "source_usage_resolve", "purpose": "knowledge_search_for_purpose", "target": "services.knowledge_policy.resolve_record", "mode": "read"},
+    {"tool_id": "retrieval_status", "purpose": "knowledge_search_for_purpose", "target": "services.retrieval_contract.decide_status", "mode": "read"},
+    {"tool_id": "retrieval_status_text", "purpose": "knowledge_search_for_purpose", "target": "services.retrieval_contract.status_message", "mode": "read"},
+    {"tool_id": "retrieval_degraded", "purpose": "knowledge_search_for_purpose", "target": "services.retrieval_contract.is_degraded", "mode": "read"}
+  ]
+}

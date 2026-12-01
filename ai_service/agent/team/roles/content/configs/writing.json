@@ -1,0 +1,33 @@
+{
+  "schema_version": "content-agent/1",
+  "role_id": "writing",
+  "display_name": "科普编辑",
+  "department": "content",
+  "output_type": "article_draft",
+  "action": "WRITE",
+  "budget": {
+    "max_tokens": 160000,
+    "max_calls": 8
+  },
+  "on_failure": "stop",
+  "handoff_to": null,
+  "adapter": {
+    "module": "agent.team.roles.content.adapters.writing",
+    "entry": "run"
+  },
+  "inputs": {
+    "required": ["topic", "group"],
+    "optional": ["persona", "keywords", "correction_feedback", "food_dataset", "planning", "research"]
+  },
+  "outputs": [
+    "article",
+    "validation_summary",
+    "citation_slots",
+    "evidence_counts",
+    "claim_binding_summary",
+    "evidence_alignment"
+  ],
+  "tools": [
+    {"tool_id": "mother_draft_generate", "target": "pipeline_v32.run_pipeline"}
+  ]
+}

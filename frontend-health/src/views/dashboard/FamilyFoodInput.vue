@@ -158,13 +158,15 @@ import {
   ClipboardList, X, Info
 } from 'lucide-vue-next'
 import { useUserStore } from '@/stores/user'
+import { useToast } from '@/composables/useToast'
 
 const userStore = useUserStore()
 const router = useRouter()
 
 const selectedWardId = ref<number | null>(null)
 const wardsLoading = ref(false)
-const linkToast = ref('')
+// Toast 逻辑已收敛到 @/composables/useToast（各页 CSS class 保持不变）
+const { toastMsg: linkToast, showToast } = useToast()
 
 const wards = computed(() => userStore.wards || [])
 
@@ -188,10 +190,9 @@ function goFamilyManage() { router.push('/dashboard/family?tab=relation') }
 function selectWard(wardId: number | null) {
   selectedWardId.value = wardId
   userStore.setActAs(wardId)
-  linkToast.value = wardId === null
+  showToast(wardId === null
     ? '已切回自己，后续记录保存到自己账号'
-    : `已进入为 ${selectedWardName.value} 代录的模式`
-  setTimeout(() => { linkToast.value = '' }, 3200)
+    : `已进入为 ${selectedWardName.value} 代录的模式`)
 }
 
 // ---- 星轨站点：横向分布 + 各自漂浮节奏 ----

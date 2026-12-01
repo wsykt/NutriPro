@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.Map;
+import com.health.security.AccessAction;
+import com.health.util.AuthUtil;
 
 @RestController
 @RequestMapping("/api/profile")
@@ -37,14 +39,9 @@ public class ProfileController {
             @RequestParam(name = "targetUserId", required = false) Integer targetUserId) {
         User user = extractUser(authentication);
         if (user == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error(HttpStatus.UNAUTHORIZED.value(), "请先登录"));
+            return AuthUtil.unauthorized();
         }
-        int operateAs = resolveOperateUserId(user.getUserId(), targetUserId);
-        if (operateAs == -1) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(ApiResponse.error(HttpStatus.FORBIDDEN.value(), "无权操作该用户，请先确认亲属关系"));
-        }
+        int operateAs = requireOperateUserId(user.getUserId(), targetUserId, AccessAction.READ);
         Map<String, Object> info = profileService.getUserInfo(operateAs);
         if (info == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -61,14 +58,9 @@ public class ProfileController {
             @RequestBody RegisterRequest request) {
         User user = extractUser(authentication);
         if (user == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error(HttpStatus.UNAUTHORIZED.value(), "请先登录"));
+            return AuthUtil.unauthorized();
         }
-        int operateAs = resolveOperateUserId(user.getUserId(), targetUserId);
-        if (operateAs == -1) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(ApiResponse.error(HttpStatus.FORBIDDEN.value(), "无权操作该用户，请先确认亲属关系"));
-        }
+        int operateAs = requireOperateUserId(user.getUserId(), targetUserId, AccessAction.UPDATE);
         Map<String, Object> result = profileService.updateProfileWithSnapshot(operateAs, request);
         return ResponseEntity.ok(ApiResponse.success("已保存资料，并写入今日身体指标快照", result));
     }
@@ -80,14 +72,9 @@ public class ProfileController {
             @RequestBody Map<String, Object> dietaryProfile) {
         User user = extractUser(authentication);
         if (user == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error(HttpStatus.UNAUTHORIZED.value(), "请先登录"));
+            return AuthUtil.unauthorized();
         }
-        int operateAs = resolveOperateUserId(user.getUserId(), targetUserId);
-        if (operateAs == -1) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(ApiResponse.error(HttpStatus.FORBIDDEN.value(), "无权操作该用户"));
-        }
+        int operateAs = requireOperateUserId(user.getUserId(), targetUserId, AccessAction.UPDATE);
         User updated = profileService.updateDietaryProfile(operateAs, dietaryProfile);
         return ResponseEntity.ok(ApiResponse.success("饮食档案已更新", updated));
     }
@@ -103,29 +90,20 @@ public class ProfileController {
             @RequestParam(name = "date", required = false) String date) {
         User user = extractUser(authentication);
         if (user == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error(HttpStatus.UNAUTHORIZED.value(), "请先登录"));
+            return AuthUtil.unauthorized();
         }
-        int operateAs = resolveOperateUserId(user.getUserId(), targetUserId);
-        if (operateAs == -1) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(ApiResponse.error(HttpStatus.FORBIDDEN.value(), "无权操作该用户"));
-        }
+        int operateAs = requireOperateUserId(user.getUserId(), targetUserId, AccessAction.WRITE);
         LocalDate localDate = (date != null && !date.trim().isEmpty()) ? LocalDate.parse(date) : LocalDate.now();
         BodyMetricsHistory snapshot = metricsService.snapshotFromUser(operateAs, localDate);
         return ResponseEntity.ok(ApiResponse.success("已保存快照", snapshot));
     }
 
-    private int resolveOperateUserId(Integer currentUserId, Integer targetUserId) {
-        if (targetUserId == null || targetUserId.equals(currentUserId)) return currentUserId;
-        if (relationService.isConfirmedGuardian(currentUserId, targetUserId)) return targetUserId;
-        return -1;
+    /** 统一授权判定（docs/203），拒绝时抛出带原因的异常由全局处理器映射。 */
+    private int requireOperateUserId(Integer currentUserId, Integer targetUserId, AccessAction action) {
+        return AuthUtil.requireOperateUserId(currentUserId, targetUserId, action, relationService);
     }
 
     private User extractUser(Authentication authentication) {
-        if (authentication == null || authentication.getPrincipal() == null) return null;
-        Object principal = authentication.getPrincipal();
-        if (principal instanceof User) return (User) principal;
-        return null;
+        return AuthUtil.currentUser(authentication, profileService);
     }
 }

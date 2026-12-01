@@ -1,0 +1,10 @@
+{
+  "id": "nutripro-whale-v1",
+  "file": "whale-coordinator.png",
+  "sha256": "3f047bb2ca9f88d268db0089b555045c6a07e82451dce0302ba06cf5561f74b9",
+  "origin": "built-in imagegen, this session",
+  "third_party_pixels_copied": false,
+  "renderer": "PNG + CSS, not Cubism",
+  "replaceable_reference": "src/features/agent-office/catalog.ts:MASCOT_SRC",
+  "application_model_calls": 0
+}

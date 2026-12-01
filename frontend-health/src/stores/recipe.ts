@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { setCache, getCache, removeCache } from '@/utils/storage'
+import { setCache, getCache, removeCache, getIdentityGeneration, isSameGeneration } from '@/utils/storage'
 
 const CACHE_KEY_RECIPES = 'recipe_list'
 const CACHE_KEY_FAVORITES = 'recipe_favorites'
@@ -13,14 +13,18 @@ export const useRecipeStore = defineStore('recipe', {
   }),
   actions: {
     async fetchRecipes() {
+      // 代次在任何 await 之前捕获（见 diet.ts 同名注释）
+      const gen = getIdentityGeneration()
       const cached = getCache<any[]>(CACHE_KEY_RECIPES)
       if (cached) {
         this.recipes = cached
         return
       }
       const { api } = await import('../api')
+      // 列表里带 isSaved（是否已收藏），所以它也含个性化信息，同样要核对代次
       try {
         const list: any = await api.recipe.list()
+        if (!isSameGeneration(gen)) return
         const normalized = (Array.isArray(list) ? list : []).map((r: any) => ({
           id: r.recipeId ?? r.id,
           name: r.recipeName ?? r.name ?? r.title ?? '',
@@ -99,14 +103,17 @@ export const useRecipeStore = defineStore('recipe', {
       }
     },
     async fetchFavorites() {
+      const gen = getIdentityGeneration()
       const cached = getCache<number[]>(CACHE_KEY_FAVORITES)
       if (cached) {
         this.favorites = cached
         return
       }
       const { api } = await import('../api')
+      // 收藏是按人存的，切账号后迟到的响应不能写进来
       try {
         const data: any = await api.recipe.mySaved()
+        if (!isSameGeneration(gen)) return
         const ids: number[] = []
         const map: Record<string, number> = {}
         ;(Array.isArray(data) ? data : []).forEach((r: any) => {
@@ -121,6 +128,7 @@ export const useRecipeStore = defineStore('recipe', {
         this.savedMap = map
         setCache(CACHE_KEY_FAVORITES, ids, 10)
       } catch (e) {
+        if (!isSameGeneration(gen)) return
         console.warn('获取收藏菜谱失败', e)
         this.favorites = []
         this.savedMap = {}

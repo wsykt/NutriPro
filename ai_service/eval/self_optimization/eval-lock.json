@@ -1,0 +1,10 @@
+{
+  "schema": "self-optimization-eval-lock-v1",
+  "suite_file": "evidence_metric_v1.json",
+  "thresholds_file": "thresholds_v1.json",
+  "suite_sha256": "c0c2509129b90fac379948dd1dc7f846a964dfac358983bbd905afa9e505d886",
+  "thresholds_sha256": "eec6f29ec3c847c88355c60d7dce9be6790ff3b6e652ce0c41bd68036866cf75",
+  "locked_at": "2026-11-14T10:49:57+08:00",
+  "locked_by": "human:drill-reviewer",
+  "reason": "初始化评测锁 v1：6 条用例 + 1.0/0.0/1.0 阈值"
+}

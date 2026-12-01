@@ -14,6 +14,10 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import com.health.security.AccessAction;
+import com.health.security.AccessDenialReason;
+import com.health.security.SubjectAccessDeniedException;
+import com.health.util.AuthUtil;
 
 @RestController
 @RequestMapping("/api/report")
@@ -38,8 +42,7 @@ public class NutritionReportController {
             @RequestParam(name = "targetUserId", required = false) Integer targetUserId) {
         User user = extractUser(authentication);
         if (user == null) return unauthorized();
-        int operateAs = resolveOperateUserId(user.getUserId(), targetUserId);
-        if (operateAs == -1) return forbidden("无权替该用户保存报告");
+        int operateAs = requireSelfOnly(user.getUserId(), targetUserId, AccessAction.WRITE);
         NutritionReport report = reportService.saveReport(operateAs, request);
         try {
             metricsService.snapshotFromUser(operateAs, report.getReportDate());
@@ -55,8 +58,7 @@ public class NutritionReportController {
             @RequestParam(name = "targetUserId", required = false) Integer targetUserId) {
         User user = extractUser(authentication);
         if (user == null) return unauthorized();
-        int operateAs = resolveOperateUserId(user.getUserId(), targetUserId);
-        if (operateAs == -1) return forbidden("无权查看该用户的报告");
+        int operateAs = requireSelfOnly(user.getUserId(), targetUserId, AccessAction.READ);
         NutritionReport report = reportService.getReportByDate(operateAs, LocalDate.parse(date))
                 .orElse(null);
         return ResponseEntity.ok(ApiResponse.success(report));
@@ -68,8 +70,7 @@ public class NutritionReportController {
             @RequestParam(name = "targetUserId", required = false) Integer targetUserId) {
         User user = extractUser(authentication);
         if (user == null) return unauthorized();
-        int operateAs = resolveOperateUserId(user.getUserId(), targetUserId);
-        if (operateAs == -1) return forbidden("无权查看该用户的报告");
+        int operateAs = requireOperateUserId(user.getUserId(), targetUserId, AccessAction.READ);
         List<NutritionReport> reports = reportService.getUserReports(operateAs);
         return ResponseEntity.ok(ApiResponse.success(reports));
     }
@@ -82,8 +83,7 @@ public class NutritionReportController {
             @RequestParam(name = "targetUserId", required = false) Integer targetUserId) {
         User user = extractUser(authentication);
         if (user == null) return unauthorized();
-        int operateAs = resolveOperateUserId(user.getUserId(), targetUserId);
-        if (operateAs == -1) return forbidden("无权查看该用户的报告");
+        int operateAs = requireSelfOnly(user.getUserId(), targetUserId, AccessAction.READ);
         List<NutritionReport> reports = reportService.getUserReportsBetween(
                 operateAs, LocalDate.parse(startDate), LocalDate.parse(endDate));
         return ResponseEntity.ok(ApiResponse.success(reports));
@@ -96,30 +96,39 @@ public class NutritionReportController {
             @RequestParam(name = "targetUserId", required = false) Integer targetUserId) {
         User user = extractUser(authentication);
         if (user == null) return unauthorized();
-        int operateAs = resolveOperateUserId(user.getUserId(), targetUserId);
-        if (operateAs == -1) return forbidden("无权删除该用户的报告");
+        int operateAs = requireSelfOnly(user.getUserId(), targetUserId, AccessAction.DELETE);
         reportService.deleteReport(reportId, operateAs);
         return ResponseEntity.ok(ApiResponse.success("报告已删除", null));
     }
 
-    private int resolveOperateUserId(Integer currentUserId, Integer targetUserId) {
-        if (targetUserId == null || targetUserId.equals(currentUserId)) return currentUserId;
-        if (relationService.isConfirmedGuardian(currentUserId, targetUserId)) return targetUserId;
-        return -1;
+    /** 统一授权判定（docs/203），拒绝时抛出带原因的异常由全局处理器映射。 */
+    private int requireOperateUserId(Integer currentUserId, Integer targetUserId, AccessAction action) {
+        return AuthUtil.requireOperateUserId(currentUserId, targetUserId, action, relationService);
+    }
+
+    /**
+     * 旧入口收口（docs/343，照 {@code DietController} 的写法）：{@code targetUserId}
+     * 指向他人时一律 403 {@code DELEGATION_REQUIRED}，且在查关系/碰业务之前就拒绝。
+     *
+     * <p>只用于前端没有调用点、拦下去零功能损失的端点（docs/343 第①批）；
+     * {@code /list} 仍走 {@link #requireOperateUserId}，因为首页与功能中心在调它。</p>
+     */
+    private int requireSelfOnly(Integer currentUserId, Integer targetUserId, AccessAction action) {
+        if (targetUserId != null && !targetUserId.equals(currentUserId)) {
+            throw new SubjectAccessDeniedException(AccessDenialReason.LEGACY_TARGET_NOT_SUPPORTED);
+        }
+        return AuthUtil.requireOperateUserId(currentUserId, targetUserId, action, relationService);
     }
 
     private User extractUser(Authentication authentication) {
-        if (authentication == null || authentication.getPrincipal() == null) return null;
-        Object principal = authentication.getPrincipal();
-        if (principal instanceof User) return (User) principal;
-        return null;
+        return AuthUtil.currentUser(authentication);
     }
 
-    private ResponseEntity unauthorized() {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiResponse.error("请先登录"));
+    private <T> ResponseEntity<ApiResponse<T>> unauthorized() {
+        return AuthUtil.unauthorized();
     }
 
-    private ResponseEntity forbidden(String msg) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ApiResponse.error(msg));
+    private <T> ResponseEntity<ApiResponse<T>> forbidden(String msg) {
+        return AuthUtil.forbidden(msg);
     }
 }

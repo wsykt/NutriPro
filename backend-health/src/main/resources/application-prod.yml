@@ -1,0 +1,43 @@
+# 生产环境配置（激活方式：--spring.profiles.active=prod 或 SPRING_PROFILES_ACTIVE=prod）
+#
+# 与默认 application.yml 的差异遵循一个原则：
+#   **凡是"缺了会静默降级的"，生产必须改成"缺了就起不来"。**
+# 开发期为了开箱即用给的空默认（空密钥 = 自动随机 / 空令牌 = 不校验），
+# 一旦带到线上就是"看起来正常、实际没鉴权"，属于最难排查的一类故障。
+
+spring:
+  servlet:
+    multipart:
+      # 与 application.yml 的 upload.max-size-mb: 10 对齐，显式声明避免依赖默认值 1MB
+      # （默认值属于"缺了会静默降级"的一类：>1MB 头像在框架层被拒，业务校验形同虚设）。
+      max-file-size: 10MB
+      max-request-size: 12MB
+  jpa:
+    hibernate:
+      # 生产禁止自动改表：update 会在启动时 ALTER，SQLite 下漂移难回滚。
+      # 首次部署流程：先用 update 起一次建表 → 改回 none 重启。
+      ddl-auto: ${JPA_DDL_AUTO:none}
+    show-sql: ${JPA_SHOW_SQL:false}
+    properties:
+      hibernate:
+        format_sql: ${JPA_FORMAT_SQL:false}
+
+health:
+  jwt:
+    # 不提供默认值 —— 未设置 JWT_SECRET 时应用启动直接失败。
+    # 默认配置下 JwtUtil 会生成随机密钥兜底，那在生产意味着：
+    #   每次重启所有用户 token 失效，且无法多实例部署（各实例密钥不同）。
+    secret: ${JWT_SECRET}
+    expiration: ${JWT_EXPIRATION:86400000}
+  ai-service:
+    # 不提供默认值 —— 与 ai_service 的 AI_INTERNAL_TOKEN 必须一致且非空。
+    # 留空在内网看似能跑（ai_service 仅在 ENV_MODE=prod 强制校验），
+    # 一旦有人把 8002 端口暴露出去，就是完全没有鉴权的 AI 调用入口。
+    internal-token: ${AI_INTERNAL_TOKEN}
+
+# 生产日志：收敛到 WARN 以上，避免逐条 SQL / 调试信息落盘
+logging:
+  level:
+    root: ${LOG_LEVEL:WARN}
+    com.health: ${LOG_LEVEL_APP:INFO}
+    org.hibernate.SQL: ${LOG_LEVEL_SQL:WARN}

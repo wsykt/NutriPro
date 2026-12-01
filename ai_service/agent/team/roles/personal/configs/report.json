@@ -1,0 +1,20 @@
+{
+  "schema_version": "personal-agent/1",
+  "role_id": "report",
+  "display_name": "周报分析专员",
+  "department": "数据与个人",
+  "output_type": "weekly_report",
+  "action": "READ",
+  "budget": {"max_tokens": 6000, "max_calls": 1},
+  "on_failure": "stop",
+  "handoff_to": null,
+  "adapter": {"module": "agent.team.roles.personal.adapters.report", "entry": "run"},
+  "tools": [
+    {"tool_id": "build_weekly_stats", "target": "agent.weekly_stats.build_weekly_stats", "mode": "read"},
+    {"tool_id": "weekly_report_generate", "target": "agent.weekly_report.WeeklyReportSummaryAgent.generate", "mode": "read"},
+    {"tool_id": "user_profile", "target": "agent.data_tools.user_profile", "mode": "read"}
+  ],
+  "inputs": {"required": [], "optional": ["days", "allow_model"]},
+  "outputs": ["weekly_stats", "coverage", "data_quality", "report", "missing"],
+  "system_prompt": "你是周报分析专员。覆盖不足时只陈述数据事实与缺口，不下整周结论、不给健康分。"
+}

@@ -1,6 +1,7 @@
 package com.health.controller;
 
 import com.health.dto.ApiResponse;
+import com.health.dto.FoodBasisReviewRequest;
 import com.health.entity.Article;
 import com.health.entity.ArticleAnalysis;
 import com.health.entity.ExerciseRecord;
@@ -9,20 +10,30 @@ import com.health.entity.Food;
 import com.health.entity.Recipe;
 import com.health.entity.User;
 import com.health.service.ArticleAnalysisService;
+import com.health.service.ArticleCandidateService;
 import com.health.service.ArticleService;
 import com.health.service.DietService;
 import com.health.service.ExerciseRecordService;
 import com.health.service.FamilyRelationService;
+import com.health.service.FoodBasisReviewService;
 import com.health.service.FoodService;
 import com.health.service.ProfileService;
 import com.health.service.RecipeService;
+import com.health.util.AuthUtil;
+import com.health.util.BusinessException;
+import com.health.util.ErrorCode;
+import com.health.util.ErrorResponses;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/admin")
 @PreAuthorize("hasRole('ADMIN')")
@@ -30,24 +41,31 @@ public class AdminController {
 
     private final ProfileService profileService;
     private final FoodService foodService;
+    private final FoodBasisReviewService foodBasisReviewService;
     private final FamilyRelationService relationService;
     private final ExerciseRecordService exerciseRecordService;
     private final RecipeService recipeService;
     private final ArticleService articleService;
     private final ArticleAnalysisService articleAnalysisService;
+    private final ArticleCandidateService articleCandidateService;
     private final DietService dietService;
 
-    public AdminController(ProfileService profileService, FoodService foodService, FamilyRelationService relationService,
+    public AdminController(ProfileService profileService, FoodService foodService,
+                           FoodBasisReviewService foodBasisReviewService,
+                           FamilyRelationService relationService,
                            ExerciseRecordService exerciseRecordService, RecipeService recipeService,
                            ArticleService articleService, ArticleAnalysisService articleAnalysisService,
+                           ArticleCandidateService articleCandidateService,
                            DietService dietService) {
         this.profileService = profileService;
         this.foodService = foodService;
+        this.foodBasisReviewService = foodBasisReviewService;
         this.relationService = relationService;
         this.exerciseRecordService = exerciseRecordService;
         this.recipeService = recipeService;
         this.articleService = articleService;
         this.articleAnalysisService = articleAnalysisService;
+        this.articleCandidateService = articleCandidateService;
         this.dietService = dietService;
     }
 
@@ -108,7 +126,7 @@ public class AdminController {
     public ResponseEntity<ApiResponse<Map<String, Object>>> getUserDetail(@PathVariable Integer userId) {
         Map<String, Object> info = profileService.getUserInfo(userId);
         if (info == null) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("用户不存在"));
+            return ResponseEntity.badRequest().body(ApiResponse.error(400, "用户不存在"));
         }
         return ResponseEntity.ok(ApiResponse.success(info));
     }
@@ -121,7 +139,7 @@ public class AdminController {
     public ResponseEntity<ApiResponse<Map<String, Object>>> getFlowUserDetail(@PathVariable Integer userId) {
         Map<String, Object> info = profileService.getUserInfo(userId);
         if (info == null) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("用户不存在"));
+            return ResponseEntity.badRequest().body(ApiResponse.error(400, "用户不存在"));
         }
 
         // 近两日饮食记录（按日期去重，最多取两个不同日期）
@@ -158,15 +176,18 @@ public class AdminController {
         try {
             Map<String, Object> info = profileService.getUserInfo(userId);
             if (info == null) {
-                return ResponseEntity.badRequest().body(ApiResponse.error("用户不存在"));
+                return ResponseEntity.badRequest().body(ApiResponse.error(400, "用户不存在"));
             }
             if ("admin".equals(info.get("role"))) {
-                return ResponseEntity.badRequest().body(ApiResponse.error("不能删除管理员账号"));
+                return ResponseEntity.badRequest().body(ApiResponse.error(400, "不能删除管理员账号"));
             }
             profileService.deleteUser(userId);
             return ResponseEntity.ok(ApiResponse.success("用户已删除", "deleted"));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
+            // 不回显 e.getMessage()：异常文案可能含 SQL/堆栈细节，直接返给客户端属于信息泄漏；
+            // 固定对外文案 + log.error 留痕排障。
+            log.error("删除用户失败: userId={}", userId, e);
+            return ResponseEntity.badRequest().body(ApiResponse.error(400, "删除用户失败，请稍后重试"));
         }
     }
 
@@ -177,12 +198,15 @@ public class AdminController {
     }
 
     @PutMapping("/food/update/{foodId}")
-    public ResponseEntity<ApiResponse<Food>> updateFood(@PathVariable Integer foodId, @RequestBody Food updated) {
+    public ResponseEntity<ApiResponse<Food>> updateFood(@PathVariable Integer foodId, @RequestBody Food updated,
+                                                        Authentication authentication) {
         try {
-            Food food = foodService.updateFood(foodId, updated);
+            User actor = AuthUtil.currentUser(authentication);
+            Food food = foodService.updateFood(foodId, updated,
+                    actor == null ? null : actor.getUserId(), AuthUtil.username(authentication));
             return ResponseEntity.ok(ApiResponse.success("食物已更新", food));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
+            return ErrorResponses.of("更新食物", e);
         }
     }
 
@@ -192,7 +216,7 @@ public class AdminController {
             foodService.deleteFood(foodId);
             return ResponseEntity.ok(ApiResponse.success("食物已删除", "deleted"));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
+            return ErrorResponses.of("删除食物", e);
         }
     }
 
@@ -202,7 +226,7 @@ public class AdminController {
             Food approved = foodService.approveFood(foodId);
             return ResponseEntity.ok(ApiResponse.success("食物已审核通过", approved));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
+            return ErrorResponses.of("审核通过食物", e);
         }
     }
 
@@ -212,8 +236,53 @@ public class AdminController {
             Food rejected = foodService.rejectFood(foodId);
             return ResponseEntity.ok(ApiResponse.success("食物已拒绝", rejected));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
+            return ErrorResponses.of("拒绝食物", e);
         }
+    }
+
+    /**
+     * 食物口径审核：确认 / 撤回（docs/354 A、docs/355）。
+     *
+     * <p>与 {@code approve/reject} 的区别：那两个改的是<b>公开发布状态</b>
+     * （{@code status}），本接口改的是<b>数值图表能不能用</b>
+     * （{@code basis_review_status}）。两者刻意不混。</p>
+     *
+     * <p>操作者只从认证上下文取，请求体里的 {@code operator/reviewedBy} 一概不读
+     * —— 审批不能替他人签字。状态迁移用 CAS，并发被改返回
+     * {@link ErrorCode#FOOD_BASIS_STATE_CONFLICT}；状态与审计同事务，
+     * 审计写失败整笔回滚（{@link ErrorCode#FOOD_BASIS_AUDIT_FAILED}）。</p>
+     */
+    @PostMapping("/food/{foodId}/basis-review")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> reviewBasis(
+            @PathVariable Integer foodId,
+            @RequestBody FoodBasisReviewRequest request,
+            Authentication authentication) {
+        String operator = AuthUtil.username(authentication);
+        if (operator == null) throw BusinessException.unauthorized("缺少审核身份");
+        User actor = AuthUtil.currentUser(authentication);
+        Integer operatorId = actor == null ? null : actor.getUserId();
+        String action = request == null || request.action == null ? "" : request.action.trim().toLowerCase();
+        Food food;
+        if ("confirm".equals(action)) {
+            food = foodBasisReviewService.confirm(foodId, request, operatorId, operator, null);
+        } else if ("retract".equals(action)) {
+            food = foodBasisReviewService.retract(foodId, request, operatorId, operator, null);
+        } else {
+            throw new BusinessException(HttpStatus.BAD_REQUEST, ErrorCode.INVALID_CANDIDATE_PAYLOAD,
+                    "action 只能是 confirm 或 retract");
+        }
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("foodId", food.getFoodId());
+        result.put("foodName", food.getFoodName());
+        result.put("basisReviewStatus", food.getBasisReviewStatus());
+        result.put("sourceVersion", food.getSourceVersion());
+        result.put("foodState", food.getFoodState());
+        result.put("preparationMethod", food.getPreparationMethod());
+        result.put("basisMassG", food.getBasisMassG());
+        result.put("edibleBasis", food.getEdibleBasis());
+        result.put("operator", operator);
+        return ResponseEntity.ok(ApiResponse.success(
+                "confirm".equals(action) ? "食物口径已确认" : "食物口径已撤回", result));
     }
 
     @GetMapping("/stats/crowd-type")
@@ -411,4 +480,17 @@ public class AdminController {
         }
         return ResponseEntity.ok(ApiResponse.success("优化建议已应用", analysis));
     }
+
+    /**
+     * 已发布文章的来源待复核清单（docs/350）。
+     *
+     * <p>哪些已发布文章的候选引用了<b>非 confirmed</b> 的食物（撤回 / 驳回 / 状态为空 /
+     * 取值无法判定 / 记录已删）。<b>只读</b>：不自动下架、不改任何状态 —— 一条食物撤回
+     * 可能牵动多篇文章，自动下架的误伤面比"人工复核"大得多。</p>
+     */
+    @GetMapping("/articles/source-review")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> articleSourceReview() {
+        return ResponseEntity.ok(ApiResponse.success(articleCandidateService.publishedSourcesNeedingReview()));
+    }
 }
+

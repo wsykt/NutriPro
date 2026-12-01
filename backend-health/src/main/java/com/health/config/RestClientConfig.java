@@ -9,6 +9,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.Collections;
+
 @Configuration
 public class RestClientConfig {
 
@@ -19,6 +21,18 @@ public class RestClientConfig {
     /** API 版本路径，从配置文件读取，默认 /api/v1 */
     @Value("${health.ai-service.api-prefix:/api/v1}")
     private String apiPrefix;
+
+    /**
+     * 出站拦截器：把 TraceId 与内部令牌透传给 AI 服务。
+     *
+     * 这是「端到端链路」的最后一环 —— 缺了它，后端日志里的 traceId
+     * 与 AI 服务记录的 traceId 是两串不同的 ID，无法串起来定位问题。
+     */
+    private final TracePropagationInterceptor tracePropagationInterceptor;
+
+    public RestClientConfig(TracePropagationInterceptor tracePropagationInterceptor) {
+        this.tracePropagationInterceptor = tracePropagationInterceptor;
+    }
 
     /**
      * AI 服务专用 RestTemplate Bean（普通模式）。
@@ -34,7 +48,9 @@ public class RestClientConfig {
         CloseableHttpClient httpClient = HttpClientBuilder.create()
                 .setDefaultRequestConfig(requestConfig)
                 .build();
-        return new RestTemplate(new HttpComponentsClientHttpRequestFactory(httpClient));
+        RestTemplate template = new RestTemplate(new HttpComponentsClientHttpRequestFactory(httpClient));
+        template.setInterceptors(Collections.singletonList(tracePropagationInterceptor));
+        return template;
     }
 
     /**
@@ -50,7 +66,9 @@ public class RestClientConfig {
         CloseableHttpClient httpClient = HttpClientBuilder.create()
                 .setDefaultRequestConfig(requestConfig)
                 .build();
-        return new RestTemplate(new HttpComponentsClientHttpRequestFactory(httpClient));
+        RestTemplate template = new RestTemplate(new HttpComponentsClientHttpRequestFactory(httpClient));
+        template.setInterceptors(Collections.singletonList(tracePropagationInterceptor));
+        return template;
     }
 
     /**
@@ -67,7 +85,9 @@ public class RestClientConfig {
         CloseableHttpClient httpClient = HttpClientBuilder.create()
                 .setDefaultRequestConfig(requestConfig)
                 .build();
-        return new RestTemplate(new HttpComponentsClientHttpRequestFactory(httpClient));
+        RestTemplate template = new RestTemplate(new HttpComponentsClientHttpRequestFactory(httpClient));
+        template.setInterceptors(Collections.singletonList(tracePropagationInterceptor));
+        return template;
     }
 
     /**

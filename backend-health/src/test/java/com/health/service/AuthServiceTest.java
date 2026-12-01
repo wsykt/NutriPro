@@ -4,6 +4,7 @@ import com.health.dto.LoginRequest;
 import com.health.dto.RegisterRequest;
 import com.health.dto.ResetPasswordRequest;
 import com.health.entity.User;
+import com.health.repository.PasswordAuditLogRepository;
 import com.health.repository.UserRepository;
 import com.health.security.JwtUtil;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,6 +37,10 @@ class AuthServiceTest {
 
     @Mock
     private JwtUtil jwtUtil;
+
+    /** WP-08：AuthService 新增口令审计依赖，这里补 mock，避免依赖为 null 时审计兜底反复刷 warn */
+    @Mock
+    private PasswordAuditLogRepository passwordAuditLogRepository;
 
     @InjectMocks
     private AuthService authService;

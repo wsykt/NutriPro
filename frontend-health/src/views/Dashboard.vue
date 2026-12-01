@@ -156,6 +156,21 @@
         </div>
       </div>
     </main>
+
+    <!-- ========== 移动端底部导航（窄屏替代固定侧栏） ========== -->
+    <nav class="mobile-nav" aria-label="移动端主导航">
+      <router-link
+        v-for="item in mobileNavItems"
+        :key="item.key"
+        :to="item.to"
+        class="mobile-nav-item"
+        :class="{ active: isMobileNavActive(item) }"
+        :aria-current="isMobileNavActive(item) ? 'page' : undefined"
+      >
+        <component :is="item.icon" :size="19" :stroke-width="1.8" />
+        <span>{{ item.label }}</span>
+      </router-link>
+    </nav>
   </div>
 </template>
 
@@ -171,7 +186,9 @@ import {
   HeartPulse,
   BookOpen,
   ChefHat,
-  LayoutGrid
+  LayoutGrid,
+  PieChart,
+  FileText
 } from 'lucide-vue-next'
 import type { Component } from 'vue'
 
@@ -224,6 +241,7 @@ const groups: MenuGroup[] = [
   { key: 'knowledge', name: '知识中心', icon: BookOpen, items: [
     { name: '科普文章', to: '/dashboard/articles' },
     { name: 'AI 咨询', to: '/dashboard/ai-consult' },
+    { name: 'Agent 办公室', to: '/dashboard/agent-office' },
   ]},
   { key: 'recipe', name: '菜谱美食', icon: ChefHat, items: [
     { name: '菜谱库', to: '/dashboard/recipe-library' },
@@ -244,6 +262,7 @@ const routeToTitleMap: Record<string, string> = {
   'food-input': '饮食记录', 'food-add': '添加食材', nutrition: '营养分析',
   'food-search': '食物搜索', 'family-input': '亲属代录',
   'health-report': '健康报告', 'muscle-chart': '运动管理',
+  'agent-office': 'Agent 办公室',
   articles: '科普文章', 'article-detail': '文章详情', 'ai-consult': 'AI 咨询', 'training-plan': '训练计划',
   'recipe-library': '菜谱库', 'dietary-profile': '饮食档案', 'recipe-detail': '菜谱详情'
 }
@@ -275,6 +294,18 @@ const isProfileActive = computed(() => {
   const r = route.path
   return r === '/dashboard/profile'
 })
+
+// 移动端（<768px）底部导航：侧栏在窄屏收起，避免固定占位压缩内容区
+const mobileNavItems = [
+  { key: 'home', label: '首页', to: '/dashboard/home', icon: LayoutGrid, match: ['/dashboard/home', '/dashboard/hub'] },
+  { key: 'food', label: '饮食', to: '/dashboard/food-input', icon: Utensils, match: ['/dashboard/food-input', '/dashboard/food-search', '/dashboard/food-add'] },
+  { key: 'nutrition', label: '营养', to: '/dashboard/nutrition', icon: PieChart, match: ['/dashboard/nutrition'] },
+  { key: 'report', label: '报告', to: '/dashboard/health-report', icon: FileText, match: ['/dashboard/health-report', '/dashboard/health-history'] },
+  { key: 'profile', label: '我的', to: '/dashboard/profile', icon: CircleUser, match: ['/dashboard/profile', '/dashboard/family', '/dashboard/family-relation', '/dashboard/dietary-profile'] }
+]
+function isMobileNavActive(item: typeof mobileNavItems[number]) {
+  return item.match.some(p => route.path === p || route.path.startsWith(p + '/'))
+}
 
 const handleLogout = () => {
   if (confirm('确定退出登录？')) {
@@ -529,6 +560,58 @@ onMounted(() => {
   padding-top: 80px;
   position: relative;
   z-index: 1;
+}
+
+/* ========== 移动端（<=767px）：侧栏收起，改为底部导航 ========== */
+.mobile-nav { display: none; }
+
+@media (max-width: 767px) {
+  .topbar { height: 60px; }
+  .topbar-left { padding-left: 14px !important; padding-right: 6px !important; }
+  .topbar-right { padding-right: 12px !important; padding-left: 0 !important; }
+  .topbar-divider, .topbar-page { display: none; }
+  .brand-name { height: 26px; }
+  .nutripro-video-mask { width: 104px !important; height: 22px !important; }
+  .sidebar-root { display: none !important; }
+  .content-main {
+    margin-left: 0;
+    padding-top: 60px;
+    padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+    min-height: 100vh;
+  }
+  /* 390px 宽时不再用 24px 内边距继续压缩内容 */
+  .content-main > div { padding: 12px 12px 16px !important; }
+  .page-stage { min-height: calc(100vh - 60px); }
+
+  .mobile-nav {
+    display: flex;
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 60;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: rgba(20, 17, 12, 0.97);
+    border-top: 1px solid rgba(217, 162, 74, 0.28);
+    backdrop-filter: blur(10px);
+  }
+  .mobile-nav-item {
+    flex: 1;
+    min-width: 0;
+    height: 58px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    color: #8C7A5E;
+    font-size: 10px;
+    line-height: 1;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .mobile-nav-item span { font-size: 10px; }
+  .mobile-nav-item.active { color: #E8B973; }
+  .mobile-nav-item.active svg { filter: drop-shadow(0 0 6px rgba(232, 185, 115, 0.55)); }
+  .mobile-nav-item:active { background: rgba(217, 162, 74, 0.08); }
 }
 
 /* ========== 页面过渡动画（保留已稳定的 CSS 冒泡，out-in 模式） ========== */

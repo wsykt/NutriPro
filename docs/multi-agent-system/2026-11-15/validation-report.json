@@ -1,0 +1,69 @@
+{
+  "scope": "documentation_package_only_not_business_or_model_acceptance",
+  "checked_at": "2026-11-15T14:23:39.017837+00:00",
+  "checks_passed": 14,
+  "checks_total": 14,
+  "runtime_prompt_count": 16,
+  "implementation_prompt_count": 10,
+  "json_example_count": 7,
+  "checks": [
+    {
+      "name": "all_seven_json_examples_parse",
+      "passed": true
+    },
+    {
+      "name": "sixteen_unique_roles",
+      "passed": true
+    },
+    {
+      "name": "twelve_features_have_registered_roles",
+      "passed": true
+    },
+    {
+      "name": "only_chief_can_propose_delegation",
+      "passed": true
+    },
+    {
+      "name": "no_role_self_approves_or_directly_commits",
+      "passed": true
+    },
+    {
+      "name": "sixteen_runtime_and_ten_development_prompts",
+      "passed": true
+    },
+    {
+      "name": "standalone_prompts_include_common_boundaries",
+      "passed": true
+    },
+    {
+      "name": "five_workflow_dags_and_role_references",
+      "passed": true
+    },
+    {
+      "name": "dag_rejects_cycle_and_missing_dependency",
+      "passed": true
+    },
+    {
+      "name": "schemas_and_examples_validate",
+      "passed": true
+    },
+    {
+      "name": "plan_schema_rejects_unknown_role_and_actor",
+      "passed": true
+    },
+    {
+      "name": "all_markdown_local_links_and_fences_valid",
+      "passed": true
+    },
+    {
+      "name": "master_contains_all_prompts",
+      "passed": true
+    },
+    {
+      "name": "profiles_disabled_and_credentials_only_environment_refs",
+      "passed": true
+    }
+  ],
+  "business_code_changed": false,
+  "paid_generation_calls": 0
+}

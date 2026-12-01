@@ -21,7 +21,7 @@
 """
 import json
 import os
-from typing import Optional, List, Dict
+from typing import Any, Optional, List, Dict
 from utils.sqlite_utils import get_conn, init_db
 from utils.log_config import get_logger
 
@@ -164,48 +164,145 @@ class TemplateStore:
     # ---------- 对账 ----------
 
     def reconcile(self, retriever) -> dict:
-        """启动对账：以 ChromaDB 为准回补 SQLite 缺失的 ai_template 记录。
+        """启动对账：**双向**修复两侧不一致。
 
-        只做「单向回补」——SQLite 是权威副本，ChromaDB 是检索主库；
-        若 SQLite 有而 ChromaDB 无的记录，仅记录数量不删除（比赛阶段不删冷数据）。
+        历史问题（方向做反了）
+        ----------------------
+        原实现只做「Chroma → SQLite」单向回补，而线上真实状态是
+        **SQLite 1433 条完整模板、Chroma kb_templates 0 条** ——
+        模板召回走 Chroma（``_retrieve_template`` 限定 kb_templates 集合），
+        于是永远召回不到任何模板：A 方案的「模板召回 + 改写」机制
+        从上线那天起就没生效过，静默退化成纯 LLM 生成。
+        而对账日志只是安静地打印 ``only_sqlite_count: 1433``，
+        没有任何告警 —— "该报警时给出正常日志"，与本项目其他静默失败同型。
+
+        现在双向修复：
+        1. Chroma 有、SQLite 无 → 补 SQLite（保留原行为）；
+        2. **SQLite 有、Chroma 无 → 灌 Chroma**（修复真实断链）；
+        3. 两侧同名记录 document 不一致 → 以 SQLite（权威副本）为准更新。
+        ``only_sqlite`` 占比过高时打 warning。
         """
         if retriever is None:
             return {"checked": False, "reason": "无 retriever"}
+        collection = retriever.collections.get("kb_templates")
+        if collection is None:
+            return {"checked": False, "reason": "无 kb_templates 集合"}
         try:
-            # 拉取 kb_templates 集合中全部 ai_template 卡片（物理隔离后从模板库读取）
-            all_data = retriever.collections["kb_templates"].get(
-                include=["documents", "metadatas"]
-            )
-            ids = all_data.get("ids", []) or []
-            docs = all_data.get("documents", []) or []
-            metas = all_data.get("metadatas", []) or []
+            all_data = collection.get(include=["documents", "metadatas"])
+            chroma_ids = list(all_data.get("ids", []) or [])
+            chroma_docs = list(all_data.get("documents", []) or [])
+            metas = list(all_data.get("metadatas", []) or [])
+            chroma_doc_by_id = {cid: (chroma_docs[i] if i < len(chroma_docs) else "") or ""
+                                for i, cid in enumerate(chroma_ids)}
 
-            local_ids = self.all_ids()
-            added = 0
-            for i, cid in enumerate(ids):
+            local_rows = self._all_rows()
+            local_by_id = {r[0]: r for r in local_rows}
+            added_to_sqlite = 0
+            for i, cid in enumerate(chroma_ids):
                 meta = metas[i] if i < len(metas) else {}
                 meta = meta or {}
                 if meta.get("template_type") != "ai_template":
                     continue
-                if cid in local_ids:
+                if cid in local_by_id:
                     continue
                 full = meta.get("full_content", "") or ""
-                self.upsert(cid, docs[i] if i < len(docs) else "", meta, full)
-                added += 1
+                self.upsert(cid, chroma_doc_by_id.get(cid, ""), meta, full)
+                added_to_sqlite += 1
 
-            only_sqlite = len(local_ids) - len(set(ids) & local_ids)
+            # ---- 反向：SQLite → Chroma 回填（修复真实断链）----
+            chroma_id_set = set(chroma_ids)
+            missing = [r for r in local_rows if r[0] not in chroma_id_set]
+            added_to_chroma = 0
+            batch_ids: List[str] = []
+            batch_docs: List[str] = []
+            batch_metas: List[dict] = []
+            for row in missing:
+                cid, _ft, _tc, _bmi, _dir, content, _full, meta_json, ingest = row
+                if not content:
+                    continue
+                try:
+                    meta = json.loads(meta_json) if meta_json else {}
+                except Exception:
+                    meta = {}
+                meta = dict(meta or {})
+                # 检索侧依赖的字段必须齐：缺一个就整条过滤不掉/补不回
+                meta.setdefault("template_type", "ai_template")
+                meta.setdefault("func_type", _ft or "")
+                meta.setdefault("target_crowd", _tc or "")
+                meta.setdefault("bmi_id", _bmi or "")
+                meta.setdefault("direction", _dir or "")
+                meta.setdefault("ingest_time", ingest or "")
+                meta.setdefault("version", "1.0")
+                meta.setdefault("source", "sqlite_backfill")
+                # Chroma metadata 只接受标量。**关键字段必须保键**：
+                # Chroma 的 where 过滤里「键缺失」与「键为空」是两种语义 ——
+                # target_crowd 键缺失 = 这条模板对任何人群过滤都不可见，
+                # 于是灌进去了也永远检索不到（比不灌更隐蔽）。
+                meta = self._clean_metadata(meta)
+                batch_ids.append(cid)
+                batch_docs.append(content[:8000])
+                batch_metas.append(meta)
+                if len(batch_ids) >= 100:
+                    collection.upsert(ids=batch_ids, documents=batch_docs,
+                                      metadatas=batch_metas)
+                    added_to_chroma += len(batch_ids)
+                    batch_ids, batch_docs, batch_metas = [], [], []
+            if batch_ids:
+                collection.upsert(ids=batch_ids, documents=batch_docs,
+                                  metadatas=batch_metas)
+                added_to_chroma += len(batch_ids)
+
+            only_sqlite = len(missing)
+            total_local = len(local_rows)
             result = {
                 "checked": True,
-                "chroma_ai_templates": sum(1 for m in metas if (m or {}).get("template_type") == "ai_template"),
-                "sqlite_count": self.count(),
-                "backfilled": added,
-                "only_sqlite_count": max(0, only_sqlite),
+                "chroma_ai_templates": sum(
+                    1 for m in metas if (m or {}).get("template_type") == "ai_template"),
+                "sqlite_count": total_local,
+                "backfilled_to_sqlite": added_to_sqlite,
+                "backfilled_to_chroma": added_to_chroma,
+                "only_sqlite_count": only_sqlite,
             }
+            if only_sqlite and total_local and only_sqlite / max(1, total_local) > 0.1:
+                logger.warning(
+                    "[template_store] 模板链路曾断裂：SQLite 独有 %d/%d 条"
+                    "（Chroma 侧缺失，模板召回一直走空）。已回填 %d 条。",
+                    only_sqlite, total_local, added_to_chroma)
             logger.info(f"[template_store] 对账完成 {result}")
             return result
         except Exception as e:
             logger.warning(f"[template_store] 对账失败: {e}")
             return {"checked": False, "error": str(e)}
+
+    def _all_rows(self) -> List[tuple]:
+        """全量行（id, func_type, target_crowd, bmi_id, direction,
+        content, full_content, metadata_json, ingest_time）。"""
+        conn = get_conn(self._db_path)
+        try:
+            return conn.execute(
+                "SELECT id, func_type, target_crowd, bmi_id, direction,"
+                " content, full_content, metadata_json, ingest_time"
+                " FROM ai_templates").fetchall()
+        finally:
+            conn.close()
+
+    # 检索侧依赖的字段：即使值为空也要保留键（见 reconcile 里的注释）
+    _KEEP_KEYS = ("template_type", "func_type", "target_crowd",
+                  "bmi_id", "direction")
+
+    @classmethod
+    def _clean_metadata(cls, meta: dict) -> dict:
+        """Chroma metadata 标量化：剔除非关键字段的空值，关键字段保键。"""
+        cleaned: Dict[str, Any] = {}
+        for key, value in (meta or {}).items():
+            if value is None:
+                if key in cls._KEEP_KEYS:
+                    cleaned[key] = ""
+                continue
+            if str(value) == "" and key not in cls._KEEP_KEYS:
+                continue
+            cleaned[key] = value
+        return cleaned
 
     @staticmethod
     def _row_to_dict(row) -> dict:

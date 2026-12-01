@@ -1,0 +1,343 @@
+{
+  "schema": "knowledge-source-policy-v1",
+  "updated_at": "2026-11-14",
+  "description": "知识来源分级与用途授权。规则按顺序匹配，第一条命中生效；未命中任何规则时落到 default_tier（U_unclassified，对外 fail-closed）。",
+  "default_tier": "U_unclassified",
+  "provenance_tiers": {
+    "official_primary": "A_official",
+    "peer_reviewed": "B_peer_reviewed",
+    "secondary_transcription": "C_secondary",
+    "internal_draft": "D_internal",
+    "unknown": "U_unclassified"
+  },
+  "fail_closed_usage_fields": {
+    "verification_status": {
+      "blocked_values": ["unverifiable", "unverified", "not_verified", "待核原件"],
+      "blocked_usages": ["public_citation", "numeric_basis", "individual_advice"],
+      "note": "原始出处未核到时 fail-closed；只有改为 verified 才恢复。"
+    },
+    "public_citation_eligible": {
+      "blocked_values": ["false", "0", "no", "off", "否", "不可", "禁止"],
+      "blocked_usages": ["public_citation"],
+      "note": "名字即承诺：false 或无法识别的值一律拒绝对外引用；缺字段保持历史兼容；true 不反向放行其他门禁。"
+    }
+  },
+  "audit_only_fields": {
+    "approval_state": "审计字段，不参与任何用途判定。",
+    "usage_review": "审计字段，不参与任何用途判定。",
+    "verified_source_tier": "审计字段，只记录人工核到的来源层级，不参与任何用途判定；等级以 provenance_type/source_tier 为准。",
+    "is_official_guide": "审计字段，不参与任何用途判定；是否官方以结构化来源层级为准。"
+  },
+  "provenance_policy": {
+    "description": "来源性质必须由结构化字段声明；缺声明时不再让来源字符串规则自动升级为 A。声明缺失/无法识别时按用途区分：对外引用、数值依据、个体化建议 fail-closed，辅助解释/内部参考放行并打标 provenance_state_absent=1。",
+    "declaring_fields": {
+      "provenance_type": "首选声明；取值见 provenance_tiers。",
+      "source_provenance": "provenance_type 的兼容写法。",
+      "source_tier": "记录级等级声明，只能下调，不能升权。",
+      "knowledge_tier": "记录级等级声明，只能下调，不能升权。",
+      "locator_document_tier": "定位到的文档自身声明的等级；与 provenance_type 冲突时就低不就高。",
+      "locator_kind": "仅 secondary_transcription/generated_template 同时构成来源性质声明；pdf_page/bibliographic_pmid 只说明定位方式，不能推导等级。",
+      "transcribed_primary": "非空即视为二手转录，等级 C。"
+    },
+    "non_derivable_fields": {
+      "source": "展示字符串，只能匹配规则，不能反推来源性质；规则结果在来源性质缺失时不再授予对外用途。",
+      "verified_source_tier": "审计字段，不参与等级推导，也不能把 C 抬成 A；如与声明冲突，以声明为准并记录冲突。",
+      "is_official_guide": "审计字段，不能替代 provenance_type；为 true 但无声明时仍按缺失处理。"
+    },
+    "conflict_rule": "就低不就高：多个声明字段取权威最弱者；记录声明低于来源字符串规则时按声明下调；记录声明高于规则时不升权。",
+    "states": {
+      "declared": "有可识别的来源性质字段。",
+      "inferred": "只从定位字段推断出来源性质。",
+      "absent": "完全没有来源性质字段。",
+      "unrecognized": "有来源性质字段但值无法识别。"
+    },
+    "fail_closed_usages": ["public_citation", "numeric_basis", "individual_advice"],
+    "reason_codes": {
+      "absent": "provenance_type_absent",
+      "unrecognized": "provenance_type_unrecognized"
+    },
+    "tagged_usages": ["assist_explanation", "internal_reference"],
+    "tag_field": "provenance_state_absent"
+  },
+  "tiers": {
+    "A_official": {
+      "label": "官方/标准原件",
+      "description": "政府、WHO、国家级学会指南、国家标准/团体标准、官方食物成分表的原文或明确署名的官方摘要。",
+      "examples": ["中国居民膳食指南2022", "WHO 指南", "GB 28050", "TCNSS 团体标准", "中国食物成分表"]
+    },
+    "B_peer_reviewed": {
+      "label": "同行评议/权威综述",
+      "description": "同行评议期刊论文、系统评价/Meta 分析、权威机构立场声明或经编辑审核的指南解读。",
+      "examples": ["PubMed 文献", "Lancet/JAMA/Nutrients", "Cochrane 系统评价"]
+    },
+    "C_secondary": {
+      "label": "二手整理/科普/行业材料",
+      "description": "无法追溯到一手出处的整理表、科普文章、行业报告、白皮书、翻译版或编辑加工内容。",
+      "examples": ["食物GI值表（未标出处）", "行业行动报告", "科普综述"]
+    },
+    "D_internal": {
+      "label": "仅内部参考",
+      "description": "AI 生成模板、用户对话沉淀、未审核草稿、软文/营销材料。不得进入对外引用链路。",
+      "examples": ["系统生成模板", "用户对话C方案", "待审草稿"]
+    },
+    "U_unclassified": {
+      "label": "未分级",
+      "description": "来源无法识别或规则未覆盖。对外 fail-closed，仅允许内部检索复核。",
+      "examples": ["来源字段为空", "未知第三方整理"]
+    }
+  },
+  "usages": {
+    "public_citation": {
+      "label": "对外独立来源展示/科普引用",
+      "description": "文章、问答等对外内容中作为独立来源或引用依据展示。",
+      "allowed_tiers": ["A_official", "B_peer_reviewed"]
+    },
+    "assist_explanation": {
+      "label": "对外辅助解释",
+      "description": "用于对外内容的背景解释，但不作为独立来源署名展示。",
+      "allowed_tiers": ["A_official", "B_peer_reviewed", "C_secondary"]
+    },
+    "numeric_basis": {
+      "label": "数值计算依据",
+      "description": "用于计算、图表或明确数值结论的依据。仅官方/标准原件可用；抽取准确性仍需另行校验。",
+      "allowed_tiers": ["A_official"]
+    },
+    "individual_advice": {
+      "label": "个体化建议",
+      "description": "用于面向个体的饮食/运动建议。默认仅官方/标准原件可用，扩大范围需专业方批准。",
+      "allowed_tiers": ["A_official"]
+    },
+    "internal_reference": {
+      "label": "内部参考",
+      "description": "内部检索、审核、对比与复核，不直接对外。",
+      "allowed_tiers": ["A_official", "B_peer_reviewed", "C_secondary", "D_internal", "U_unclassified"]
+    },
+    "template": {
+      "label": "模板结构复用",
+      "description": "仅复用结构与格式，不作为事实依据。",
+      "allowed_tiers": ["D_internal"]
+    }
+  },
+  "rules": [
+    {
+      "id": "unapproved_status_internal",
+      "when": {
+        "metadata_in": {
+          "status": ["pending", "pending_review", "rejected", "withdrawn", "draft", "retired", "archived", "staging"]
+        }
+      },
+      "tier": "D_internal",
+      "note": "未审核、被拒、撤回或草稿状态不得对外；检索出口另有状态门禁。"
+    },
+    {
+      "id": "template_metadata_any_collection",
+      "when": {"metadata_present": ["template_type"]},
+      "tier": "D_internal",
+      "note": "模板卡片只供结构复用；即使误入正式集合也不能升为官方来源。"
+    },
+    {
+      "id": "user_dialogue_any_collection",
+      "when": {"source_channel_contains": ["live_c_ingest", "user_dialogue", "conversation"]},
+      "tier": "D_internal",
+      "note": "用户对话沉淀/生成方案只作内部参考，不能伪装官方来源。"
+    },
+    {
+      "id": "non_primary_repost_markers",
+      "when": {
+        "source_contains": [
+          "转载", "公众号", "自媒体", "小红书", "知乎", "百度百科", "摘编",
+          "网络整理", "网友", "软文", "营销号", "二手整理"
+        ]
+      },
+      "tier": "C_secondary",
+      "note": "出现转载/自媒体/二手整理标记时，标题里的 WHO/指南字样不能自动升为官方原件。"
+    },
+    {
+      "id": "mixed_source_with_literature",
+      "when": {
+        "source_regex": "[;；]",
+        "source_contains": ["荟萃", "Meta", "队列", "随机对照", "RCT", "系统评价", "临床研究"]
+      },
+      "tier": "B_peer_reviewed",
+      "note": "混合来源含文献证据时按较弱来源处理，避免把综述性内容抬成官方原件。"
+    },
+    {
+      "id": "mixed_source_with_peer_markers",
+      "when": {
+        "source_regex": "[;；]",
+        "source_contains": [
+          "PubMed", "Europe-PMC", "Semantic Scholar", "PMID", "Cochrane",
+          "Lancet", "JAMA", "BMJ", "Nutrients", "Circulation", "Gut", "Nature", "Science", "Cell",
+          "American Journal of Clinical Nutrition", "Journal of Nutrition", "Diabetes Care",
+          "Hypertension", "Stroke", "European Heart Journal", "JACC", "Annals of Internal Medicine",
+          "PLOS Medicine", "BMC Medicine", "New England Journal of Medicine", "NEJM",
+          "中华心血管病杂志", "中华内分泌代谢杂志", "中华临床营养杂志", "中华老年医学杂志"
+        ]
+      },
+      "tier": "B_peer_reviewed",
+      "note": "混合来源只要包含文献/期刊证据就按 B，不因其中一段是官方指南就抬成 A。"
+    },
+    {
+      "id": "kb_templates_internal",
+      "when": {"collection": "kb_templates"},
+      "tier": "D_internal",
+      "note": "AI 生成模板只作结构复用，不作为事实来源。"
+    },
+    {
+      "id": "kb_staging_internal",
+      "when": {"collection": "kb_staging"},
+      "tier": "D_internal",
+      "note": "待审暂存区不对外。"
+    },
+    {
+      "id": "v5_qa_templates",
+      "when": {"collection": "kb_v5", "path_prefix": "04_问答模板"},
+      "tier": "D_internal",
+      "note": "迁移包中的问答模板。"
+    },
+    {
+      "id": "v5_popular_science",
+      "when": {"collection": "kb_v5", "path_prefix": "03_科普文章"},
+      "tier": "C_secondary",
+      "note": "迁移包中的科普二次整理。"
+    },
+    {
+      "id": "v5_guideline_originals",
+      "when": {"collection": "kb_v5", "path_prefix": ["01_基础标准/07_指南原文与版本对照", "01_基础标准/18_食养指南原文", "02_人群营养/18_食养指南原文"]},
+      "tier": "A_official",
+      "note": "指南/食养指南原文对照。"
+    },
+    {
+      "id": "v5_group_standards",
+      "when": {"collection": "kb_v5", "path_prefix": "01_基础标准/06_团体标准原文"},
+      "tier": "A_official",
+      "note": "团体标准原文。"
+    },
+    {
+      "id": "v5_food_composition",
+      "when": {"collection": "kb_v5", "path_prefix": ["01_基础标准/04_食物营养数值表.md", "01_基础标准/02_食物成分总表.md"]},
+      "tier": "A_official",
+      "note": "官方食物成分数据表。"
+    },
+    {
+      "id": "v5_evidence",
+      "when": {"collection": "kb_v5", "path_prefix": "01_基础标准/03_循证证据与其他"},
+      "tier": "B_peer_reviewed",
+      "note": "循证证据整理。"
+    },
+    {
+      "id": "v5_terminology",
+      "when": {"collection": "kb_v5", "path_prefix": "01_基础标准/05_术语表"},
+      "tier": "B_peer_reviewed",
+      "note": "术语表按权威解释整理。"
+    },
+    {
+      "id": "v5_industry_reports",
+      "when": {"collection": "kb_v5", "path_prefix": "01_基础标准/35_行业报告与白皮书"},
+      "tier": "C_secondary",
+      "note": "行业报告/白皮书。"
+    },
+    {
+      "id": "v5_readme",
+      "when": {"collection": "kb_v5", "path_prefix": "00_说明"},
+      "tier": "C_secondary",
+      "note": "使用说明与索引，不是证据。"
+    },
+    {
+      "id": "v5_crowd_default",
+      "when": {"collection": "kb_v5", "path_prefix": "02_人群营养"},
+      "tier": "C_secondary",
+      "note": "人群营养二次整理；命中原文章节规则的除外。"
+    },
+    {
+      "id": "v5_baseline_default",
+      "when": {"collection": "kb_v5", "path_prefix": "01_基础标准"},
+      "tier": "B_peer_reviewed",
+      "note": "基础标准目录默认按权威二次整理处理。"
+    },
+    {
+      "id": "gi_table_without_primary",
+      "when": {"source_contains": ["食物GI值表", "血糖生成指数表"], "source_contains_all": ["中国食物成分表"]},
+      "tier": "C_secondary",
+      "note": "成分表与 GI 表混合且 GI 表无一手出处，按较弱来源处理。"
+    },
+    {
+      "id": "gi_table_secondary",
+      "when": {"source_contains": ["食物GI值表", "血糖生成指数表"]},
+      "tier": "C_secondary",
+      "note": "GI 值表未标一手出处，只能内部参考或辅助解释。"
+    },
+    {
+      "id": "translated_us_guideline",
+      "when": {"source_contains": ["美国膳食指南中文版", "美国膳食指南》的科学性与适用性评价", "美国膳食指南的科学性与适用性评价"]},
+      "tier": "B_peer_reviewed",
+      "note": "翻译版或对指南的评述文章，不等同于中文官方原件。"
+    },
+    {
+      "id": "industry_action_report",
+      "when": {"source_contains": ["科学营养餐桌", "行动报告", "行业报告", "白皮书", "U.S. News", "U.S.news"]},
+      "tier": "C_secondary",
+      "note": "行业/媒体/行动报告。"
+    },
+    {
+      "id": "official_primary_markers",
+      "when": {
+        "source_contains": [
+          "中国居民膳食指南", "中国营养学会", "中华医学会", "中国食物成分表", "国家食物营养成分数据库",
+          "世界卫生组织", "WHO", "食养指南", "学生餐营养指南", "老年人膳食指导", "妊娠期糖尿病患者膳食指导",
+          "中国成人超重和肥胖症预防控制指南", "中国2型糖尿病膳食指南", "中国慢性肾脏病营养治疗临床实践指南",
+          "中国高尿酸血症", "痛风诊疗指南", "中国孕产妇", "中国居民膳食营养素参考摄入量",
+          "中国心血管病一级预防指南", "中国成人血脂管理指南", "中国绝经后骨质疏松症", "肌少症",
+          "缺铁性贫血", "老年营养风险筛查", "甲状腺功能减退症", "抗凝治疗", "中国高血压防治指南",
+          "慢性肾脏病营养治疗", "中国糖尿病医学营养治疗指南", "中国超重/肥胖医学营养治疗指南",
+          "TCNSS", "GB 28050", "健康食堂建设管理规范", "家庭减盐行为指南", "食物蛋白质质量评价技术规范",
+          "PROT-AGE", "ISSN", "ACSM", "AHA", "EFSA", "USPSTF", "WCRF", "DASH",
+          "中国老年人膳食指南", "中国学龄儿童膳食指南", "中国哺乳期妇女膳食指南", "中国孕期妇女膳食指南"
+        ]
+      },
+      "tier": "A_official",
+      "note": "官方指南、标准或官方数据表。"
+    },
+    {
+      "id": "peer_reviewed_markers",
+      "when": {
+        "source_contains": [
+          "PubMed", "Europe-PMC", "Semantic Scholar", "PMID", "Cochrane",
+          "Lancet", "JAMA", "BMJ", "Nutrients", "Circulation", "Gut", "Nature", "Science", "Cell",
+          "American Journal of Clinical Nutrition", "Journal of Nutrition", "Diabetes Care",
+          "Hypertension", "Stroke", "European Heart Journal", "JACC", "Annals of Internal Medicine",
+          "PLOS Medicine", "BMC Medicine", "New England Journal of Medicine", "NEJM",
+          "中国循环杂志", "中华心血管病杂志", "中华内分泌代谢杂志", "中华临床营养杂志", "中华老年医学杂志",
+          "荟萃分析", "Meta分析", "系统评价", "随机对照", "RCT", "队列研究", "前瞻性队列", "临床研究"
+        ]
+      },
+      "tier": "B_peer_reviewed",
+      "note": "同行评议文献或系统评价。"
+    },
+    {
+      "id": "kb_guide_default",
+      "when": {"collection": "kb_guide", "source_present": true},
+      "tier": "B_peer_reviewed",
+      "note": "指南库未命中官方/文献标记但有来源时，按权威二次整理处理；来源为空则 fail-closed 到未分级。"
+    },
+    {
+      "id": "kb_crowd_default",
+      "when": {"collection": "kb_crowd", "source_present": true},
+      "tier": "B_peer_reviewed",
+      "note": "人群库未命中官方/文献标记但有来源时，按权威二次整理处理；来源为空则 fail-closed 到未分级。"
+    },
+    {
+      "id": "kb_food_default",
+      "when": {"collection": "kb_food", "source_present": true},
+      "tier": "C_secondary",
+      "note": "食物库未命中官方成分表标记但有来源时，按二手整理处理；来源为空则 fail-closed 到未分级。"
+    },
+    {
+      "id": "kb_literature_default",
+      "when": {"collection": "kb_literature", "source_present": true},
+      "tier": "B_peer_reviewed",
+      "note": "文献库默认按同行评议证据处理；来源为空则 fail-closed 到未分级。"
+    }
+  ],
+  "record_overrides": []
+}

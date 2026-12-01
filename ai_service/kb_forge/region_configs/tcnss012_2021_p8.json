@@ -1,0 +1,29 @@
+{
+  "schema_version": "pdf-table-regions-v1",
+  "config_id": "tcnss012-2021-p8",
+  "note": "仅供 TCNSS 012-2021 第 8 页的候选试点。坐标来自原件 drawings 实测，不是通用规则。文件 hash 或页码不符时必须拒绝套用。",
+  "source_sha256": "fa2b28402fc5682e306953819191a6bad808d9b0cdcca3317e2c1a38041a70a1",
+  "source_file_name": "健康食堂建设管理规范（TCNSS+012-2021）.pdf",
+  "pdf_page": 8,
+  "page_size": [595.33, 842.0],
+  "regions": [
+    {
+      "id": "table3",
+      "label": "表3 膳食食物量为基础的营养配餐目标",
+      "bbox": [63.07, 520.91, 524.18, 701.4],
+      "strategy": "explicit_grid_candidate",
+      "expected_columns": 2,
+      "review_status": "pending",
+      "note": "两列：食物种类 / 1人1日配餐目标。先做这个，结构简单。"
+    },
+    {
+      "id": "table2",
+      "label": "表2 能量及营养素为基础的营养配餐目标",
+      "bbox": [63.07, 131.71, 524.18, 456.58],
+      "strategy": "explicit_grid_candidate",
+      "expected_columns": 3,
+      "review_status": "pending",
+      "note": "三层表头（配餐目标/能量及营养素/男性·女性）+ 脚注 注1/注2/a/b。bbox 下界包含脚注区，脚注会被识别为网格外文字。"
+    }
+  ]
+}

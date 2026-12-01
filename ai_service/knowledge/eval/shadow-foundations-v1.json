@@ -1,0 +1,123 @@
+{
+  "purpose": "Development lexical retrieval smoke test; relevance labels are not factual verification or independent held-out evaluation.",
+  "cases": [
+    {
+      "id": "new-1",
+      "scope": "new_coverage",
+      "query": "果汁中的糖算游离糖吗",
+      "relevant_ids": [
+        "who-diet-free-sugars-v1"
+      ]
+    },
+    {
+      "id": "new-2",
+      "scope": "new_coverage",
+      "query": "每天蔬菜水果是合计400克吗",
+      "relevant_ids": [
+        "who-diet-fruit-v1"
+      ]
+    },
+    {
+      "id": "new-3",
+      "scope": "new_coverage",
+      "query": "25克天然膳食纤维是每天还是每100克",
+      "relevant_ids": [
+        "who-diet-fibre-v1"
+      ]
+    },
+    {
+      "id": "new-4",
+      "scope": "new_coverage",
+      "query": "成人5克食盐和2克钠有什么区别",
+      "relevant_ids": [
+        "who-diet-salt-v1"
+      ]
+    },
+    {
+      "id": "new-5",
+      "scope": "new_coverage",
+      "query": "健康膳食的平衡多样和适度原则",
+      "relevant_ids": [
+        "who-diet-principles-v1"
+      ]
+    },
+    {
+      "id": "new-6",
+      "scope": "new_coverage",
+      "query": "做家务和通勤算身体活动吗",
+      "relevant_ids": [
+        "who-activity-definition-v1"
+      ]
+    },
+    {
+      "id": "new-7",
+      "scope": "new_coverage",
+      "query": "睡觉和清醒时躺卧都算久坐吗",
+      "relevant_ids": [
+        "who-activity-sedentary-v1"
+      ]
+    },
+    {
+      "id": "new-8",
+      "scope": "new_coverage",
+      "query": "少量身体活动是否也有价值",
+      "relevant_ids": [
+        "who-activity-small-amount-v1"
+      ]
+    },
+    {
+      "id": "old-1",
+      "scope": "legacy_regression",
+      "query": "钠如何通过渗透作用影响血容量和血压",
+      "relevant_ids": [
+        "PMID_40086509"
+      ],
+      "relevant_collection": "kb_guide"
+    },
+    {
+      "id": "old-2",
+      "scope": "legacy_regression",
+      "query": "糖尿病患者主食粗细搭配定时定量建议",
+      "relevant_ids": [
+        "health_8"
+      ],
+      "relevant_collection": "kb_crowd"
+    },
+    {
+      "id": "old-3",
+      "scope": "legacy_regression",
+      "query": "孕妇哺乳期和成年人钙推荐摄入量",
+      "relevant_ids": [
+        "health_13"
+      ],
+      "relevant_collection": "kb_guide"
+    },
+    {
+      "id": "old-4",
+      "scope": "legacy_regression",
+      "query": "老年人的食物细软易消化与少量多餐",
+      "relevant_ids": [
+        "health_5"
+      ],
+      "relevant_collection": "kb_crowd"
+    },
+    {
+      "id": "old-5",
+      "scope": "legacy_regression",
+      "query": "常见肉类蛋类GI值鸡蛋鸭蛋",
+      "relevant_ids": [
+        "health_22"
+      ],
+      "relevant_collection": "kb_food"
+    },
+    {
+      "id": "old-6",
+      "scope": "legacy_regression",
+      "query": "常见主食GI值白米饭白馒头燕麦",
+      "relevant_ids": [
+        "health_17"
+      ],
+      "relevant_collection": "kb_food"
+    }
+  ]
+}

@@ -52,13 +52,17 @@ public class JwtFilter extends OncePerRequestFilter {
                 try {
                     if (jwtUtil.validateToken(token)) {
                         Integer userId = jwtUtil.getUserIdFromToken(token);
-                        String role = jwtUtil.getRoleFromToken(token);
 
                         if (userId != null) {
                             User user = userRepository.findById(userId).orElse(null);
                             if (user != null) {
                                 MDC.put("userId", String.valueOf(userId));
-                                String grantedRole = (role != null && !role.isEmpty()) ? role : "user";
+                                // 授权角色以数据库为准，token 只作身份载体：
+                                // 若沿用 token 里的 role claim，用户在后台被改角色后，
+                                // 旧 token 仍持原角色直到过期（最长一个 expiration），
+                                // 形成"已降级用户仍能干管理员操作"的越权窗口。
+                                String dbRole = user.getRole();
+                                String grantedRole = (dbRole != null && !dbRole.isEmpty()) ? dbRole : "user";
                                 UsernamePasswordAuthenticationToken authentication =
                                         new UsernamePasswordAuthenticationToken(
                                                 user,

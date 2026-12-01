@@ -153,3 +153,82 @@ test_substitution.py
 /项目当前架构说明.md
 ai_service/start_ai.bat
 frontend-health/public/autologin.html
+
+# Knowledge improvement runtime ledger (generated/private signals)
+ai_service/data/knowledge_improvement.db*
+
+# Keep only reviewed-batch schemas/candidates and small development cases versionable.
+!ai_service/knowledge/
+ai_service/knowledge/*
+!ai_service/knowledge/schema-v2.json
+!ai_service/knowledge/review_batches/
+ai_service/knowledge/review_batches/*
+!ai_service/knowledge/review_batches/*.json
+!ai_service/knowledge/eval/
+ai_service/knowledge/eval/*
+!ai_service/knowledge/eval/shadow-foundations-v1.json
+!ai_service/knowledge/eval/shadow-improvement-v1.json
+
+!ai_service/knowledge/sources/
+ai_service/knowledge/sources/*
+!ai_service/knowledge/sources/china-official-v1.json
+
+!ai_service/knowledge/eval/china-sources-v1.json
+ai_service/data/knowledge_source_watch*.json*
+ai_service/data/knowledge_source_watch*.pid
+
+# ---------- 2026-12-01 同步快照：仅保留源码/文档/配置模板 ----------
+# 顶层测试、运行产物与工具工作区
+/test_results/
+/test-results/
+/outputs/
+/_shots/
+/data/
+/logs/
+/.workbuddy/
+/.workbuddy-ai/
+/.trae/
+/.claude/
+/.agents/
+/frontend-health/.agents/
+/frontend-health/.claude/
+/frontend-health/test-results/
+/frontend-clean/
+/.audit-gate-tmp/
+/.kb-shadow-test/
+/.shadow-final-tests/
+/ai_service/.audit-gate-tmp/
+/ai_service/.kb-shadow-test/
+/ai_service/.shadow-final-tests/
+/ai_service/.workbuddy/
+
+# 数据目录与演示截图（非源码）
+/backend-health/data/
+/frontend-health/ainative.html
+/frontend-health/demo-workbench-preview.png
+/P0-*.png
+/P3-*.png
+
+# 运行时数据库与缓存（含 WAL/SHM）
+*.db
+*.db-shm
+*.db-wal
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+ai_service/data/
+backend-health/db/
+
+# 知识库生成产物与评测数据（保留 schema/少量评审 JSON）
+ai_service/knowledge/chroma_db_storage*
+ai_service/knowledge/governance/
+ai_service/eval/datasets/
+ai_service/eval/results/
+ai_service/eval/reports/
+
+# 测试报告与临时备份
+/docs/eval/
+pytest_*.xml
+reg.xml
+*.bak*
+ai_service/%TEMP%/

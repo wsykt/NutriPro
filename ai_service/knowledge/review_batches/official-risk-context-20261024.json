@@ -1,0 +1,160 @@
+{
+  "ingested": false,
+  "entries": [
+    {
+      "id": "who-bmi-measurement-v1",
+      "kind": "source_excerpt",
+      "source_id": "WHO:obesity-and-overweight",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight",
+      "title": "BMI的计算与评估边界",
+      "text": "WHO说明BMI由体重（千克）除以身高（米）的平方得到；腰围等指标也可用于识别超重或肥胖。",
+      "content_hash": "64ef8929596395b56cd6f10a8a67b5d7041960379f0704a47ce2c53d24d4fbbd",
+      "review_status": "pending_review",
+      "version": 1,
+      "derived_from": [
+        "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight"
+      ],
+      "topic_tags": [
+        "BMI",
+        "体重评估"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "numeric_basis": {
+        "metric": "BMI",
+        "formula": "weight_kg / height_m ** 2",
+        "unit": "kg/m²"
+      },
+      "source_published_at": "2026-10-07",
+      "accessed_at": "2026-10-24",
+      "source_section": "Overview",
+      "source_quote": "weight (kg)/height² (m²)",
+      "representation": "agent_authored_chinese_summary",
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "不单凭BMI完成个体诊断；本条不设置成人分类界限，也不替换现有中国人群口径。 本条为来源页面中文概述，待医学审核，不是个体诊断或处方。",
+      "source": "World Health Organization — official fact sheet",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "publisher": "世界卫生组织（WHO）"
+    },
+    {
+      "id": "who-child-weight-context-v1",
+      "kind": "source_excerpt",
+      "source_id": "WHO:obesity-and-overweight",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight",
+      "title": "儿童体重判定需结合年龄",
+      "text": "WHO说明，儿童超重与肥胖的界定需考虑年龄；儿童使用生长参照，不能直接套用成人固定BMI界限。",
+      "content_hash": "0b37207377ce98093f09fae19a9fe0d11f21ee9b9ec59aa0f5a2038da1cb847a",
+      "review_status": "pending_review",
+      "version": 1,
+      "derived_from": [
+        "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight"
+      ],
+      "topic_tags": [
+        "儿童",
+        "BMI",
+        "生长参照"
+      ],
+      "population_tags": [
+        "儿童"
+      ],
+      "numeric_basis": {},
+      "source_published_at": "2026-10-07",
+      "accessed_at": "2026-10-24",
+      "source_section": "Children",
+      "source_quote": "age needs to be considered",
+      "representation": "agent_authored_chinese_summary",
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "具体判断需结合相应年龄、性别及适用生长标准；不据此生成儿童减重目标。 本条为来源页面中文概述，待医学审核，不是个体诊断或处方。",
+      "source": "World Health Organization — official fact sheet",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "publisher": "世界卫生组织（WHO）"
+    },
+    {
+      "id": "who-ncd-behaviour-v1",
+      "kind": "source_excerpt",
+      "source_id": "WHO:noncommunicable-diseases",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/noncommunicable-diseases",
+      "title": "慢病风险与行为及环境",
+      "text": "WHO列出的非传染性疾病行为风险因素包括烟草暴露、不健康膳食、有害饮酒及身体活动不足；这些行为也受社会和生活环境影响。",
+      "content_hash": "63af232e5541dbee38f8d95fdc411a70de4e55ff9cd5219aa3334b12acd0a25e",
+      "review_status": "pending_review",
+      "version": 1,
+      "derived_from": [
+        "https://www.who.int/news-room/fact-sheets/detail/noncommunicable-diseases"
+      ],
+      "topic_tags": [
+        "慢病",
+        "行为风险",
+        "预防"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "numeric_basis": {},
+      "source_published_at": "2025-09-25",
+      "accessed_at": "2026-10-24",
+      "source_section": "Behavioural risk factors",
+      "source_quote": "insufficient physical activity",
+      "representation": "agent_authored_chinese_summary",
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "风险因素关联不能代替个体疾病诊断，也不能把慢病归咎于个人意志。 本条为来源页面中文概述，待医学审核，不是个体诊断或处方。",
+      "source": "World Health Organization — official fact sheet",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "publisher": "世界卫生组织（WHO）"
+    },
+    {
+      "id": "who-ncd-metabolic-v1",
+      "kind": "source_excerpt",
+      "source_id": "WHO:noncommunicable-diseases",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/noncommunicable-diseases",
+      "title": "代谢风险指标不等于确诊",
+      "text": "WHO列出的代谢风险变化包括血压升高、超重或肥胖、血糖升高和血脂异常；这些是慢病风险评估中的相关因素。",
+      "content_hash": "ff9b132a8bfc0f25089488a6c1dfbf45e0520e478af4c35dd8b5f7625d29730a",
+      "review_status": "pending_review",
+      "version": 1,
+      "derived_from": [
+        "https://www.who.int/news-room/fact-sheets/detail/noncommunicable-diseases"
+      ],
+      "topic_tags": [
+        "慢病",
+        "代谢风险",
+        "筛查"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "numeric_basis": {},
+      "source_published_at": "2025-09-25",
+      "accessed_at": "2026-10-24",
+      "source_section": "Metabolic risk factors",
+      "source_quote": "raised blood pressure",
+      "representation": "agent_authored_chinese_summary",
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "未提供疾病诊断界限或检测方案，不能把一次异常读数当作确诊依据。 本条为来源页面中文概述，待医学审核，不是个体诊断或处方。",
+      "source": "World Health Organization — official fact sheet",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "publisher": "世界卫生组织（WHO）"
+    }
+  ]
+}

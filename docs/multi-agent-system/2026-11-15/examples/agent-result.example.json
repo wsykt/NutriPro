@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "task_id": "example-task-not-real",
+  "role_id": "research",
+  "status": "partial",
+  "result": {
+    "evidence_cards": [],
+    "conflicts": [],
+    "gaps": [
+      "输入未提供可用来源；此示例不代表已检索。"
+    ]
+  },
+  "evidence_refs": [],
+  "missing": [
+    "source_evidence"
+  ],
+  "issues": [],
+  "proposed_actions": []
+}

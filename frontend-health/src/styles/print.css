@@ -1,0 +1,163 @@
+/**
+ * 打印样式（文章能否离开屏幕）
+ *
+ * 目标场景：营养师把一篇科普文章打印出来给用户，或附在饮食方案后面。
+ * 屏幕上可以靠悬停、折叠、侧栏导航省空间，纸上这些全部失效，所以打印版要反向处理：
+ * 全部展开、去掉交互外壳、表格不截断、图不裁切。
+ *
+ * 只在 @media print 生效，不影响屏幕阅读。
+ */
+
+@media print {
+  /* A4 + 常规页边距；上下 16mm 够装订，左右 14mm 保证 6 列表格还能排下 */
+  @page {
+    size: A4;
+    margin: 16mm 14mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #111;
+  }
+
+  /* 页面级底色（展厅的暖纸底、后台的莫兰迪底）一律刷白：
+     headless 导出 PDF 时默认会印背景色，整页铺色既费墨也没信息量 */
+  .sc,
+  .app-layout,
+  .min-h-screen,
+  .wrap {
+    background: #fff !important;
+  }
+
+  /* 交互外壳一律不打印：顶栏、侧边导航、目录栏、返回/篇幅切换、复制锚点 */
+  .topbar,
+  .sidebar-root,
+  .sc-nav,
+  .sc-foot,
+  .rail,
+  .backrow,
+  .lenrow,
+  .no-print,
+  .anchor {
+    display: none !important;
+  }
+
+  /* 站内详情页右侧跟随栏带 .no-print，不在这里用全局 aside 选择器
+     （别处的 aside 可能是正文的一部分，一刀切会误删内容） */
+
+  /* 折叠的正文卡片全部展开：纸上没有"点一下展开" */
+  .card-body { display: block !important; }
+
+  /* 链接：本文档内部的链接不印地址，外链把地址附在后面，纸上才追得到来源 */
+  a { color: inherit; text-decoration: none; }
+  a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 8.5px;
+    color: #555;
+    word-break: break-all;
+  }
+
+  /* 正文：按 pt 排版，行高比屏幕略紧（纸面反射比屏幕弱，行距过大会散） */
+  .article-body,
+  .body {
+    font-size: 10.5pt !important;
+    line-height: 1.75 !important;
+    color: #111 !important;
+  }
+  .article-body *,
+  .body * {
+    max-width: 100% !important;
+  }
+
+  /* 分页控制：标题不能落在页底，段落不要只留一行 */
+  h1, h2, h3 { break-after: avoid; page-break-after: avoid; }
+  p, li { orphans: 3; widows: 3; }
+
+  /* 整块不拆页：图、表、引用、代码，拆开就失去意义 */
+  figure,
+  .tbl-fig,
+  .table-wrap,
+  blockquote,
+  pre { break-inside: avoid; page-break-inside: avoid; }
+
+  /* 表格：屏幕上的横向滚动、吸顶、行高上限在纸上都没意义 */
+  .table-wrap {
+    overflow: visible !important;
+    max-height: none !important;
+    border-color: #c9c9c9 !important;
+    /* 屏幕上表格底是暖纸色（--tbl-card），整块印出来很费墨；纸上给白底，
+       行带还有 2% 灰，层次不丢 */
+    background: #fff !important;
+  }
+  .table-wrap table,
+  .table-wrap.wide table { min-width: 0 !important; }
+  .table-wrap.tall { max-height: none !important; }
+  .table-wrap th:first-child,
+  .table-wrap td:first-child {
+    position: static !important;
+    background: transparent !important;
+  }
+
+  /* 长表跨页时，表头在每一页重复 */
+  .table-wrap thead { display: table-header-group; }
+  .table-wrap tr { break-inside: avoid; page-break-inside: avoid; }
+
+  /* 图片：不裁切、不按视口高度算（vw 在纸上是错的） */
+  .hero img,
+  .art-hero img,
+  .prose-figure img {
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 90mm;
+  }
+  .hero,
+  .art-hero { margin: 0 0 10mm; }
+  /* 数据图不套 90mm 高度上限：它靠横向铺满保证字号，压高度等于把字缩小 */
+  .prose-figure.fig-data img { max-height: none; }
+
+  /* 打印时去掉页面级的宽度/双栏限制：
+     展厅文章是 1fr + 侧栏 268px 的网格，侧栏隐藏后网格仍占着那一列，
+     正文和表格会被压到 400px 宽（六列表格挤成三行一行字） */
+  .layout { display: block !important; }
+  .wrap { max-width: none !important; padding: 0 !important; }
+  /* 但正文不能铺满 A4（一行 90+ 字，眼睛会跳行）：压到 168mm 居中，
+     表格仍在正文栏内，6 列也排得下 */
+  .layout > .main { max-width: 168mm; margin: 0 auto; }
+
+  /* 强调色在白纸上会变成浅灰：章序号、引用角标、图号/来源一律压回墨色 */
+  .chap-num,
+  .cite,
+  .cite-badge,
+  .fig-no,
+  .fig-src,
+  .credit {
+    color: #333 !important;
+    background: transparent !important;
+    border-color: #999 !important;
+  }
+  /* 章序号去掉底色后，"一"在 12px 下像一根短横，加细边框才认得出是序号 */
+  .chap-num {
+    border: 0.5pt solid #999 !important;
+    padding: 0 3pt !important;
+    border-radius: 2px !important;
+  }
+
+  /* 首字下沉在纸上占三行，缩到两行以内 */
+  .body > p:first-of-type::first-letter,
+  .article-body > p:first-of-type::first-letter {
+    font-size: 34pt !important;
+    line-height: 0.9 !important;
+    padding-right: 4pt !important;
+    color: #333 !important;
+  }
+
+  /* 只在"底色承载信息"的地方保留背景色（表格行带、引用块），
+     页面大底色交给浏览器默认抹掉——整页底色打印出来既费墨也没信息量 */
+  .table-wrap,
+  .tbl-fig,
+  blockquote {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

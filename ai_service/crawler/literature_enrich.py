@@ -31,6 +31,12 @@ if AI_DIR not in sys.path:
 
 logger = logging.getLogger(__name__)
 
+# 复用 V2 的摘要自然边界切分与完整性判定，避免同一处硬切在两代脚本里各留一份。
+from crawler.literature_enrich_v2 import (  # noqa: E402
+    abstract_completeness,
+    cut_at_sentence_boundary,
+)
+
 # ============================================================
 # 一、薄弱主题关键词配置（Europe-PMC + DOAJ 共用）
 # ============================================================
@@ -117,7 +123,9 @@ def search_europepmc(query: str, max_results: int = 6) -> List[dict]:
                 "authors": r.get("authorString", "")[:150],
                 "journal": journal,
                 "pubdate": str(r.get("pubYear", "")),
-                "content": abstract[:1000],
+                "content": cut_at_sentence_boundary(abstract),
+                "abstract_full": abstract,
+                "abstract_completeness": abstract_completeness(abstract),
                 "url": f"https://europepmc.org/article/MED/{pmid}",
             })
         return results
@@ -168,7 +176,9 @@ def search_doaj(query: str, max_results: int = 5) -> List[dict]:
                 "authors": authors,
                 "journal": journal,
                 "pubdate": year,
-                "content": abstract[:1000],
+                "content": cut_at_sentence_boundary(abstract),
+                "abstract_full": abstract,
+                "abstract_completeness": abstract_completeness(abstract),
                 "url": url,
             })
         return results
@@ -434,8 +444,10 @@ def make_card_from_literature(mat: dict, group: str, topic: str) -> Optional[dic
     if len(content) < 100:
         return None
 
-    # 截取摘要前230字作为内容（保持150-250字范围）
-    truncated = content[:480]  # 摘要可能较长，截取关键部分
+    # 抬掉 480 字符硬切：正常长度原样保留，异常超长只按整句回退。
+    purified = cut_at_sentence_boundary(content)
+    abstract_full = mat.get("abstract_full") or content
+    completeness = mat.get("abstract_completeness") or abstract_completeness(abstract_full)
 
     card_id = mat.get("id", "")
     if not card_id:
@@ -452,7 +464,9 @@ def make_card_from_literature(mat: dict, group: str, topic: str) -> Optional[dic
         "authors": mat.get("authors", ""),
         "journal": mat.get("journal", ""),
         "pubdate": mat.get("pubdate", ""),
-        "purified_content": truncated,
+        "purified_content": purified,
+        "abstract_full": abstract_full,
+        "abstract_completeness": completeness,
         "is_official_guide": mat.get("is_official_guide", False),
         "ingest_time": datetime.now().isoformat(),
         "version": 1,

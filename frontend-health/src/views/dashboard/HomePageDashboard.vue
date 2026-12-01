@@ -101,7 +101,7 @@
             </div>
           </div>
           <!-- 体重趋势折线图（vue-echarts：历史实线 + 预测虚线） -->
-          <div class="relative z-10 flex-1 min-h-[280px]">
+          <div class="relative z-10 flex-1 min-h-[280px]" role="img" :aria-label="weightChartAlt">
             <v-chart :option="weightChartOption" autoresize class="w-full h-full" />
           </div>
           <!-- 指标 3 栏：体重 / BMI / BMR -->
@@ -231,7 +231,10 @@
               </div>
               <ArrowRight class="w-3.5 h-3.5 text-slate-300 shrink-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-amber-600" />
             </div>
-            <div v-if="!filteredArticles.length" class="text-center py-4 text-xs text-slate-400">该人群暂无文章</div>
+            <div v-if="articlesFailed" class="text-center py-4 text-xs text-amber-700 bg-amber-50 rounded-xl">
+              文章推荐加载失败，请刷新页面重试
+            </div>
+            <div v-else-if="!filteredArticles.length" class="text-center py-4 text-xs text-slate-400">该人群暂无文章</div>
           </div>
         </div>
 
@@ -284,6 +287,8 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { gsap } from 'gsap'
 import { useUserStore } from '@/stores/user'
+import { calcBmi, bmiBand } from '@/utils/bodyMetrics'
+import { localDateString } from '@/utils/date'
 import { api } from '@/api'
 import StarOrbit from './StarOrbit.vue'
 import echarts, { VChart } from '@/utils/echarts'
@@ -300,7 +305,7 @@ const router = useRouter()
 const route = useRoute()
 const userStore = useUserStore()
 const username = computed(() => userStore.user?.username || '朋友')
-const today = new Date().toISOString().slice(0, 10)
+const today = localDateString()
 
 /* ===== 方案E 观星台：Hero 背景图层数据（稳定种子随机，刷新布局不变） ===== */
 function mulberry32(a: number) {
@@ -371,15 +376,22 @@ const todayText = new Date().toLocaleDateString('zh-CN', { month: 'long', day: '
 
 // ===== 数据 =====
 const overview = ref({
-  todayKcal: null as number | null, protein: 0, fat: 0, carb: 0, fiber: 0,
+  todayKcal: null as number | null,
+  protein: null as number | null,
+  fat: null as number | null,
+  carb: null as number | null,
+  fiber: null as number | null,
   weight: null as number | null, height: null as number | null,
   bmi: null as number | null, bmr: null as number | null,
   reportCount: 0,
   todayExerciseMin: 0, todayExerciseKcal: 0,
 })
+const hasDietRecords = ref(false)
 const weightHistory = ref<number[]>([])
 const weightDates = ref<string[]>([])
 const articles = ref<any[]>([])
+/** 文章推荐接口是否失败（用于区分"加载失败"与"该人群暂无文章"） */
+const articlesFailed = ref(false)
 // 科普文章人群筛选
 const userCrowdType = computed(() => userStore.user?.crowdType || userStore.user?.crowd_type || '普通人')
 const myAudienceLabel = computed(() => {
@@ -419,12 +431,20 @@ const todayKcal = computed(() => overview.value.todayKcal ?? 0)
 const proteinG = computed(() => overview.value.protein)
 const fatG = computed(() => overview.value.fat)
 const carbG = computed(() => overview.value.carb)
-const caloriePercent = computed(() => Math.min(100, Math.round(todayKcal.value / calorieTarget * 100)))
-const proteinPercent = computed(() => Math.min(100, Math.round(proteinG.value / proteinTarget * 100)))
-const fatPercent = computed(() => Math.min(100, Math.round(fatG.value / fatTarget * 100)))
-const carbPercent = computed(() => Math.min(100, Math.round(carbG.value / carbTarget * 100)))
-const fiberG = computed(() => overview.value.fiber || 0)
-const fiberPercent = computed(() => Math.min(100, Math.round(fiberG.value / 30 * 100)))
+const caloriePercent = computed(() => overview.value.todayKcal == null ? 0 : Math.min(100, Math.round(todayKcal.value / calorieTarget * 100)))
+const proteinPercent = computed(() => proteinG.value == null ? 0 : Math.min(100, Math.round(proteinG.value / proteinTarget * 100)))
+const fatPercent = computed(() => fatG.value == null ? 0 : Math.min(100, Math.round(fatG.value / fatTarget * 100)))
+const carbPercent = computed(() => carbG.value == null ? 0 : Math.min(100, Math.round(carbG.value / carbTarget * 100)))
+const fiberG = computed(() => overview.value.fiber)
+const fiberPercent = computed(() => fiberG.value == null ? 0 : Math.min(100, Math.round(fiberG.value / 30 * 100)))
+
+function isFiniteNumber(v: unknown): boolean {
+  return v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v))
+}
+
+function macroValueText(v: number | null): string {
+  return v == null ? '—' : `${v}g`
+}
 const currentWeight = computed(() => overview.value.weight)
 const todayExerciseMin = computed(() => overview.value.todayExerciseMin || 0)
 const todayExerciseKcal = computed(() => overview.value.todayExerciseKcal || 0)
@@ -483,12 +503,12 @@ const nutritionBars = computed(() => [
 
 // 5 个圆环：热量大圈红 + 蛋白蓝/脂肪黄/碳水绿/纤维暖灰
 const ringData = computed(() => ({
-  heat: { display: todayKcal.value ? String(todayKcal.value) : '—', percent: caloriePercent.value, color: '#D97B6C' },
+  heat: { display: overview.value.todayKcal == null ? '—' : String(overview.value.todayKcal), percent: caloriePercent.value, color: '#D97B6C' },
   small: [
-    { key: 'protein', label: '蛋白质', display: proteinG.value + 'g', percent: proteinPercent.value, color: '#6C8FBE' },
-    { key: 'carb', label: '碳水', display: carbG.value + 'g', percent: carbPercent.value, color: '#7FAE8E' },
-    { key: 'fat', label: '脂肪', display: fatG.value + 'g', percent: fatPercent.value, color: '#D9BC6B' },
-    { key: 'fiber', label: '膳食纤维', display: fiberG.value + 'g', percent: fiberPercent.value, color: '#A8998A' },
+    { key: 'protein', label: '蛋白质', display: macroValueText(proteinG.value), percent: proteinPercent.value, color: '#6C8FBE' },
+    { key: 'carb', label: '碳水', display: macroValueText(carbG.value), percent: carbPercent.value, color: '#7FAE8E' },
+    { key: 'fat', label: '脂肪', display: macroValueText(fatG.value), percent: fatPercent.value, color: '#D9BC6B' },
+    { key: 'fiber', label: '膳食纤维', display: macroValueText(fiberG.value), percent: fiberPercent.value, color: '#A8998A' },
   ]
 }))
 
@@ -558,6 +578,14 @@ const predictText = computed(() => {
 })
 
 // ===== ECharts 体重趋势图配置（vue-echarts，computed 自动响应数据变化） =====
+/** 趋势图的文字替代：读屏无法读取 canvas，用一句话给出同样的结论 */
+const weightChartAlt = computed(() => {
+  const hs = weightHistory.value
+  if (!hs.length) return '体重趋势图：暂无体重记录'
+  const latest = hs[hs.length - 1]
+  const trend = weightChangeText.value ? `，${weightChangeText.value}` : ''
+  return `体重趋势图：共 ${hs.length} 条记录，最新 ${latest} 千克，最高 ${Math.max(...hs)} 千克，最低 ${Math.min(...hs)} 千克${trend}`
+})
 const weightChartOption = computed(() => {
   const xData = weightXLabels.value
   const histData = historySeriesData.value
@@ -693,13 +721,27 @@ const weightChartOption = computed(() => {
 // 今日待办
 const todos = computed(() => {
   const list: any[] = []
+  const kcalUnknown = overview.value.todayKcal == null
   list.push({
     icon: Utensils, color: '#E07A3F',
-    text: todayKcal.value === 0 ? '还没有记录今天的饮食' : '今日摄入 ' + todayKcal.value + ' kcal',
-    detail: todayKcal.value === 0 ? '点此记录第一餐，让数据开始说话' : '目标 ' + calorieTarget + ' kcal' + (todayKcal.value < calorieTarget ? '，还可摄入 ' + (calorieTarget - todayKcal.value) + ' kcal' : '，已超目标'),
+    text: !hasDietRecords.value
+      ? '还没有记录今天的饮食'
+      : kcalUnknown ? '今日热量数据不足' : '今日摄入 ' + todayKcal.value + ' kcal',
+    detail: !hasDietRecords.value
+      ? '点此记录第一餐，让数据开始说话'
+      : kcalUnknown
+        ? '已记录的食物缺少热量数据，无法判断摄入进度；点此补充食物信息'
+        : '目标 ' + calorieTarget + ' kcal' + (todayKcal.value < calorieTarget ? '，还可摄入 ' + (calorieTarget - todayKcal.value) + ' kcal' : '，已超目标'),
     to: '/dashboard/food-input'
   })
-  if (proteinPercent.value < 60) {
+  if (hasDietRecords.value && proteinG.value == null) {
+    list.push({
+      icon: Info, color: '#8C6B2F',
+      text: '蛋白质数据不足',
+      detail: '已记录的食物缺少蛋白质数据，暂不能判断是否摄入不足',
+      to: '/dashboard/food-input'
+    })
+  } else if (proteinG.value != null && proteinPercent.value < 60) {
     list.push({
       icon: Sparkles, color: '#B8863B',
       text: '蛋白质摄入不足',
@@ -727,7 +769,11 @@ const remainKcal = computed(() => Math.max(0, calorieTarget - todayKcal.value))
 const nextAction = computed(() => todos.value[0] || null)
 const actSub = computed(() => {
   const parts: string[] = []
-  parts.push(todayKcal.value < calorieTarget ? '还可摄入 ' + remainKcal.value + ' kcal' : '已达到今日目标')
+  if (overview.value.todayKcal == null) {
+    parts.push(hasDietRecords.value ? '热量数据不足，暂无法计算缺口' : '记录饮食后计算热量缺口')
+  } else {
+    parts.push(todayKcal.value < calorieTarget ? '还可摄入 ' + remainKcal.value + ' kcal' : '已达到今日目标')
+  }
   parts.push('今日 ' + todos.value.length + ' 项待办')
   return parts.join(' · ')
 })
@@ -777,7 +823,7 @@ onMounted(async () => {
     api.profile.snapshot(),
     api.report.list(),
     // metrics.range(userId, startDate, endDate)：修复旧代码把 today 当 userId、把 7 当 startDate 的参数错位
-    api.metrics.range ? api.metrics.range(userStore.activeUserId || userStore.user?.user_id || 1, new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10), today) : Promise.resolve(null),
+    api.metrics.range ? api.metrics.range(userStore.activeUserId || userStore.user?.user_id || 1, localDateString(new Date(Date.now() - 7 * 864e5)), today) : Promise.resolve(null),
     api.article.list({}).catch(() => []),
     api.metrics.predict ? api.metrics.predict(userStore.activeUserId || userStore.user?.user_id || 1, 7).catch(() => null) : Promise.resolve(null),
     api.exercise.recordsRange ? api.exercise.recordsRange(today, today).catch(() => []) : Promise.resolve([]),
@@ -786,6 +832,7 @@ onMounted(async () => {
     const d = (diet.value as any)?.data ?? diet.value
     const meals = Array.isArray(d) ? d : []
     let kcal = 0, protein = 0, fat = 0, carb = 0, has = false
+    let proteinKnown = false, fatKnown = false, carbKnown = false
     const slots = { breakfast: 0, lunch: 0, dinner: 0 }
     for (const m of meals) {
       const items = m?.items ?? m?.foods ?? []
@@ -798,22 +845,26 @@ onMounted(async () => {
         if (slot === 'breakfast') slots.breakfast += c
         else if (slot === 'dinner') slots.dinner += c
         else slots.lunch += c
-        protein += Number(it?.protein ?? 0) * factor
-        fat += Number(it?.fat ?? 0) * factor
-        carb += Number(it?.carb ?? it?.carbohydrate ?? 0) * factor
+        // 缺失与真实的 0 必须区分：只有字段存在且可解析时才计入已知值
+        if (isFiniteNumber(it?.protein)) { protein += Number(it.protein) * factor; proteinKnown = true }
+        if (isFiniteNumber(it?.fat)) { fat += Number(it.fat) * factor; fatKnown = true }
+        const carbVal = it?.carb ?? it?.carbohydrate
+        if (isFiniteNumber(carbVal)) { carb += Number(carbVal) * factor; carbKnown = true }
       }
     }
+    hasDietRecords.value = meals.some((m: any) => (m?.items ?? m?.foods ?? []).length > 0)
     mealKcal.value = { breakfast: Math.round(slots.breakfast), lunch: Math.round(slots.lunch), dinner: Math.round(slots.dinner) }
     overview.value.todayKcal = has ? Math.round(kcal) : null
-    overview.value.protein = Math.round(protein)
-    overview.value.fat = Math.round(fat)
-    overview.value.carb = Math.round(carb)
+    overview.value.protein = proteinKnown ? Math.round(protein) : null
+    overview.value.fat = fatKnown ? Math.round(fat) : null
+    overview.value.carb = carbKnown ? Math.round(carb) : null
+    overview.value.fiber = null
   }
   if (snap.status === 'fulfilled') {
     const s = (snap.value as any)?.data ?? snap.value
     const w = Number(s?.weight), h = Number(s?.height), bmr = Number(s?.bmr)
     if (w) overview.value.weight = w
-    if (w && h) overview.value.bmi = Math.round(w / Math.pow(h / 100, 2) * 10) / 10
+    if (w && h) overview.value.bmi = calcBmi(w, h)
     if (bmr) overview.value.bmr = Math.round(bmr)
   }
   if (reports.status === 'fulfilled') {
@@ -839,6 +890,9 @@ onMounted(async () => {
     // 全量加载（接口无分页上限），让 filteredArticles 能按人群过滤命中当前用户人群的文章
     if (Array.isArray(a)) articles.value = a
     else if (a?.list) articles.value = a.list
+  } else {
+    // 请求失败与"这个人群没有文章"必须区分：前者要提示重试，不能显示空态
+    articlesFailed.value = true
   }
   if (pred.status === 'fulfilled') {
     const p = (pred.value as any)?.data ?? pred.value

@@ -6,6 +6,9 @@
 """
 
 from agent.base import BaseAgent
+import logging
+
+logger = logging.getLogger(__name__)
 
 FOOD_RECOMMEND_PROMPT = """你是营养膳食推荐Agent。
 
@@ -88,7 +91,8 @@ class FoodRecommendAgent(BaseAgent):
                     tips.append(disclaimer)
                     parsed["tips"] = tips
                 return parsed
-        except Exception:
+        except Exception as e:
+            logger.debug("推荐 tips LLM 失败，用默认推荐: %s", e)
             pass
 
         # LLM 失败时返回默认推荐方案

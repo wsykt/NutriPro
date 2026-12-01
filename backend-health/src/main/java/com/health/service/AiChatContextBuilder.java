@@ -2,6 +2,9 @@ package com.health.service;
 
 import com.health.entity.*;
 import com.health.repository.*;
+import com.health.util.nutrition.NutritionAggregation;
+import com.health.util.nutrition.NutritionAggregator;
+import com.health.util.nutrition.NutritionInput;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -93,10 +96,6 @@ public class AiChatContextBuilder {
         // 今日饮食记录（按 meal_type 合并同类餐次，避免 9 次添加显示为 9 餐）
         List<Map<String, Object>> dietList = new ArrayList<>();
         List<DietMeal> meals = dietMealRepository.findByUserIdAndEatDate(user.getUserId(), date);
-        BigDecimal totalCalorie = BigDecimal.ZERO;
-        BigDecimal totalProtein = BigDecimal.ZERO;
-        BigDecimal totalFat = BigDecimal.ZERO;
-        BigDecimal totalCarb = BigDecimal.ZERO;
         int totalFoodItems = 0;
 
         // 建立 mealId -> meal 映射
@@ -136,6 +135,9 @@ public class AiChatContextBuilder {
         Map<String, List<Map<String, Object>>> groupedFoods = new LinkedHashMap<>();
         Map<String, BigDecimal> mealTypeCalories = new LinkedHashMap<>();
         Map<String, List<String>> mealTypeRemarks = new LinkedHashMap<>();
+        Map<String, List<NutritionInput>> mealTypeInputs = new LinkedHashMap<>();
+        List<NutritionInput> dayInputs = new ArrayList<>();
+        Map<Integer, List<NutritionInput>> mealInputsById = new LinkedHashMap<>();
 
         for (DietMeal meal : meals) {
             String mealType = meal.getMealType();
@@ -147,37 +149,39 @@ public class AiChatContextBuilder {
 
             for (DietItem item : dietItems) {
                 Food food = foodMap.get(item.getFoodId());
-                if (food != null) {
-                    Map<String, Object> itemData = new LinkedHashMap<>();
-                    itemData.put("food_name", food.getFoodName());
-                    itemData.put("category", food.getFoodCategory());
-                    itemData.put("eat_weight_g", item.getEatWeight());
+                // 与饮食分析/工具端点共用同一套换算：缺失食物不再静默丢弃。
+                NutritionInput input = food == null
+                        ? NutritionInput.missingFood(item.getFoodId(), null)
+                        : NutritionInput.ofGrams(food, item.getEatWeight());
+                dayInputs.add(input);
+                mealTypeInputs.computeIfAbsent(mealType, k -> new ArrayList<>()).add(input);
+                mealInputsById.computeIfAbsent(meal.getMealId(), k -> new ArrayList<>()).add(input);
 
-                    BigDecimal factor = item.getEatWeight() != null
-                            ? item.getEatWeight().divide(new BigDecimal("100"), 4, BigDecimal.ROUND_HALF_UP)
-                            : BigDecimal.ZERO;
-                    BigDecimal calorie = food.getCalorie() != null ? food.getCalorie().multiply(factor) : BigDecimal.ZERO;
-                    BigDecimal protein = food.getProtein() != null ? food.getProtein().multiply(factor) : BigDecimal.ZERO;
-                    BigDecimal fat = food.getFat() != null ? food.getFat().multiply(factor) : BigDecimal.ZERO;
-                    BigDecimal carb = food.getCarb() != null ? food.getCarb().multiply(factor) : BigDecimal.ZERO;
+                NutritionAggregation.Item resolved = NutritionAggregator.resolveOne(input);
+                Map<String, Object> itemData = new LinkedHashMap<>();
+                itemData.put("food_name", resolved.getFoodName());
+                itemData.put("category", food == null ? null : food.getFoodCategory());
+                itemData.put("eat_weight_g", item.getEatWeight());
 
-                    itemData.put("calories_kcal", calorie.setScale(1, BigDecimal.ROUND_HALF_UP));
-                    itemData.put("protein_g", protein.setScale(1, BigDecimal.ROUND_HALF_UP));
-                    itemData.put("fat_g", fat.setScale(1, BigDecimal.ROUND_HALF_UP));
-                    itemData.put("carb_g", carb.setScale(1, BigDecimal.ROUND_HALF_UP));
-                    if (food.getGiValue() != null) {
-                        itemData.put("gi_value", food.getGiValue());
-                    }
-
-                    groupedFoods.computeIfAbsent(mealType, k -> new ArrayList<>()).add(itemData);
-                    mealTypeCalories.merge(mealType, calorie, BigDecimal::add);
-
-                    totalCalorie = totalCalorie.add(calorie);
-                    totalProtein = totalProtein.add(protein);
-                    totalFat = totalFat.add(fat);
-                    totalCarb = totalCarb.add(carb);
-                    totalFoodItems++;
+                BigDecimal calorie = resolved.getNutrients().get("calorie");
+                itemData.put("calories_kcal", roundOrNull(calorie));
+                itemData.put("protein_g", roundOrNull(resolved.getNutrients().get("protein")));
+                itemData.put("fat_g", roundOrNull(resolved.getNutrients().get("fat")));
+                itemData.put("carb_g", roundOrNull(resolved.getNutrients().get("carb")));
+                itemData.put("status", resolved.getStatus());
+                itemData.put("food_state", resolved.getState());
+                if (!resolved.getAssumptions().isEmpty()) {
+                    itemData.put("assumptions", resolved.getAssumptions());
                 }
+                if (food != null && food.getGiValue() != null) {
+                    itemData.put("gi_value", food.getGiValue());
+                }
+
+                groupedFoods.computeIfAbsent(mealType, k -> new ArrayList<>()).add(itemData);
+                if (calorie != null) {
+                    mealTypeCalories.merge(mealType, calorie, BigDecimal::add);
+                }
+                totalFoodItems++;
             }
         }
 
@@ -187,7 +191,12 @@ public class AiChatContextBuilder {
             mealData.put("meal_type", entry.getKey());
             mealData.put("foods", entry.getValue());
             mealData.put("food_items_count", entry.getValue().size());
-            mealData.put("meal_calories_kcal", mealTypeCalories.get(entry.getKey()).setScale(1, BigDecimal.ROUND_HALF_UP));
+            mealData.put("meal_calories_kcal", roundOrNull(mealTypeCalories.get(entry.getKey())));
+            // 解释必须能看到这一餐的口径：覆盖率与计算版本随餐次一起下发。
+            NutritionAggregation mealAgg = NutritionAggregator.aggregate(
+                    mealTypeInputs.getOrDefault(entry.getKey(), Collections.<NutritionInput>emptyList()));
+            mealData.put("coverage", mealAgg.coverageMap());
+            mealData.put("calculation", mealAgg.calculationMap());
             // 合并同类型餐次的备注
             List<String> remarks = mealTypeRemarks.get(entry.getKey());
             if (remarks != null && !remarks.isEmpty()) {
@@ -196,15 +205,42 @@ public class AiChatContextBuilder {
             dietList.add(mealData);
         }
 
+        // 全天汇总只累加已知值；缺失项在 coverage 中体现，不补 0。
+        NutritionAggregation dayAgg = NutritionAggregator.aggregate(dayInputs);
         Map<String, Object> total = new LinkedHashMap<>();
-        total.put("total_calories_kcal", totalCalorie.setScale(1, BigDecimal.ROUND_HALF_UP));
-        total.put("total_protein_g", totalProtein.setScale(1, BigDecimal.ROUND_HALF_UP));
-        total.put("total_fat_g", totalFat.setScale(1, BigDecimal.ROUND_HALF_UP));
-        total.put("total_carb_g", totalCarb.setScale(1, BigDecimal.ROUND_HALF_UP));
+        total.put("total_calories_kcal", totalOrNull(dayAgg, "calorie"));
+        total.put("total_protein_g", totalOrNull(dayAgg, "protein"));
+        total.put("total_fat_g", totalOrNull(dayAgg, "fat"));
+        total.put("total_carb_g", totalOrNull(dayAgg, "carb"));
+        // 膳食纤维已参与实算，必须随全天汇总一起下发；否则解释层只能编一个数字（R03 复验发现）。
+        total.put("total_fiber_g", totalOrNull(dayAgg, "dietFiber"));
         total.put("total_food_items", totalFoodItems);
         total.put("total_meals", dietList.size());
+        total.put("coverage", dayAgg.coverageMap());
+        total.put("calculation", dayAgg.calculationMap());
+        total.put("assumptions", dayAgg.assumptionCodes());
         snapshot.put("today_diet", dietList);
         snapshot.put("today_diet_total", total);
+
+        // 刚记录的这一餐：取当天 mealId 最大的一餐，附上这次实算的总量与口径。
+        DietMeal lastMeal = null;
+        for (DietMeal meal : meals) {
+            if (lastMeal == null || meal.getMealId() > lastMeal.getMealId()) {
+                lastMeal = meal;
+            }
+        }
+        if (lastMeal != null) {
+            NutritionAggregation lastAgg = NutritionAggregator.aggregate(
+                    mealInputsById.getOrDefault(lastMeal.getMealId(), Collections.<NutritionInput>emptyList()));
+            Map<String, Object> last = new LinkedHashMap<>();
+            last.put("meal_id", lastMeal.getMealId());
+            last.put("meal_type", lastMeal.getMealType());
+            last.put("eat_date", lastMeal.getEatDate());
+            last.put("totals", lastAgg.totalsMap());
+            last.put("coverage", lastAgg.coverageMap());
+            last.put("calculation", lastAgg.calculationMap());
+            snapshot.put("last_meal", last);
+        }
 
         // 近 7 日运动数据（与身体数据一起作为建议依据）
         snapshot.put("recent_exercise", buildExerciseSnapshot(user.getUserId()));
@@ -403,6 +439,17 @@ public class AiChatContextBuilder {
         ref.put("gi_reference", giRef);
 
         return ref;
+    }
+
+    /** 保留 1 位小数；null 表示该项缺失，不写成 0。 */
+    private static BigDecimal roundOrNull(BigDecimal v) {
+        return v == null ? null : v.setScale(1, BigDecimal.ROUND_HALF_UP);
+    }
+
+    /** 汇总值：无记录时为 0，有记录但该营养素全缺时为 null。 */
+    private static BigDecimal totalOrNull(NutritionAggregation agg, String key) {
+        if (agg.getItemsTotal() == 0) return BigDecimal.ZERO.setScale(1);
+        return agg.hasKnown(key) ? roundOrNull(agg.total(key)) : null;
     }
 
 }

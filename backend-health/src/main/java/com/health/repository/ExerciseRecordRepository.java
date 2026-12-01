@@ -18,5 +18,8 @@ public interface ExerciseRecordRepository extends JpaRepository<ExerciseRecord, 
 
     void deleteByIdAndUserId(Integer id, Integer userId);
 
+    /** 删号时按用户清理（ProfileService.deleteUser 级联删除用） */
+    int deleteByUserId(Integer userId);
+
     List<ExerciseRecord> findByStatus(String status);
 }

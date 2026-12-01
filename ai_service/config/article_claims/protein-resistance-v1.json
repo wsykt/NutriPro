@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "profile": "adult_resistance_protein",
+  "review_status": "pending_review",
+  "claims": [
+    {
+      "claim_id": "protein-total-daily-range",
+      "statement": "运动人群的全天总蛋白摄入参考范围，包含食物与补充剂；不能当作额外补充剂剂量。",
+      "source_pmid": "28642676",
+      "source_doi": "10.1186/s12970-017-0177-8",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/28642676/",
+      "source_fragments": ["an overall daily protein intake in the range of 1.4-2.0 g protein/kg body weight/day", "most exercising individuals"],
+      "source_location": "Abstract: daily protein intake position statement",
+      "population": "exercising_adults",
+      "quantity_kind": "total_daily_intake",
+      "outcome": "intake_recommendation",
+      "values": [1.4, 2.0],
+      "unit": "g/kg/day",
+      "limits": ["不适用于直接生成儿童或特殊疾病人群处方", "范围并非每个人必须达到上限", "来源片段定位不等于医学审核通过"],
+      "review_status": "pending_review"
+    },
+    {
+      "claim_id": "protein-ffm-breakpoint",
+      "statement": "总蛋白摄入量与抗阻训练中去脂体重增益的群体分析估计，不能扩大成所有力量结局或个人硬阈值。",
+      "source_pmid": "28698222",
+      "source_doi": "10.1136/bjsports-2017-097608",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/28698222/",
+      "source_fragments": ["beyond total protein intakes of 1.62 g/kg/day resulted in no further RET-induced gains in FFM"],
+      "source_location": "Abstract: Results, total protein intake and FFM",
+      "population": "healthy_adults_resistance_training",
+      "quantity_kind": "total_daily_intake",
+      "outcome": "fat_free_mass_gain",
+      "values": [1.62],
+      "allowed_rounded_values": [[1.6]],
+      "unit": "g/kg/day",
+      "limits": ["不能外推为力量增益的共同上限", "不能当作个体硬阈值或最低需要量", "没有单独核验不确定性时不得添加置信区间或上限建议"],
+      "review_status": "pending_review"
+    }
+  ]
+}

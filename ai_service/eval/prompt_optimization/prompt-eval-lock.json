@@ -1,0 +1,10 @@
+{
+  "schema": "prompt-eval-lock-v1",
+  "locked_by": "system:initial-commit",
+  "locked_at": "2026-11-14T09:35:58+00:00",
+  "reason": "Prompt 结构评测用例与阈值首次入库锁定；后续任何改动必须由 human:<name> 重新锁定",
+  "bootstrap": true,
+  "dev_sha256": "3226ca711a5734d2b9a21398fd018ba5bd0989e38ca942e8f5333904553f2d6f",
+  "holdout_sha256": "a6ac3f93e8b66bd28b7e9800f190476743e538d9c84bd6bbe12c4c93b5b655d9",
+  "thresholds_sha256": "85fbdb3d99442b1758d89efcd3878e975099fa50b3b9788a9d72559e85a66be9"
+}

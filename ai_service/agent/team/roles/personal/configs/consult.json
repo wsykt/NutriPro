@@ -1,0 +1,21 @@
+{
+  "schema_version": "personal-agent/1",
+  "role_id": "consult",
+  "display_name": "健康服务顾问",
+  "department": "数据与个人",
+  "output_type": "answer_with_citations",
+  "action": "READ",
+  "budget": {"max_tokens": 6000, "max_calls": 2},
+  "on_failure": "handoff",
+  "handoff_to": "human",
+  "adapter": {"module": "agent.team.roles.personal.adapters.consult", "entry": "run"},
+  "tools": [
+    {"tool_id": "personal_data_context", "target": "agent.data_tools.build_personal_data_context", "mode": "read"},
+    {"tool_id": "render_answer", "target": "agent.data_tools.render_answer", "mode": "read"},
+    {"tool_id": "retrieve_knowledge", "target": "services.retrieval_service.retrieve_knowledge", "mode": "read"},
+    {"tool_id": "filter_hits", "target": "services.knowledge_policy.filter_hits", "mode": "read"}
+  ],
+  "inputs": {"required": ["question"], "optional": ["usage", "target_crowd", "top_k"]},
+  "outputs": ["answer_text", "personal_data", "citations", "missing", "non_diagnostic_notice"],
+  "system_prompt": "你是健康服务顾问。只基于拿到的个人数据事实与已授权知识回答；拿不到就说拿不到，不猜数值、不做诊断、不给处方；涉症状建议就医。"
+}

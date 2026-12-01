@@ -1,0 +1,45 @@
+{
+  "schema_version": "governance-agent/1",
+  "role_id": "budget_ledger",
+  "display_name": "预算与台账审计员",
+  "department": "governance",
+  "output_type": "budget_report",
+  "kind": "deterministic",
+  "catalog_role": "ops",
+  "action": "READ",
+  "budget": {
+    "max_tokens": 1000,
+    "max_calls": 1,
+    "basis": "确定性只读汇总，不调用模型；上限仅用于账本预扣与失败结算，避免零上限任务被领取"
+  },
+  "on_failure": "partial",
+  "handoff_to": null,
+  "escalate_to": "chief",
+  "adapter": {
+    "module": "agent.team.roles.governance.adapters.budget_ledger",
+    "entry": "run"
+  },
+  "inputs": {
+    "required": [],
+    "optional": ["day", "account_group", "limit"]
+  },
+  "outputs": [
+    "daily", "tasks", "gaps", "limits", "publication_allowed"
+  ],
+  "tools": [
+    {"tool_id": "budget_daily_snapshot", "target": "agent.team.budget_ledger.TaskBudgetLedger.daily_snapshot", "access": "READ"},
+    {"tool_id": "budget_list_tasks", "target": "agent.team.budget_ledger.TaskBudgetLedger.list_tasks", "access": "READ"},
+    {"tool_id": "budget_task_snapshot", "target": "agent.team.budget_ledger.TaskBudgetLedger.snapshot", "access": "READ"}
+  ],
+  "blocked_tools": [
+    {"target": "agent.team.budget_ledger.TaskBudgetLedger.open_task", "reason": "写任务预算，属于任务启动方"},
+    {"target": "agent.team.budget_ledger.TaskBudgetLedger.reserve", "reason": "写预扣，属于执行器"},
+    {"target": "agent.team.budget_ledger.TaskBudgetLedger.settle", "reason": "写结算，属于执行器"},
+    {"target": "agent.team.budget_ledger.TaskBudgetLedger.abandon_dead_owners", "reason": "改账本状态，属于运维人工动作"}
+  ],
+  "external_evidence": [],
+  "human_gate": {
+    "required": false,
+    "reason": "只读汇总，不产生审批或发布动作；金额口径未知时如实标缺口"
+  }
+}

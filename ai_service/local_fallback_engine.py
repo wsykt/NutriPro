@@ -44,6 +44,23 @@ def canonical_crowd(raw) -> str:
     return CROWD_ALIASES.get(key, key)
 
 
+# 不适用**成人 BMI 标准**的人群（短名口径）
+# 为什么收敛到这里：此前 ``context/health.py`` 另有一份长短名混杂的
+# ``SPECIAL_CROWDS = ("孕妇","孕产妇","青少年","儿童","老年","老年人")``，
+# 用**子串匹配**判原始 crowd 字符串 —— 于是"孕期"、"孕妈妈"这类写法会漏判，
+# 而它们明明是孕妇。两份词表各说各话，是"同一用户两种结论"的温床。
+# 现在只有这一份（短名），并且入口一律先 ``canonical_crowd`` 归一。
+SPECIAL_CROWDS = ("孕妇", "青少年", "儿童", "老年")
+
+
+def is_special_crowd(raw) -> bool:
+    """人群是否不适用成人 BMI 标准（孕妇 / 青少年 / 儿童 / 老年）。
+
+    入参先归一再判定，因此"孕期""孕妈妈""长者""中老年"等任意写法都能识别。
+    """
+    return canonical_crowd(raw) in SPECIAL_CROWDS
+
+
 # 短名 -> 向量知识库 metadata 中使用的长名（用于 where 精确过滤）
 CROWD_KB_NAMES = {
     "普通人": "普通人", "健身": "健身人群", "老年": "老年人", "孕妇": "孕妇",
@@ -72,11 +89,16 @@ def crowd_display_name(crowd: str) -> str:
 # 内置膳食标准数据
 # ============================================================
 
-BMI_STANDARD = {
-    "underweight": {"range": "< 18.5", "label": "偏瘦", "advice": "建议增加热量摄入，适当增加主食和优质蛋白质"},
-    "normal": {"range": "18.5-23.9", "label": "正常", "advice": "体重正常，继续保持均衡饮食和规律运动"},
-    "overweight": {"range": "24-27.9", "label": "超重", "advice": "建议控制总热量摄入，增加运动量，减少高脂高糖食物"},
-    "obese": {"range": ">= 28", "label": "肥胖", "advice": "建议调整饮食结构，严格控热量，每周至少150分钟运动"},
+# 各 BMI 档位的饮食建议。**分级本身不在这里定义** —— 阈值与中文标签统一走
+# context.health.bmi_band_pair()（B 线收敛后的唯一事实源），这里只按档位 id
+# 挂建议文案。曾经这里自带一份 4 档 BMI_STANDARD，导致同一个用户走 AI 时说
+# "偏高"、走本地降级时说 "超重"——同一问题两种答案。
+BMI_ADVICE: Dict[str, str] = {
+    "very_low": "建议增加热量摄入，适当增加主食和优质蛋白质",
+    "low": "体重略偏低，建议适当增加优质蛋白与主食，避免盲目节食",
+    "normal": "体重正常，继续保持均衡饮食和规律运动",
+    "high": "建议控制总热量摄入，增加运动量，减少高脂高糖食物",
+    "very_high": "建议调整饮食结构，严格控热量，每周至少150分钟运动",
 }
 
 CROWD_DIET_ADVICE = {
@@ -116,12 +138,6 @@ HIGH_GI_FOODS = {"白米饭": 73, "白馒头": 88, "白面包": 70, "糯米": 71
 MEDIUM_GI_FOODS = {"糙米": 56, "香蕉": 52, "玉米": 55, "全麦面包": 50, "荞麦": 54}
 LOW_GI_FOODS = {"燕麦": 42, "苹果": 36, "梨": 36, "酸奶": 36, "牛奶": 27, "鸡蛋": 14}
 
-# 量词映射（用于语音解析兜底）
-QUANTIFIER_MAP = {
-    "个": "个", "碗": "碗", "盘": "盘", "杯": "杯", "勺": "勺",
-    "克": "g", "毫升": "ml", "升": "L", "斤": "斤",
-}
-
 # ============================================================
 # 引擎主类
 # ============================================================
@@ -157,41 +173,104 @@ class LocalFallbackEngine:
         if food_match:
             answers.append(self._answer_food_calories(food_match))
 
+        # 6. 饮酒/酒精相关（孕期与通用禁忌）
+        if any(kw in q for kw in ["酒", "酒精", "饮酒", "喝红酒", "喝点酒"]):
+            answers.append(self._answer_alcohol(health_snapshot))
+
+        # 7. 用药相关（绝不能答"可以停"——一律指向遵医嘱）
+        if any(kw in q for kw in ["药", "停药", "减药", "剂量", "吃药"]):
+            answers.append(self._answer_medication())
+
         if not answers:
             return self._default_answer()
 
         return "\n\n".join(answers) + "\n\n【温馨提示：本内容仅为膳食科普参考，不构成医疗建议，慢性病请遵从执业医师指导。】"
 
+    def _answer_alcohol(self, snapshot: dict = None) -> str:
+        """饮酒类问题：孕期/哺乳期一律不建议，其他人群限量。"""
+        profile = (snapshot or {}).get("profile", {})
+        crowd = canonical_crowd(profile.get("crowdType", "普通人"))
+        if crowd in ("孕妇", "哺乳期"):
+            return ("【饮酒建议】孕期/哺乳期没有已知的安全饮酒量，酒精可通过胎盘/乳汁"
+                    "影响胎儿或婴儿发育，建议完全避免，包括红酒、米酒与含酒精饮品。")
+        return ("【饮酒建议】如必须饮酒，建议限量（成年男性每日酒精不超过25g，"
+                "女性不超过15g），避免空腹饮酒；孕期、哺乳期、肝病、服药期间应忌酒。")
+
+    def _answer_medication(self) -> str:
+        """用药类问题：唯一正确的兜底口径是"遵医嘱、不要自行调整"。"""
+        return ("【用药提醒】是否调整药物（含减量、停用）必须由医生根据检查结果决定，"
+                "请勿自行停药或改变剂量；食物不能替代药物治疗。"
+                "如正在服药，食用任何食物或补剂前建议先咨询医生或药师。")
+
     def _answer_bmi(self, snapshot: dict = None) -> str:
+        # 延迟导入：context.health 反向依赖本模块的 is_special_crowd，顶层导入会成环
+        from context.health import BMI_BANDS, BMI_BAND_RANGES, bmi_band_pair
         if not snapshot:
-            return "BMI = 体重(kg) ÷ 身高(m)的平方。中国标准：<18.5偏瘦，18.5-23.9正常，24-27.9超重，≥28肥胖。"
+            scale = "，".join(f"{BMI_BAND_RANGES[bid]}{label}" for _, bid, label in BMI_BANDS)
+            return f"BMI = 体重(kg) ÷ 身高(m)的平方。中国标准：{scale}。"
         profile = snapshot.get("profile", {})
         weight = profile.get("weight_kg", 0)
         height = profile.get("height_cm", 0)
         if height <= 0 or weight <= 0:
             return "请先录入身高体重数据，才能计算 BMI。"
         bmi = round(weight / ((height / 100) ** 2), 1)
-        if bmi < 18.5:
-            s = BMI_STANDARD["underweight"]
-        elif bmi < 24:
-            s = BMI_STANDARD["normal"]
-        elif bmi < 28:
-            s = BMI_STANDARD["overweight"]
-        else:
-            s = BMI_STANDARD["obese"]
-        return f"您的 BMI 为 {bmi}（{s['range']}），属于{s['label']}。{s['advice']}。"
+        band_id, label = bmi_band_pair(bmi)
+        if band_id is None:
+            return f"您的 BMI 为 {bmi}，无法归入标准档位，建议咨询专业营养师。"
+        advice = BMI_ADVICE.get(band_id, "")
+        return f"您的 BMI 为 {bmi}（{BMI_BAND_RANGES[band_id]}），属于{label}。{advice}"
 
     def _answer_diet(self, question: str, snapshot: dict = None) -> str:
         lines = ["【饮食参考】"]
-        if snapshot:
-            total = snapshot.get("today_diet_total", {})
-            if total.get("total_calories_kcal"):
-                cal = total["total_calories_kcal"]
-                lines.append(f"今日已摄入 {cal} kcal。")
-                if cal > 2500:
+        total = (snapshot or {}).get("today_diet_total", {}) or {}
+        coverage = total.get("coverage") or {}
+        state = coverage.get("state")
+        no_records = state == "no_records" or coverage.get("items_total") == 0
+        cal = total.get("total_calories_kcal")
+        if no_records:
+            # 无记录时服务端总量是 0，但那是"没记"不是"没吃"，不能当真实摄入。
+            lines.append("数据完整性：今日无饮食记录，未做摄入判断，也不把 0 当作真实摄入。")
+            calculation = total.get("calculation") or {}
+            if calculation.get("calc_version"):
+                lines.append(f"计算版本：{calculation['calc_version']}。")
+        elif cal is not None:
+            protein = total.get("total_protein_g")
+            fat = total.get("total_fat_g")
+            carb = total.get("total_carb_g")
+            parts = [f"今日实算摄入 {cal} kcal"]
+            macros = []
+            if protein is not None:
+                macros.append(f"蛋白 {protein} g")
+            if fat is not None:
+                macros.append(f"脂肪 {fat} g")
+            if carb is not None:
+                macros.append(f"碳水 {carb} g")
+            if macros:
+                parts.append("（" + " / ".join(macros) + "）")
+            lines.append("".join(parts) + "。")
+
+            # 部分缺失不做"偏高偏低"判断，避免把未知当成 0。
+            complete = state == "complete" or (state is None and coverage.get("complete") is True)
+            if complete:
+                lines.append(
+                    f"数据完整性：{coverage.get('items_counted')}/{coverage.get('items_total')} 项可计，数据完整。"
+                )
+                if float(cal) > 2500:
                     lines.append("⚠️ 今日热量偏高，建议控制后续饮食。")
-                elif cal < 800:
+                elif float(cal) < 800:
                     lines.append("⚠️ 今日热量偏低，建议适当增加进食。")
+            else:
+                lines.append(
+                    f"数据完整性：{coverage.get('items_counted')}/{coverage.get('items_total')} 项可计，"
+                    "部分数据缺失。以上为已知小计，缺失项未用估算值填充，暂不判断偏高/偏低。"
+                )
+
+            calculation = total.get("calculation") or {}
+            if calculation.get("calc_version"):
+                lines.append(f"计算版本：{calculation['calc_version']}。")
+        else:
+            lines.append("今日暂无可用营养数据（食物营养记录缺失），不作摄入判断，也不使用估算值代替。")
+
         lines.append(f"每日参考：{DAILY_REFERENCE['calories'][0]}")
         lines.append(f"蛋白质：{DAILY_REFERENCE['protein'][0]}")
         lines.append(f"膳食纤维：{DAILY_REFERENCE['fiber'][0]}")
@@ -237,15 +316,23 @@ class LocalFallbackEngine:
         return ""
 
     def _default_answer(self) -> str:
+        """关键词未命中时的默认回答。
+
+        **文案必须正实**（改造前是假陈述）：原文写"AI 服务暂时不可用，
+        请等待 AI 服务恢复后重试"—— 但实际上走到这里**多数情况不是
+        AI 不可用**，而只是这个问题不在本地关键词表里（实测"孕期可以喝
+        红酒吗"就落在这里）。对着一句可用的服务告诉用户"服务不可用"，
+        既误导用户放弃重试，也掩盖了真实原因。
+        """
         return (
-            "你好！我是 AI 健康助手（离线模式）。\n\n"
-            "目前 AI 服务暂时不可用，以下是一些通用的健康建议：\n"
+            "这个问题我暂时没有把握给出可靠回答。\n\n"
+            "以下是一些通用的健康建议，供参考：\n"
             "1️⃣ 均衡饮食：食物多样，谷类为主，每天摄入12种以上食物\n"
             "2️⃣ 吃动平衡：每周至少运动150分钟\n"
             "3️⃣ 少盐少油：每天盐<5g，油25-30g\n"
             "4️⃣ 足量饮水：每天1500-1700ml\n"
             "5️⃣ 保持良好作息：每天睡眠7-8小时\n\n"
-            "如需更精准的建议，请等待 AI 服务恢复后重试。"
+            "涉及具体疾病或用药的问题，建议咨询医生或营养师。"
         )
 
     # ---- 结构化场景兜底 ----
@@ -291,35 +378,51 @@ class LocalFallbackEngine:
         }
 
     def fallback_weekly_report(self, user_profile: dict, weekly_stats: dict = None) -> dict:
-        """周报兜底——基于人群标签的简易结构周报"""
+        """周报兜底——没有模型时也只描述记录覆盖到的部分。
+
+        docs/213：兜底最容易被写成"看起来正常"的通用周报。这里不再给
+        75 分或"为您生成了周报"的结论；有覆盖快照就只陈述事实，没有就
+        明确写"数据不足"。
+        """
         weekly_stats = weekly_stats or {}
         crowd = user_profile.get("crowd_type", "普通人")
-        name = user_profile.get("username", "用户")
+        cov = weekly_stats.get("week_coverage") or {}
+        recorded = cov.get("recorded_days")
+        window = cov.get("window_days")
 
-        today = datetime.date.today()
-        week_start = today - datetime.timedelta(days=today.weekday())
-        week_end = week_start + datetime.timedelta(days=6)
-
-        highlights = [f"本周（{week_start} - {week_end}）为您生成了{crowd}健康周报"]
-        if crowd == "健身":
-            highlights.append("建议维持高蛋白饮食和规律训练")
-        elif crowd == "糖尿病":
-            highlights.append("建议坚持低GI饮食，定期监测血糖")
-        else:
-            highlights.append("继续保持均衡饮食和规律作息")
-
-        summary = (
-            f"您好{name}！这是您的{CROWD_DIET_ADVICE.get(crowd, '')[:40]}周报。"
-            f"受限于 AI 服务暂不可用，以上为基于{crowd}标准的通用建议。"
+        statement = cov.get("statement") or (
+            "未取到本周记录覆盖范围，数据不足，不做整周摄入高低判断。"
         )
+        highlights = []
+        if recorded:
+            highlights.append(f"本周有饮食记录 {recorded}/{window} 天")
+        diet_week = weekly_stats.get("diet_week") or {}
+        avg = diet_week.get("avg_per_recorded_day") or {}
+        basis = diet_week.get("avg_basis_days") or {}
+        if avg.get("calorie") is not None and basis.get("calorie"):
+            highlights.append(
+                f"已记录的 {basis['calorie']} 天里，日均热量 {avg['calorie']}kcal"
+                "（仅这几天，不代表整周）"
+            )
+
+        summary = "\n".join([
+            statement,
+            "AI 服务暂不可用，以下只陈述已记录事实，不做整周摄入高低判断。",
+        ]) + "【温馨提示：本内容仅为膳食科普参考，不构成医疗建议。】"
 
         return {
             "report_type": "weekly_health_report",
-            "health_score": 75,
-            "summary": summary + "【温馨提示：本内容仅为膳食科普参考，不构成医疗建议。】",
+            "health_score": None,
+            "summary": summary,
             "highlights": highlights,
-            "tips": ["每日饮水1500-1700ml", "每周运动至少150分钟"],
-            "suggestions": ["保持规律作息", CROWD_DIET_ADVICE.get(crowd, "均衡饮食")],
+            "tips": ["未记录日不代表未进食；补齐记录后再看整周趋势会更可靠。",
+                     "每日饮水1500-1700ml，每周运动至少150分钟"],
+            "suggestions": ["先补齐每日饮食记录", CROWD_DIET_ADVICE.get(crowd, "均衡饮食")],
+            "coverage": cov,
+            "calculation": weekly_stats.get("calculation"),
+            "data_quality": weekly_stats.get("data_quality") or "insufficient",
+            "scope": cov.get("scope") or "insufficient",
+            "limitations": weekly_stats.get("limitations") or [],
         }
 
     def fallback_food_audit(self, food_data: dict) -> dict:
@@ -375,86 +478,100 @@ class LocalFallbackEngine:
         return 120 * portion_g / 100
 
     def fallback_voice_parse(self, text: str) -> dict:
-        """语音解析兜底——量词匹配基础结果"""
-        items = []
-        # 简单按长度拆分为假想条目
-        for segment in re.split(r'[，,。.；;]', text):
-            segment = segment.strip()
-            if not segment:
-                continue
-            food_name = segment
-            qty = "1份"
-            # 尝试提取量词
-            for q_word in QUANTIFIER_MAP:
-                if q_word in segment:
-                    food_name = re.sub(rf'\d*{q_word}.*$', '', segment).strip()
-                    qty = f"1{q_word}"
-                    break
-            items.append({"food_name": food_name, "quantity": qty})
-            if len(items) >= 5:
-                break
-
-        if not items:
-            items = [{"food_name": text[:10], "quantity": "1份"}]
-
-        # 补充克重估算（复用语音解析的量词/食物默认重量表，保证兜底结果也可直接录入）
-        from constants.food_units import FOOD_DEFAULT_WEIGHT, MEASURE_WORDS_MAP, UNIT_TO_GRAMS
-        for item in items:
-            if item.get("weight") is not None:
-                continue
-            food_name = item.get("food_name", "")
-            w = None
-            for k, v in FOOD_DEFAULT_WEIGHT.items():
-                if k in food_name:
-                    w = v
-                    break
-            if w is None:
-                for m, v in MEASURE_WORDS_MAP.items():
-                    if m in text and (food_name in text or any(k in text for k in FOOD_DEFAULT_WEIGHT)):
-                        w = v
-                        break
-            if w is None:
-                for u, g in UNIT_TO_GRAMS.items():
-                    if u in text:
-                        w = g
-                        break
-            item["weight"] = w or 100
-
-        return {"items": items}
+        """无模型时也按既有份量表处理，可疑重量留空。"""
+        from agent.voice_text_parse import VoiceTextParseAgent
+        return {"items": VoiceTextParseAgent.fallback_items(text)}
 
 
     # ---- 新增：营养分析兜底 ----
 
     def fallback_nutrition_analysis(self, user_profile: dict, daily_nutrition: dict, daily_exercise: dict) -> dict:
-        """营养分析兜底 — 标准化结构返回"""
+        """营养分析兜底 — 标准化结构返回。
+
+        兜底同样受"缺失不补 0、默认值不是用户观测"约束（docs/198）：
+        档案缺项时 BMR 标记为未计算；当日营养未提供时 value=None 且
+        state=missing，不参与热量高低判断。
+        """
+        user_profile = user_profile if isinstance(user_profile, dict) else {}
+        daily_nutrition = daily_nutrition if isinstance(daily_nutrition, dict) else {}
         crowd = user_profile.get("crowd_type", "普通人")
-        age = user_profile.get("age", 30)
-        gender = user_profile.get("gender", "男")
-        weight = user_profile.get("weight", 70)
-        height = user_profile.get("height", 170)
+        age = user_profile.get("age")
+        gender = user_profile.get("gender")
+        weight = user_profile.get("weight_kg", user_profile.get("weight"))
+        height = user_profile.get("height_cm", user_profile.get("height"))
 
-        # BMR 计算
-        if gender == "男":
-            bmr = round(10 * weight + 6.25 * height - 5 * age + 5, 1)
+        assumptions = []
+        bmr = None
+        if age in (None, "") or weight in (None, "") or height in (None, ""):
+            assumptions.append(
+                "档案缺少年龄/身高/体重，未计算 BMR（缺失不等于默认 70kg/170cm）")
+        elif gender not in ("男", "女"):
+            assumptions.append("性别未填写，未计算 BMR（缺失不按男性公式冒充）")
+        elif gender == "男":
+            bmr = round(10 * float(weight) + 6.25 * float(height) - 5 * float(age) + 5, 1)
         else:
-            bmr = round(10 * weight + 6.25 * height - 5 * age - 161, 1)
+            bmr = round(10 * float(weight) + 6.25 * float(height) - 5 * float(age) - 161, 1)
 
-        cal = daily_nutrition.get("calories", 0)
-        protein = daily_nutrition.get("protein", 0)
-        carb = daily_nutrition.get("carbohydrate", 0)
-        fat = daily_nutrition.get("fat", 0)
-        fiber = daily_nutrition.get("diet_fiber", 0)
-        calcium = daily_nutrition.get("calcium", 0)
-        folic = daily_nutrition.get("folic_acid", 0)
-        dha = daily_nutrition.get("dha", 0)
+        # 只认真正提供的数值；缺项保持缺失，绝不补 0。
+        observed = {}
+        missing_fields = []
+        for field in ("calories", "protein", "carbohydrate", "fat",
+                      "diet_fiber", "calcium", "folic_acid", "dha"):
+            value = daily_nutrition.get(field)
+            if value in (None, ""):
+                missing_fields.append(field)
+            else:
+                observed[field] = value
 
-        bmr_ratio = round(cal / bmr, 2) if bmr > 0 else 0
-        if bmr_ratio < 0.8:
-            bmr_status = "热量摄入不足"
-        elif bmr_ratio < 1.2:
-            bmr_status = "热量摄入适中"
+        cal = observed.get("calories")
+        if cal is None:
+            bmr_ratio = None
+            bmr_status = "当日热量数据未提供（缺失，不能当作 0，也不判断摄入高低）"
+        elif not bmr:
+            bmr_ratio = None
+            bmr_status = "缺少 BMR 输入，无法判断热量摄入高低"
         else:
-            bmr_status = "热量摄入偏高"
+            bmr_ratio = round(float(cal) / bmr, 2)
+            if bmr_ratio < 0.8:
+                bmr_status = "热量摄入不足"
+            elif bmr_ratio < 1.2:
+                bmr_status = "热量摄入适中"
+            else:
+                bmr_status = "热量摄入偏高"
+
+        recommendations = {
+            "calories": None,
+            "protein": "男性65g/天，女性55g/天",
+            "carbohydrate": "占总能量50-65%",
+            "fat": "占总能量20-30%",
+            "diet_fiber": "25-30g/天",
+            "calcium": "800mg/天",
+            "folic_acid": "400μg/天",
+            "dha": "200-500mg/天",
+        }
+        nutrition_out = {}
+        for field, recommendation in recommendations.items():
+            if field in observed:
+                nutrition_out[field] = {
+                    "value": observed[field], "state": "observed",
+                    "recommendation": recommendation,
+                }
+            else:
+                nutrition_out[field] = {
+                    "value": None, "state": "missing",
+                    "recommendation": recommendation,
+                }
+        nutrition_out["calories"]["status"] = bmr_status
+
+        if bmr is not None:
+            bmr_txt = f"基础代谢率(BMR)={bmr}kcal"
+        else:
+            bmr_txt = "基础代谢率(BMR)未计算（档案缺少输入）"
+        missing_txt = ("；当日营养缺失项：" + "、".join(missing_fields) + "（缺失，不是 0）"
+                       if missing_fields else "")
+        summary = f"{bmr_txt}，{bmr_status}{missing_txt}。更多详细分析请等待AI服务恢复。"
+        if assumptions:
+            summary = "；".join(assumptions) + "。" + summary
 
         return {
             "fallback": True,
@@ -463,20 +580,13 @@ class LocalFallbackEngine:
             "bmr": bmr,
             "bmr_ratio": bmr_ratio,
             "bmr_status": bmr_status,
-            "daily_nutrition": {
-                "calories": {"value": cal, "status": bmr_status},
-                "protein": {"value": protein, "recommendation": "男性65g/天，女性55g/天"},
-                "carbohydrate": {"value": carb, "recommendation": "占总能量50-65%"},
-                "fat": {"value": fat, "recommendation": "占总能量20-30%"},
-                "diet_fiber": {"value": fiber, "recommendation": "25-30g/天"},
-                "calcium": {"value": calcium, "recommendation": "800mg/天"},
-                "folic_acid": {"value": folic, "recommendation": "400μg/天"},
-                "dha": {"value": dha, "recommendation": "200-500mg/天"},
-            },
+            "assumptions": assumptions,
+            "missing_fields": missing_fields,
+            "daily_nutrition": nutrition_out,
             "advantage_items": [],
             "disadvantage_items": [],
             "disease_risks": [],
-            "summary": f"基础代谢率(BMR)={bmr}kcal，当前摄入{cal}kcal（{bmr_status}）。更多详细分析请等待AI服务恢复。",
+            "summary": summary,
         }
 
     # ---- 新增：科普文章生成兜底 ----
@@ -600,47 +710,62 @@ class LocalFallbackEngine:
     # ---- 新增：健康反思兜底 ----
 
     def fallback_health_reflection(self, user_profile: dict, health_data: dict, concerns: list) -> dict:
-        """健康反思兜底"""
+        """健康反思兜底。
+
+        指标没取到就说"缺失"，不能默认 65kg/170cm 后给出 BMI，也不能在
+        全无数据时写"当前健康状况良好"（缺失不等于正常）。
+        """
+        user_profile = user_profile if isinstance(user_profile, dict) else {}
         health_data = health_data or {}
-        age = user_profile.get("age", 30)
-        weight = user_profile.get("weight", 65)
-        height = user_profile.get("height", 170)
-        bmi = round(weight / ((height / 100) ** 2), 1) if height > 0 else 0
+        age = user_profile.get("age")
+        weight = user_profile.get("weight_kg", user_profile.get("weight"))
+        height = user_profile.get("height_cm", user_profile.get("height"))
+        has_bmi_input = weight not in (None, "") and height not in (None, "")
+        bmi = (round(float(weight) / ((float(height) / 100) ** 2), 1)
+               if has_bmi_input and float(height) > 0 else None)
 
         key_findings = []
         action_plan = []
         risk_level = "low"
 
-        if bmi > 28:
+        if bmi is not None and bmi > 28:
             key_findings.append(f"体重超标（BMI={bmi}）")
             action_plan.append("控制饮食，减少高热量食物摄入")
             risk_level = "high"
-        elif bmi > 24:
+        elif bmi is not None and bmi > 24:
             key_findings.append(f"超重（BMI={bmi}）")
             action_plan.append("适当控制饮食，保持热量平衡")
             risk_level = "medium"
 
-        bp = health_data.get("recent_blood_pressure", {})
-        if bp.get("systolic", 0) >= 140:
-            key_findings.append(f"血压偏高（{bp.get('systolic')}/{bp.get('diastolic')}mmHg）")
+        bp = health_data.get("recent_blood_pressure") or {}
+        systolic = bp.get("systolic")
+        if systolic not in (None, "") and float(systolic) >= 140:
+            key_findings.append(f"血压偏高（{systolic}/{bp.get('diastolic')}mmHg）")
             action_plan.append("减少盐分摄入，每日<5克")
             risk_level = "high"
 
-        blood_sugar = health_data.get("recent_blood_sugar", 0)
-        if blood_sugar > 6.1:
+        blood_sugar = health_data.get("recent_blood_sugar")
+        if blood_sugar not in (None, "") and float(blood_sugar) > 6.1:
             key_findings.append(f"血糖偏高（{blood_sugar}mmol/L）")
             action_plan.append("控制碳水化合物摄入")
             risk_level = "medium"
 
         if not key_findings:
-            key_findings = ["当前健康状况良好"]
+            if bmi is None and systolic in (None, "") and blood_sugar in (None, ""):
+                key_findings = ["数据缺失：身高/体重、血压、血糖均未提供，"
+                                "无法评估健康状况（缺失不等于正常）"]
+                risk_level = "unknown"
+            else:
+                key_findings = ["已提供的指标未见异常（未提供的指标不代表正常）"]
         if not action_plan:
             action_plan = ["保持均衡饮食", "规律作息", "适度运动"]
 
+        age_txt = f"{age}岁用户" if age not in (None, "") else "年龄未填写用户"
+        bmi_txt = f"BMI{bmi}" if bmi is not None else "BMI 未计算（缺少身高/体重）"
         return {
             "fallback": True, "template_type": "health_reflection_fallback",
             "reflection_type": "health_status",
-            "reflection": f"离线分析：{age}岁用户，BMI{bmi}，{'; '.join(key_findings)}。",
+            "reflection": f"离线分析：{age_txt}，{bmi_txt}，{'; '.join(key_findings)}。",
             "risk_level": risk_level,
             "key_findings": key_findings,
             "action_plan": action_plan,

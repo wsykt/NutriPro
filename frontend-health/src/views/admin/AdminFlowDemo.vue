@@ -401,8 +401,10 @@
 <script setup lang="ts">
 import { computed, defineComponent, h, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import * as PreviewApi from '@/api/preview'
+import { isSilentError, suggestedAction, actionLabel, errorText } from '@/utils/apiError'
 import type { PipelineStep, PipelineTraceResult } from '@/api/preview'
 import { api } from '@/api/index'
+import { scalePer100g } from '@/utils/nutrition'
 import { EXAMPLE_PAYLOADS, type FuncType } from './flowDemoExamples'
 import { ElMessage } from 'element-plus'
 
@@ -529,6 +531,8 @@ async function loadTestUsers() {
       }))
     exampleUsers.value = tests
   } catch (e: any) {
+
+    if (isSilentError(e)) return
     ElMessage.error('加载 test 用户失败：' + (e?.response?.data?.message || e?.message || ''))
   }
 }
@@ -722,6 +726,8 @@ async function handleStartExecute() {
               finalResult.value = snap
               ElMessage.success(`流水线完成（${doneStepCount.value}/${tr.totalSteps} 步），快照 #${snap.id}。最终产出见右侧。`)
             } catch (e: any) {
+
+              if (isSilentError(e)) return
               ElMessage.warning('流水线完成，但快照详情拉取失败：' + (e?.response?.data?.message || e?.message || ''))
             }
           } else {
@@ -729,14 +735,22 @@ async function handleStartExecute() {
           }
         }
       } catch (e: any) {
+
+        if (isSilentError(e)) return
         if (pollCount % 10 === 0) {
-          ElMessage.warning('轮询失败（已重试 ' + pollCount + ' 次）：' + (e?.response?.data?.message || e?.message || ''))
+          const hint = actionLabel(suggestedAction(e))
+          ElMessage.warning('轮询失败（已重试 ' + pollCount + ' 次）：' + errorText(e)
+            + (hint ? `（${hint}）` : ''))
         }
       }
     }, POLL_INTERVAL_MS)
   } catch (e: any) {
+
+    if (isSilentError(e)) return
     stopPipelinePoller()
-    ElMessage.error('启动流水线失败：' + (e?.response?.data?.message || e?.message || ''))
+    // 按 errorCode 给出下一步动作，而不是只丢一句错误文案
+    const hint = actionLabel(suggestedAction(e))
+    ElMessage.error('启动流水线失败：' + errorText(e) + (hint ? `（${hint}）` : ''))
   } finally {
     executing.value = false
     inputModalOpen.value = false
@@ -804,18 +818,14 @@ function fmtNum(v: any): string {
   return isNaN(n) ? String(v) : n.toFixed(1)
 }
 
-/** 按份量换算食物热量（营养字段均为每 100g 值）。 */
+/** 按份量换算食物热量（营养字段均为每 100g 值，折算口径见 utils/nutrition.ts）。 */
 function calcKcal(item: any): number {
-  const kcal = Number(item?.calorie || 0)
-  const w = Number(item?.eatWeight || 0)
-  return (kcal * w) / 100
+  return scalePer100g(item?.calorie, item?.eatWeight)
 }
 
 /** 按份量换算某项营养（protein / fat / carb / dietFiber 等）。 */
 function calcNutrient(item: any, key: string): number {
-  const v = Number(item?.[key] || 0)
-  const w = Number(item?.eatWeight || 0)
-  return (v * w) / 100
+  return scalePer100g(item?.[key], item?.eatWeight)
 }
 
 /** 用户详情：身份画像 + 身高体重 + 近两日饮食 + 近 5 条运动记录。 */
@@ -830,13 +840,25 @@ async function openDetail() {
     detail.value = d
     detailOpen.value = true
   } catch (e: any) {
+
+    if (isSilentError(e)) return
     ElMessage.error('加载用户详情失败：' + (e?.response?.data?.message || e?.message || ''))
   } finally {
     detailLoading.value = false
   }
 }
 
-onMounted(() => { loadTestUsers() })
+onMounted(() => {
+  // 注意：这里**不**标 fixture。
+  //
+  // 这个页面虽然是"演示流程"，但它调用的是**真实接口**（真的跑流水线、
+  // 真的读 test 用户）。标成 fixture 会让横幅显示"演示数据"，
+  // 而用户看到的其实是真实执行结果 —— 那是误导。
+  //
+  // C09 的 "fixture 只读" 指的是"用假数据渲染的页面不能被写回真实库"，
+  // 不是"演示场景一律只读"。
+  loadTestUsers()
+})
 onBeforeUnmount(() => {
   stopPipelinePoller()
 })

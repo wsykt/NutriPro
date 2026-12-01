@@ -60,10 +60,34 @@
         </div>
       </div>
 
-      <!-- 三卡：打卡 / 体重对比 / 运动汇总 -->
+      <div v-if="loadIssues.length" class="rpt-load-warn" role="alert" data-anim>
+        <AlertTriangle :size="14" />
+        <div>
+          <b>本期报告有数据加载失败</b>
+          <span>{{ loadIssues.join('；') }}。缺失部分不会按 0 计算，相关指标会标注为数据不足。</span>
+        </div>
+        <button type="button" :disabled="loading" @click="loadAll">{{ loading ? '重试中…' : '重新加载' }}</button>
+      </div>
+
+      <!-- 记录覆盖范围：结论只覆盖已记录日，未记录日不补 0 -->
+      <div class="rpt-scope" :class="scopeClass" role="status" data-anim>
+        <div class="rs-head">
+          <Info :size="13" />
+          <b>记录覆盖范围</b>
+          <span>{{ R.coverage.recordedDays }}/{{ R.coverage.windowDays || (reportType === 'weekly' ? 7 : 30) }} 天有饮食记录</span>
+          <em v-if="!R.coverage.sufficient">数据不足，不下整周结论</em>
+        </div>
+        <p>{{ R.coverage.statement }}</p>
+        <div class="rs-meta">
+          <span>未记录日：{{ R.coverage.unrecordedDates.length ? R.coverage.unrecordedDates.join('、') : '无' }}</span>
+          <span>热量数据完整：{{ R.coverage.calorieKnownDays }} 天</span>
+          <span v-if="R.coverage.failedDays > 0">加载失败 {{ R.coverage.failedDays }} 天（按未记录处理，不补 0）</span>
+        </div>
+      </div>
+
       <div class="rpt-top" data-anim>
         <div class="rpt-card">
-          <div class="rh"><CalendarCheck :size="14" />{{ reportType === 'weekly' ? '本周' : '本月' }}打卡</div>
+          <div class="rh"><CalendarCheck :size="14" />{{ reportType === 'weekly' ? '本周' : '本月' }}饮食记录</div>
           <template v-if="reportType === 'weekly'">
             <div class="rpt-heat">
               <i v-for="(c, i) in weekHeatCells" :key="'w'+i" :class="c.checked ? 'lv1' : ''"></i>
@@ -101,7 +125,7 @@
       <div class="m-blocks" data-anim>
         <div class="m-block">
           <div class="bl-head"><b>体重趋势</b><span>{{ reportType === 'weekly' ? '本周 7 天' : '本月记录' }}</span></div>
-          <div class="chart-box" v-html="weightChartSvg"></div>
+          <div class="chart-box" role="img" :aria-label="weightChartAlt" v-html="weightChartSvg"></div>
         </div>
         <div class="m-block">
           <div class="bl-head"><b>营养达标</b><span>蛋白质 / 脂肪 / 碳水</span></div>
@@ -113,15 +137,18 @@
                   :stroke-dasharray="donutCirc" :stroke-dashoffset="donutOffset(n.pct)"
                   transform="rotate(-90 28 28)" stroke-linecap="round" />
               </svg>
-              <div class="dn">{{ n.avg }}<small>/{{ n.target }}</small></div>
+              <div class="dn">{{ n.avgText }}<small>/{{ n.target }}</small></div>
               <div class="dl">{{ n.name }} {{ n.unit }}</div>
-              <span class="dt" :class="n.level">{{ n.level === 'over' ? '偏高' : n.level === 'low' ? '偏低' : n.level === 'none' ? '未记录' : '达标' }}</span>
+              <span class="dt" :class="n.level" :title="n.statusText">{{ n.statusText }}</span>
             </div>
           </div>
           <div class="sec-label">BMR 比例</div>
           <div style="font-size:11px;color:var(--txt);margin-top:6px">
-            日均 <b style="font-family:'Noto Serif SC',serif">{{ bmrData.avgKcal }}</b> kcal / BMR <b style="font-family:'Noto Serif SC',serif">{{ bmrData.bmr }}</b> kcal = <b style="color:#B8863B;font-family:'Noto Serif SC',serif">{{ bmrData.ratio }}%</b>
+            {{ bmrData.basisDays ? '有记录日均' : '日均' }} <b style="font-family:'Noto Serif SC',serif">{{ bmrData.avgKcal }}</b> kcal / BMR <b style="font-family:'Noto Serif SC',serif">{{ bmrData.bmr }}</b> kcal = <b style="color:#B8863B;font-family:'Noto Serif SC',serif">{{ bmrData.ratioText }}</b>
             <span style="display:inline-block;font-size:9px;font-weight:700;padding:1px 7px;border-radius:99px;" :style="bmrStatusStyle">{{ bmrData.statusText }}</span>
+            <div v-if="!R.coverage.fullWindow" style="font-size:9.5px;color:rgba(42,38,32,.45);margin-top:3px">
+              仅基于 {{ bmrData.basisDays }} 天完整热量记录，不代表整{{ reportType === 'weekly' ? '周' : '月' }}
+            </div>
           </div>
         </div>
       </div>
@@ -144,21 +171,178 @@
           <div class="bl-head"><b>vs 上期</b><span>对比上周 / 上月</span></div>
           <div class="rpt-vs">
             <div class="rpt-vs-cell">
-              <div class="k">打卡天数</div>
+              <div class="k">饮食记录天数</div>
               <div class="v">{{ vsData.checkin.cur }}<small> / 上期 {{ vsData.checkin.prev }}</small></div>
               <div class="t" :class="vsData.checkin.diff >= 0 ? 'up' : 'down'">较上期 {{ vsData.checkin.diff >= 0 ? '+' : '' }}{{ vsData.checkin.diff }} 天</div>
             </div>
             <div class="rpt-vs-sep"></div>
             <div class="rpt-vs-cell">
-              <div class="k">平均热量</div>
-              <div class="v">{{ vsData.cal.cur }}<small>kcal</small></div>
-              <div class="t" :class="vsData.cal.diff <= 0 ? 'up' : 'down'">较上期 {{ vsData.cal.diff >= 0 ? '+' : '' }}{{ vsData.cal.diff }}</div>
+              <div class="k">有记录日均热量</div>
+              <div class="v">{{ vsData.cal.comparable ? vsData.cal.cur : '—' }}<small v-if="vsData.cal.comparable">kcal</small></div>
+              <div class="t" :class="vsData.cal.comparable ? (vsData.cal.diff <= 0 ? 'up' : 'down') : 'muted'">{{ vsData.cal.diffText }}</div>
             </div>
             <div class="rpt-vs-sep"></div>
             <div class="rpt-vs-cell">
               <div class="k">运动时长</div>
               <div class="v">{{ vsData.ex.cur }}<small>min</small></div>
               <div class="t" :class="vsData.ex.diff >= 0 ? 'up' : 'down'">较上期 {{ vsData.ex.diff >= 0 ? '+' : '' }}{{ vsData.ex.diff }} min</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 周报订阅：时间/渠道可选，暂停与取消落库，重启后仍生效 -->
+      <div class="m-block rpt-sub" data-anim>
+        <div class="bl-head">
+          <b>周报订阅</b>
+          <span>{{ subStatusText }}<template v-if="sub.last_sent_week"> · 上次发送 {{ sub.last_sent_week }}</template></span>
+        </div>
+        <div class="sub-row">
+          <label>发送日
+            <select v-model.number="subForm.weekday" :disabled="subBusy">
+              <option v-for="(w, i) in WEEKDAYS" :key="w" :value="i + 1">{{ w }}</option>
+            </select>
+          </label>
+          <label>时间
+            <select v-model.number="subForm.hour" :disabled="subBusy">
+              <option v-for="h in 24" :key="h" :value="h - 1">{{ String(h - 1).padStart(2, '0') }}:00</option>
+            </select>
+          </label>
+          <label>渠道
+            <select v-model="subForm.channel" :disabled="subBusy">
+              <option v-for="c in subChannels" :key="c.channel" :value="c.channel">
+                {{ c.label }}{{ c.connected ? '' : '（未接通）' }}
+              </option>
+            </select>
+          </label>
+        </div>
+        <div class="sub-note" :class="{ warn: !subChannelConnected }">
+          {{ subChannelConnected
+            ? '站内周报会写入投递记录，可在下方查看；同一周只发一次。'
+            : '未接通真实渠道：当前只保存订阅状态，不会伪造发送成功。' }}
+        </div>
+        <div class="sub-actions">
+          <button class="sub-btn primary" :disabled="subBusy || sub.status === 'cancelled'" @click="saveSub">
+            {{ sub.subscribed ? '保存订阅' : '开启订阅' }}
+          </button>
+          <button v-if="sub.status === 'active'" class="sub-btn" :disabled="subBusy" @click="setSubAction('pause')">暂停</button>
+          <button v-if="sub.status === 'paused'" class="sub-btn" :disabled="subBusy" @click="setSubAction('resume')">恢复</button>
+          <button v-if="sub.subscribed && sub.status !== 'cancelled'" class="sub-btn danger" :disabled="subBusy" @click="setSubAction('cancel')">取消订阅</button>
+        </div>
+        <div class="sub-note">
+          状态：{{ subStatusText }} · 时区：{{ sub.timezone || 'Asia/Shanghai' }}
+          <template v-if="sub.status === 'cancelled'"> · 取消后不会再发送周报</template>
+          <template v-else-if="sub.status === 'paused'"> · 暂停期间不会发送，恢复后按计划继续</template>
+        </div>
+        <div v-if="recentDeliveries.length" class="sub-deliveries">
+          <div v-for="d in recentDeliveries" :key="d.iso_week" class="sub-delivery">
+            <div class="sub-delivery-row">
+              <b>{{ d.iso_week }} 投递</b>
+              <span>{{ d.channel === 'in_app' ? '站内消息' : d.channel }} · {{ deliveryStatusText(d.status) }}</span>
+              <span v-if="d.reason && d.status !== 'delivered'">{{ d.reason }}</span>
+            </div>
+            <details v-if="d.status === 'delivered' && d.report?.summary" class="sub-delivery-report">
+              <summary>查看周报<span v-if="d.report.period?.since && d.report.period?.until"> · {{ d.report.period.since }} 至 {{ d.report.period.until }}</span></summary>
+              <p>{{ d.report.summary }}</p>
+              <ul v-if="d.report.highlights?.length">
+                <li v-for="(line, i) in d.report.highlights" :key="i">{{ line }}</li>
+              </ul>
+              <ul v-if="d.report.suggestions?.length">
+                <li v-for="(line, i) in d.report.suggestions" :key="i">{{ line }}</li>
+              </ul>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- 定时提醒：按用户时区到点触发，站内记录与后台一致 -->
+      <div class="m-block rpt-sub rpt-reminder" data-anim>
+        <div class="bl-head">
+          <b>定时提醒</b>
+          <span>{{ reminderEnabled ? (reminders.length ? `${reminders.length} 条` : '尚未创建') : '功能未启用' }}</span>
+        </div>
+        <div v-if="!reminderEnabled" class="sub-note warn">
+          提醒功能未启用（REMINDER_SCHEDULE_ENABLED=false）。已有提醒仍可查看和取消，但不会到点触发。
+        </div>
+        <div class="sub-row">
+          <label>标题<input v-model="reminderForm.title" type="text" maxlength="120" placeholder="如：喝水" :disabled="reminderBusy" /></label>
+          <label class="grow">内容<input v-model="reminderForm.message" type="text" maxlength="1000" placeholder="如：该喝一杯水了" :disabled="reminderBusy" /></label>
+        </div>
+        <div class="sub-row">
+          <label>日期<input v-model="reminderForm.start_date" type="date" :disabled="reminderBusy" /></label>
+          <label>重复
+            <select v-model="reminderForm.repeat" :disabled="reminderBusy">
+              <option value="once">仅一次</option>
+              <option value="daily">每天</option>
+            </select>
+          </label>
+          <label>时间<input v-model="reminderForm.time" type="time" :disabled="reminderBusy" /></label>
+          <label>时区
+            <select v-model="reminderForm.timezone" :disabled="reminderBusy">
+              <option value="Asia/Shanghai">Asia/Shanghai</option>
+              <option value="UTC">UTC</option>
+              <option value="Asia/Tokyo">Asia/Tokyo</option>
+              <option value="Europe/London">Europe/London</option>
+              <option value="America/New_York">America/New_York</option>
+            </select>
+          </label>
+        </div>
+        <div class="sub-row">
+          <label>渠道
+            <select v-model="reminderForm.channel" :disabled="reminderBusy">
+              <option v-for="c in reminderChannels" :key="c.channel" :value="c.channel">
+                {{ c.label }}{{ c.connected ? '' : '（未接通）' }}
+              </option>
+            </select>
+          </label>
+          <label>静默起
+            <select v-model.number="reminderForm.quiet_start_hour" :disabled="reminderBusy">
+              <option :value="null">不启用</option>
+              <option v-for="h in 24" :key="'qs'+h" :value="h - 1">{{ String(h - 1).padStart(2, '0') }}:00</option>
+            </select>
+          </label>
+          <label>静默止
+            <select v-model.number="reminderForm.quiet_end_hour" :disabled="reminderBusy || reminderForm.quiet_start_hour === null">
+              <option v-for="h in 24" :key="'qe'+h" :value="h - 1">{{ String(h - 1).padStart(2, '0') }}:00</option>
+            </select>
+          </label>
+        </div>
+        <div class="sub-note" :class="{ warn: !reminderChannelConnected }">
+          {{ reminderChannelConnected
+            ? '站内提醒到点后写入触发记录，可在下方查看；同一时点只触发一次。'
+            : '该渠道未接通：到点只记录 not_connected，不会伪造发送成功。' }}
+          <template v-if="reminderForm.quiet_start_hour !== null">
+            静默时段 {{ reminderForm.quiet_start_hour }}:00–{{ reminderForm.quiet_end_hour }}:00（可跨零点），落在其中的提醒整次跳过。
+          </template>
+        </div>
+        <div class="sub-actions">
+          <button class="sub-btn primary" :disabled="reminderBusy || !reminderEnabled" @click="saveReminder">创建提醒</button>
+        </div>
+
+        <div v-if="reminders.length" class="sub-deliveries">
+          <div v-for="item in reminders" :key="item.schedule.reminder_id" class="sub-delivery">
+            <div class="sub-delivery-row">
+              <b>{{ item.schedule.title }}</b>
+              <span>{{ reminderScheduleStatus(item.schedule.status) }} · {{ reminderRepeatText(item.schedule) }}</span>
+              <span v-if="item.next_due_local">下次 {{ formatReminderTime(item.next_due_local) }}</span>
+            </div>
+            <div class="sub-delivery-row">
+              <span>{{ item.schedule.message }}</span>
+              <span>渠道：{{ reminderChannelLabel(item.schedule.channel) }}<template v-if="!item.channel_connected">（未接通，只记录状态）</template></span>
+            </div>
+            <div v-if="item.schedule.last_skip_reason" class="sub-note warn">
+              最近判定：{{ reminderReasonText(item.schedule.last_skip_reason) }}
+            </div>
+            <div v-if="item.occurrences.length" class="sub-deliveries">
+              <div v-for="o in item.occurrences" :key="o.id" class="sub-delivery-row">
+                <span>{{ o.occurrence_key }} · {{ reminderResultText(o.status) }}</span>
+                <span v-if="o.reason">{{ reminderReasonText(o.reason) }}</span>
+              </div>
+            </div>
+            <div v-else class="sub-note">还没有触发记录。到点后这里会显示真实结果。</div>
+            <div class="sub-actions">
+              <button v-if="item.schedule.status === 'active'" class="sub-btn" :disabled="reminderBusy" @click="reminderAction('cancel', item)">取消</button>
+              <button v-if="item.schedule.status === 'active'" class="sub-btn" :disabled="reminderBusy" @click="reminderAction('complete', item)">标记完成</button>
             </div>
           </div>
         </div>
@@ -191,7 +375,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch, reactive } from 'vue'
+import { ref, computed, onMounted, onScopeDispose, watch, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   Download, Calendar, CalendarDays, Sparkles, ChefHat, Printer,
@@ -201,11 +385,19 @@ import {
 } from 'lucide-vue-next'
 import { useUserStore, type User as UserInfo } from '@/stores/user'
 import { api } from '@/api'
+import { localDateString } from '@/utils/date'
+import { getIdentityGeneration, onIdentityChange } from '@/utils/storage'
+import { errorText } from '@/utils/apiError'
+import { calcBmr, calcBmi, bmiBand } from '@/utils/bodyMetrics'
+// docs/211/213：记录覆盖与判定依据统一复用 nutritionStatus 的 status_basis 口径，
+// 不再在这里另造一套"有没有数据"的判断。
+import { hasDietRecords, statusBasisOf, calorieBasisOf, valueOf } from '@/utils/nutritionStatus'
 
 const router = useRouter()
 const userStore = useUserStore()
 const reportType = ref<'weekly' | 'monthly'>('weekly')
 const loading = ref(false)
+const loadIssues = ref<string[]>([])
 const bandRef = ref<HTMLElement | null>(null)
 const paperRef = ref<HTMLElement | null>(null)
 
@@ -221,11 +413,8 @@ const crowdTypeText = computed(() => {
 })
 
 const bmi = computed(() => {
-  const h = Number(userInfo.value.height)
-  const w = Number(userInfo.value.weight)
-  if (!h || !w) return ''
-  const hm = h / 100
-  return (w / (hm * hm)).toFixed(1)
+  const v = calcBmi(userInfo.value.weight, userInfo.value.height)
+  return v == null ? '' : v.toFixed(1)
 })
 
 function fmtDate(d: Date): string {
@@ -251,6 +440,18 @@ function floatStyle(i: number) {
 }
 
 /* -------------------- 数据：真实 API -------------------- */
+interface ReportCoverage {
+  windowDays: number
+  recordedDays: number
+  prevRecordedDays: number
+  recordedDates: string[]
+  unrecordedDates: string[]
+  failedDays: number
+  calorieKnownDays: number
+  sufficient: boolean
+  fullWindow: boolean
+  statement: string
+}
 interface ReportShape {
   checkinSet: Set<string>
   prevCheckin: number
@@ -258,7 +459,8 @@ interface ReportShape {
   weightPred: Array<{ date: string; weight: number }>
   calories: number
   prevCalories: number
-  nutrients: Array<{ name: string; key: string; unit: string; avg: number; targetMin: number; targetMax: number }>
+  coverage: ReportCoverage
+  nutrients: Array<{ name: string; key: string; unit: string; avg: number | null; knownDays: number; totalDays: number; targetMin: number; targetMax: number }>
   exercise: { days: number; totalMin: number; totalKcal: number; prevMin: number }
   bmr: number
   startWeight: number
@@ -273,11 +475,17 @@ const R = reactive<ReportShape>({
   weightPred: [],
   calories: 0,
   prevCalories: 0,
+  coverage: {
+    windowDays: 0, recordedDays: 0, prevRecordedDays: 0,
+    recordedDates: [], unrecordedDates: [], failedDays: 0,
+    calorieKnownDays: 0, sufficient: false, fullWindow: false,
+    statement: '正在加载记录覆盖范围…',
+  },
   nutrients: [
-    { name: '蛋白质', key: 'protein', unit: 'g', avg: 0, targetMin: 65, targetMax: 78 },
-    { name: '脂肪', key: 'fat', unit: 'g', avg: 0, targetMin: 52, targetMax: 65 },
-    { name: '碳水化合物', key: 'carb', unit: 'g', avg: 0, targetMin: 195, targetMax: 260 },
-    { name: '膳食纤维', key: 'dietFiber', unit: 'g', avg: 0, targetMin: 20, targetMax: 35 },
+    { name: '蛋白质', key: 'protein', unit: 'g', avg: null, knownDays: 0, totalDays: 0, targetMin: 65, targetMax: 78 },
+    { name: '脂肪', key: 'fat', unit: 'g', avg: null, knownDays: 0, totalDays: 0, targetMin: 52, targetMax: 65 },
+    { name: '碳水化合物', key: 'carb', unit: 'g', avg: null, knownDays: 0, totalDays: 0, targetMin: 195, targetMax: 260 },
+    { name: '膳食纤维', key: 'dietFiber', unit: 'g', avg: null, knownDays: 0, totalDays: 0, targetMin: 20, targetMax: 35 },
   ],
   exercise: { days: 0, totalMin: 0, totalKcal: 0, prevMin: 0 },
   bmr: 0,
@@ -285,15 +493,6 @@ const R = reactive<ReportShape>({
   targetWeight: 0,
   advice: [],
 })
-
-function calcBmr(u: any): number {
-  const w = Number(u.weight)
-  const h = Number(u.height)
-  const a = Number(u.age)
-  if (!w || !h) return 0
-  const g = (u.gender || '男')
-  return Math.round(g === '女' ? 10 * w + 6.25 * h - 5 * (a || 0) - 161 : 10 * w + 6.25 * h - 5 * (a || 0) + 5)
-}
 
 const loadAll = async () => {
   loading.value = true
@@ -320,26 +519,32 @@ async function fetchReport() {
 
   const analyses = await Promise.all(dates.map(d => api.diet.analyze(d).catch(() => null))).catch(() => []) as any[]
   const prevAnalyses = await Promise.all(prevDates.map(d => api.diet.analyze(d).catch(() => null))).catch(() => []) as any[]
+  const issues: string[] = []
+  const failedDays = analyses.filter(a => !a).length
+  const prevFailedDays = prevAnalyses.filter(a => !a).length
+  if (failedDays > 0) issues.push(`本期有 ${failedDays}/${days} 天营养分析加载失败`)
+  if (prevFailedDays > 0) issues.push(`上期有 ${prevFailedDays}/${days} 天营养分析加载失败`) 
   const exerciseRecords = await api.exercise.recordsRange(startDate, endDate).catch(() => []) as any[]
   const prevExerciseRecords = await api.exercise.recordsRange(prevDates[0], prevDates[prevDates.length - 1]).catch(() => []) as any[]
   const metricsList = await api.metrics.range(uid, startDate, endDate).catch(() => []) as any[]
   const predictRes = await api.metrics.predict(uid, 7).catch(() => null)
   const articlesList = await api.article.list({ limit: 30 }).catch(() => ({ list: [] })) as any
 
-  const checkinSet = new Set<string>()
-  const exDates = new Set(exerciseRecords.map((r: any) => String(r.recordDate || '').slice(0, 10)))
+  // 记录天数只认"有饮食记录"，不能拿热量>0 或运动打卡冒充饮食覆盖。
+  const dietSet = new Set<string>()
   dates.forEach((date, idx) => {
     const a = analyses[idx]
-    if (a && a.total && (a.total.calorie || a.totalCalories || 0) > 0) checkinSet.add(date)
+    if (a && hasDietRecords(a)) dietSet.add(date)
   })
-  exDates.forEach(d => checkinSet.add(d))
-  R.checkinSet = checkinSet
+  R.checkinSet = dietSet
 
   const prevCheckinSet = new Set<string>()
   prevAnalyses.forEach((a, idx) => {
-    if (a && a.total && (a.total.calorie || a.totalCalories || 0) > 0) prevCheckinSet.add(prevDates[idx])
+    if (a && hasDietRecords(a)) prevCheckinSet.add(prevDates[idx])
   })
   R.prevCheckin = prevCheckinSet.size
+
+  const exDates = new Set(exerciseRecords.map((r: any) => String(r.recordDate || '').slice(0, 10)))
 
   const sortedWeights = (metricsList || [])
     .filter((m: any) => Number(m.weight) > 0)
@@ -354,26 +559,77 @@ async function fetchReport() {
       .map((p: any) => ({ date: String(p.date).slice(0, 10), weight: +Number(p.weight).toFixed(1) }))
   }
 
-  const validA = analyses.filter((a: any) => a && a.total && (a.total.calorie || a.totalCalories || 0) > 0) as any[]
-  R.calories = validA.length > 0
-    ? Math.round(validA.reduce((s, a) => s + (a.total?.calorie ?? a.totalCalories ?? 0), 0) / validA.length)
-    : R.calories
-  const prevValid = prevAnalyses.filter((a: any) => a && a.total && (a.total.calorie || a.totalCalories || 0) > 0) as any[]
-  R.prevCalories = prevValid.length > 0
-    ? Math.round(prevValid.reduce((s, a) => s + (a.total?.calorie ?? a.totalCalories ?? 0), 0) / prevValid.length)
-    : R.prevCalories
+  // 有记录天数 ≠ 有完整营养数据天数：前者由 coverage.items_total 决定，
+  // 后者只认 statusBasisOf==='complete'（复用 docs/211 的口径）。
+  const dietAnalyses = analyses.filter((a: any) => a && hasDietRecords(a)) as any[]
+  const calorieComplete = analyses.filter((a: any) =>
+    a && calorieBasisOf(a) === 'complete' &&
+    valueOf(a.total?.calorie ?? a.totalCalories) != null
+  ) as any[]
+  R.calories = calorieComplete.length > 0
+    ? Math.round(calorieComplete.reduce((s, a) => s + Number(a.total?.calorie ?? a.totalCalories), 0) / calorieComplete.length)
+    : 0
+  const prevCalorieComplete = prevAnalyses.filter((a: any) =>
+    a && calorieBasisOf(a) === 'complete' &&
+    valueOf(a.total?.calorie ?? a.totalCalories) != null
+  ) as any[]
+  R.prevCalories = prevCalorieComplete.length > 0
+    ? Math.round(prevCalorieComplete.reduce((s, a) => s + Number(a.total?.calorie ?? a.totalCalories), 0) / prevCalorieComplete.length)
+    : 0
+
+  const recordedDates = dates.filter(d => dietSet.has(d))
+  const unrecordedDates = dates.filter(d => !dietSet.has(d))
+  const calorieKnownDays = calorieComplete.length
+  const recordedDays = dietSet.size
+  const MIN_CONCLUSION_DAYS = 3
+  const sufficient = recordedDays >= MIN_CONCLUSION_DAYS && calorieKnownDays >= MIN_CONCLUSION_DAYS
+  const fullWindow = recordedDays === dates.length
+  const span = dates.length ? `${dates[0]} 至 ${dates[dates.length - 1]}` : '本周期'
+  const periodName = reportType.value === 'weekly' ? '本周' : '本月'
+  let statement = ''
+  if (!dates.length || failedDays >= dates.length) {
+    statement = `${periodName}（${span}）数据加载失败，数据不足，无法判断摄入水平。`
+  } else if (recordedDays === 0) {
+    statement = `${periodName}（${span}）${dates.length} 天均无饮食记录，数据不足，无法判断摄入水平（未记录不等于未进食）。`
+  } else if (!fullWindow) {
+    statement = `${periodName}（${span}）${dates.length} 天中仅 ${recordedDays} 天有饮食记录；以下结论仅覆盖这 ${recordedDays} 天，未记录日不代表未进食。`
+  } else if (calorieKnownDays < recordedDays) {
+    statement = `${periodName}（${span}）${dates.length} 天均有饮食记录，但热量数据仅 ${calorieKnownDays} 天完整；数据不足，不对整${reportType.value === 'weekly' ? '周' : '月'}摄入高低下结论。`
+  } else {
+    statement = `${periodName}（${span}）${dates.length} 天均有饮食记录，结论覆盖完整周期。`
+  }
+  if (failedDays > 0 && recordedDays > 0) {
+    statement += `另有 ${failedDays} 天数据加载失败，按未记录处理。`
+  }
+  R.coverage = {
+    windowDays: dates.length,
+    recordedDays,
+    prevRecordedDays: prevCheckinSet.size,
+    recordedDates,
+    unrecordedDates,
+    failedDays,
+    calorieKnownDays,
+    sufficient,
+    fullWindow,
+    statement,
+  }
 
   const nutrientKeysMap: Record<string, string> = { protein: 'protein', fat: 'fat', carb: 'carb', dietFiber: 'dietFiber' }
   R.nutrients = R.nutrients.map(n => {
-    const last = validA[validA.length - 1]
+    const last = dietAnalyses[dietAnalyses.length - 1]
     const recs: any = last?.recommendations || last?.user || {}
     let min = recs[n.key + 'Min'] ?? recs[nutrientKeysMap[n.key] + 'Min'] ?? n.targetMin
     let max = recs[n.key + 'Max'] ?? recs[nutrientKeysMap[n.key] + 'Max'] ?? n.targetMax
     if (!min || !max || max <= min) { min = n.targetMin; max = n.targetMax }
-    const avg = validA.length > 0
-      ? Math.round(validA.reduce((s, a) => s + ((a.total?.[n.key] ?? a.totalNutrients?.[n.key]) || 0), 0) / validA.length)
-      : n.avg
-    return { ...n, avg, targetMin: min, targetMax: max }
+    // 缺失不等于 0：只对 status_basis=complete 的日期求平均；缺失日不补 0。
+    const knownValues = dietAnalyses
+      .filter(a => statusBasisOf(a, n.key) === 'complete')
+      .map(a => valueOf(a.total?.[n.key] ?? a.totalNutrients?.[n.key]))
+      .filter((v): v is number => v != null)
+    const avg = knownValues.length > 0
+      ? Math.round(knownValues.reduce((s, v) => s + v, 0) / knownValues.length)
+      : null
+    return { ...n, avg, knownDays: knownValues.length, totalDays: dietAnalyses.length, targetMin: min, targetMax: max }
   })
 
   const exDays = exDates.size
@@ -381,13 +637,24 @@ async function fetchReport() {
   const totalKcal = exerciseRecords.reduce((s: number, r: any) => s + (Number(r.caloriesBurned) || 0), 0)
   const prevMin = prevExerciseRecords.reduce((s: number, r: any) => s + (Number(r.durationMin) || 0), 0)
   R.exercise = { days: exDays, totalMin, totalKcal, prevMin }
-  R.bmr = calcBmr(userInfo.value)
+  R.bmr = calcBmr(
+    (userInfo.value as any)?.weight,
+    (userInfo.value as any)?.height,
+    (userInfo.value as any)?.age,
+    (userInfo.value as any)?.gender,
+  ) ?? 0
   const tw = Number((userInfo.value as any).targetWeight)
   R.targetWeight = tw || 0
   R.startWeight = R.weights.length > 0 ? Math.max(...R.weights.map(w => w.weight)) : 0
 
-  const overList = R.nutrients.filter(n => n.avg > 0 && n.avg / n.targetMax > 1.05)
-  const lowList = R.nutrients.filter(n => n.avg > 0 && n.avg / n.targetMin < 0.85)
+  // 少于 3 天有记录时不做整周高低结论；营养素还要自身覆盖完整。
+  const canConclude = R.coverage.recordedDays >= MIN_CONCLUSION_DAYS
+  const overList = canConclude
+    ? R.nutrients.filter(n => n.avg != null && n.avg > 0 && n.knownDays === n.totalDays && n.avg / n.targetMax > 1.05)
+    : []
+  const lowList = canConclude
+    ? R.nutrients.filter(n => n.avg != null && n.avg > 0 && n.knownDays === n.totalDays && n.avg / n.targetMin < 0.85)
+    : []
   const keyword = (overList[0] || lowList[0])?.name
   // 人群匹配优先：先取当前用户人群的文章，其次营养关键词匹配，最后回退最新文章
   const articleArr = articlesList?.list || articlesList || []
@@ -421,31 +688,43 @@ async function fetchReport() {
   }
 
   const advice: string[] = []
-  const checkinRate = Math.round((R.checkinSet.size / (dates.length || 7)) * 100)
-  advice.push(`本周打卡 ${R.checkinSet.size} 天，出勤率 ${checkinRate}%，${checkinRate >= 80 ? '坚持得很好！继续保持！' : checkinRate >= 50 ? '整体不错，争取天天都记录。' : '请坚持每日打卡，数据越完整分析越准确。'}`)
+  const checkinRate = Math.round((R.coverage.recordedDays / (dates.length || 7)) * 100)
+  advice.push(`本周饮食记录 ${R.coverage.recordedDays}/${dates.length || 7} 天，覆盖率 ${checkinRate}%，${checkinRate >= 80 ? '记录比较完整。' : checkinRate >= 50 ? '整体不错，争取天天都记录。' : '记录偏少，数据越完整分析越可靠。'}`)
+  if (!canConclude) {
+    advice.push(`本周仅 ${R.coverage.recordedDays} 天有记录（少于 ${MIN_CONCLUSION_DAYS} 天），数据不足，不做整周摄入高低判断；未记录日不代表未进食。`)
+  }
+  const scopePrefix = R.coverage.fullWindow ? '本周' : `已记录的 ${R.coverage.recordedDays} 天里`
   overList.forEach(n => {
     const cfg = NUTRI_ADVICE[n.name]?.over ?? DEFAULT_NUTRI_OVER
-    advice.push(`${n.name}摄入偏高（${fmtNutrientPct(n,'over')}%），建议${cfg.text}。`)
+    advice.push(`${scopePrefix}${n.name}摄入偏高（${fmtNutrientPct(n,'over')}%），建议${cfg.text}。`)
   })
   lowList.forEach(n => {
     const cfg = NUTRI_ADVICE[n.name]?.low ?? DEFAULT_NUTRI_LOW
-    advice.push(`${n.name}摄入偏低（${fmtNutrientPct(n,'low')}%），建议${cfg.text}。`)
+    advice.push(`${scopePrefix}${n.name}摄入偏低（${fmtNutrientPct(n,'low')}%），建议${cfg.text}。`)
+  })
+  R.nutrients.forEach(n => {
+    if (n.avg == null) {
+      advice.push(`已记录的 ${R.coverage.recordedDays} 天里，${n.name}没有完整数据，未纳入达标判断；补齐食物营养信息后可自动计算。`)
+    } else if (n.knownDays < n.totalDays) {
+      advice.push(`${n.name}仅 ${n.knownDays}/${n.totalDays} 天数据完整，已知均值 ${n.avg}${n.unit} 仅供参考，不作达标结论。`)
+    }
   })
   if (R.weights.length >= 2) {
     const wDiff = +(R.weights[R.weights.length - 1].weight - R.weights[0].weight).toFixed(1)
     const pct = Math.abs(wDiff) / Math.max(R.weights[0].weight, 0.1) * 100
     advice.push(
       wDiff < 0
-        ? `体重平稳下降 ${Math.abs(wDiff)} kg（-${pct.toFixed(1)}%），处于健康减重区间（0.5-1kg/周），继续保持。`
+        ? `记录区间内体重下降 ${Math.abs(wDiff)} kg（-${pct.toFixed(1)}%），处于健康减重区间（0.5-1kg/周）时继续保持。`
         : wDiff > 0
-          ? `本周增重 ${wDiff} kg（+${pct.toFixed(1)}%），建议关注总热量摄入与运动消耗的平衡。`
-          : `体重稳定，波动范围合理，保持当前饮食运动节奏。`
+          ? `记录区间内体重增加 ${wDiff} kg（+${pct.toFixed(1)}%），建议关注总热量摄入与运动消耗的平衡。`
+          : `记录区间内体重稳定，保持当前饮食运动节奏。`
     )
   }
   if (R.exercise.days > 0) {
-    advice.push(`运动 ${R.exercise.days} 天累计 ${R.exercise.totalMin} min，建议下周加入 1 次力量训练提升基础代谢。`)
+    advice.push(`运动记录 ${R.exercise.days} 天累计 ${R.exercise.totalMin} min，建议下周加入 1 次力量训练提升基础代谢。`)
   }
   R.advice = advice
+  loadIssues.value = issues
 }
 
 const NUTRI_ADVICE: Record<string, { over: { foods: string; text: string }; low: { foods: string; text: string } }> = {
@@ -480,6 +759,10 @@ function fmtNutrientPct(n: any, kind: 'over' | 'low') {
 
 onMounted(() => {
   loadAll()
+  // 订阅与投递记录独立加载：即使报告数据失败，订阅状态也要能展示/操作
+  loadWeeklySubscription()
+  loadWeeklyDeliveries()
+  loadReminders()
   // GSAP 入场
   import('gsap').then(({ gsap }) => {
     const band = bandRef.value, paper = paperRef.value
@@ -552,6 +835,14 @@ const exCmp = computed(() => {
 })
 
 /* 体重趋势 SVG — 光河星轨风格 */
+/** 趋势图的文字替代：图表本身不可读，读屏用户靠这句话拿到同样的结论 */
+const weightChartAlt = computed(() => {
+  if (R.weights.length === 0) return '体重趋势图：暂无体重记录'
+  const c = wCmp.value
+  const sign = c.diff > 0 ? '上升' : c.diff < 0 ? '下降' : '持平'
+  const pred = R.weightPred.length > 0 ? `，另含 ${R.weightPred.length} 个预测点` : ''
+  return `体重趋势图：共 ${R.weights.length} 条记录，最高 ${c.max} 千克，最低 ${c.min} 千克，期间${sign} ${Math.abs(c.diff)} 千克${pred}`
+})
 const weightChartSvg = computed(() => {
   const allW = [...R.weights.map(w => w.weight), ...R.weightPred.map(w => w.weight)]
   if (allW.length === 0) return '<div class="chart-empty">暂无体重记录</div>'
@@ -608,12 +899,26 @@ const weightChartSvg = computed(() => {
 const bmrData = computed(() => {
   const avg = R.calories
   const bmr = R.bmr
+  const knownDays = R.coverage.calorieKnownDays
   const ratio = bmr > 0 && avg > 0 ? Math.round(avg / bmr * 100) : 0
   let statusClass = 'ok', statusText = '摄入均衡'
-  if (!bmr || !avg) { statusClass = 'none'; statusText = '暂无记录' }
+  if (!bmr || !knownDays) { statusClass = 'none'; statusText = '数据不足' }
+  else if (!R.coverage.fullWindow) {
+    // 覆盖不满整周时只陈述"有记录日均"，不判整周偏高/偏低
+    statusClass = 'none'
+    statusText = `已记录 ${knownDays} 天`
+  }
   else if (ratio > 110) { statusClass = 'over'; statusText = '摄入偏高' }
   else if (ratio < 90) { statusClass = 'low'; statusText = '摄入偏低' }
-  return { avgKcal: avg, bmr, ratio, statusClass, statusText }
+  return {
+    avgKcal: knownDays ? avg : '—',
+    bmr,
+    ratio,
+    ratioText: knownDays && bmr ? `${ratio}%` : '—',
+    basisDays: knownDays,
+    statusClass,
+    statusText,
+  }
 })
 const bmrStatusStyle = computed(() => {
   const c = bmrData.value.statusClass
@@ -624,18 +929,28 @@ const bmrStatusStyle = computed(() => {
 
 const nutriList = computed(() => R.nutrients.map(n => {
   const target = Math.round((n.targetMin + n.targetMax) / 2)
-  const pct = target > 0 && n.avg > 0 ? Math.round(n.avg / target * 100) : 0
-  let level: 'over' | 'low' | 'ok' | 'none' = 'ok', statusText = `达标 ${pct}%`
-  if (n.avg <= 0) { level = 'none'; statusText = '未记录' }
-  else if (n.avg / n.targetMax > 1.05) { level = 'over'; statusText = `超标 ${Math.round(n.avg / n.targetMax * 100)}%` }
-  else if (n.avg / n.targetMin < 0.85) { level = 'low'; statusText = `偏低 ${pct}%` }
-  return { ...n, target, pct, level, statusText }
+  const known = n.avg != null && n.avg > 0
+  const pct = known ? Math.round((n.avg as number) / target * 100) : 0
+  const canConclude = R.coverage.recordedDays >= 3
+  let level: 'over' | 'low' | 'ok' | 'none' | 'unknown' = 'ok', statusText = `达标 ${pct}%`
+  const partial = n.totalDays > 0 && n.knownDays < n.totalDays
+  if (!known) { level = 'none'; statusText = '未记录' }
+  else if (!canConclude) {
+    level = 'unknown'
+    statusText = `数据不足（仅 ${R.coverage.recordedDays} 天记录）`
+  } else if (partial) { level = 'unknown'; statusText = `数据不足 ${n.knownDays}/${n.totalDays}天有数据` }
+  else if (!R.coverage.fullWindow) {
+    level = 'unknown'
+    statusText = `已记录 ${R.coverage.recordedDays} 天 · ${pct}%`
+  } else if ((n.avg as number) / n.targetMax > 1.05) { level = 'over'; statusText = `超标 ${Math.round((n.avg as number) / n.targetMax * 100)}%` }
+  else if ((n.avg as number) / n.targetMin < 0.85) { level = 'low'; statusText = `偏低 ${pct}%` }
+  return { ...n, target, pct, level, statusText, avgText: n.avg == null ? '—' : String(n.avg) }
 }))
 
 const donutCirc = (2 * Math.PI * 22).toFixed(1)
 function donutOffset(pct: number) { return (2 * Math.PI * 22 * (1 - Math.min(pct, 100) / 100)).toFixed(1) }
 function donutColor(level: string) {
-  return level === 'ok' ? '#3B8A5E' : level === 'over' ? '#C0522F' : level === 'low' ? '#E0A84F' : '#D9D4C8'
+  return level === 'ok' ? '#3B8A5E' : level === 'over' ? '#C0522F' : level === 'low' ? '#E0A84F' : level === 'unknown' ? '#B8863B' : '#D9D4C8'
 }
 
 const articleRec = computed(() => R.articleRec)
@@ -652,11 +967,22 @@ const goalData = computed(() => {
 })
 
 const vsData = computed(() => {
-  const curCheckin = R.checkinSet.size
+  const curCheckin = R.coverage.recordedDays
   const prevCheckin = R.prevCheckin
+  // 两期覆盖都满整窗、热量都有完整数据时才比较日均，避免拿 2 天比 7 天。
+  const calComparable = R.coverage.fullWindow &&
+    R.coverage.prevRecordedDays === R.coverage.windowDays &&
+    R.coverage.calorieKnownDays > 0 && R.prevCalories > 0
   return {
     checkin: { cur: curCheckin, prev: prevCheckin, diff: curCheckin - prevCheckin },
-    cal: { cur: R.calories, prev: R.prevCalories, diff: R.calories - R.prevCalories },
+    cal: {
+      cur: R.calories,
+      prev: R.prevCalories,
+      diff: R.calories - R.prevCalories,
+      comparable: calComparable,
+      curText: calComparable ? `${R.calories} kcal` : '—',
+      diffText: calComparable ? `${R.calories - R.prevCalories >= 0 ? '+' : ''}${R.calories - R.prevCalories} kcal` : '覆盖不足，不比较',
+    },
     ex: { cur: R.exercise.totalMin, prev: R.exercise.prevMin, diff: R.exercise.totalMin - R.exercise.prevMin },
   }
 })
@@ -680,7 +1006,7 @@ function saveReport() {
   // 直接导出当前报告数据快照（JSON），供离线保存/分享
   const snapshot = {
     type: reportType.value,
-    generatedAt: new Date().toISOString().slice(0, 10),
+    generatedAt: localDateString(),
     user: userInfo.value,
     report: JSON.parse(JSON.stringify(R)),
   }
@@ -688,19 +1014,299 @@ function saveReport() {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `健康报告_${reportType.value}_${new Date().toISOString().slice(0, 10)}.json`
+  a.download = `健康报告_${reportType.value}_${localDateString()}.json`
   a.click()
   URL.revokeObjectURL(url)
 }
 function doPrint() { window.print() }
+
+/* ---- 周报订阅（docs/213）：状态落库，暂停/取消重启后仍生效 ---- */
+const WEEKDAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
+interface WeeklySub {
+  user_id?: string
+  subscribed: boolean
+  status: string
+  enabled: boolean
+  weekday: number
+  hour: number
+  channel: string
+  timezone: string
+  last_sent_week: string | null
+}
+interface ChannelOption { channel: string; label: string; connected: boolean; notice: string }
+const sub = ref<WeeklySub>({
+  subscribed: false, status: 'not_subscribed', enabled: false,
+  weekday: 1, hour: 9, channel: 'in_app', timezone: 'Asia/Shanghai', last_sent_week: null,
+})
+const subForm = reactive({ weekday: 1, hour: 9, channel: 'in_app' })
+const subChannels = ref<ChannelOption[]>([
+  { channel: 'in_app', label: '站内消息', connected: true, notice: '' },
+])
+const subBusy = ref(false)
+interface WeeklyDelivery {
+  iso_week: string
+  channel: string
+  status: string
+  reason?: string
+  report?: {
+    period?: { since: string; until: string }
+    summary?: string
+    highlights?: string[]
+    suggestions?: string[]
+  }
+}
+const recentDeliveries = ref<WeeklyDelivery[]>([])
+onScopeDispose(onIdentityChange(() => { recentDeliveries.value = [] }))
+const subStatusText = computed(() => {
+  const map: Record<string, string> = {
+    active: '生效中', paused: '已暂停', cancelled: '已取消', not_subscribed: '未订阅',
+  }
+  return map[sub.value.status] || sub.value.status
+})
+const subChannelConnected = computed(() =>
+  subChannels.value.find(c => c.channel === subForm.channel)?.connected !== false)
+const scopeClass = computed(() => {
+  if (R.coverage.recordedDays === 0) return 'insufficient'
+  if (R.coverage.recordedDays < 3 || R.coverage.calorieKnownDays < 3) return 'insufficient'
+  return R.coverage.fullWindow ? 'ok' : 'partial'
+})
+function deliveryStatusText(s: string): string {
+  const map: Record<string, string> = {
+    delivered: '已送达', not_connected: '未接通真实渠道', failed: '发送失败', skipped: '已跳过',
+  }
+  return map[s] || s
+}
+function applySubPayload(data: any) {
+  if (data?.subscription) {
+    sub.value = data.subscription as WeeklySub
+    subForm.weekday = sub.value.weekday || 1
+    subForm.hour = sub.value.hour ?? 9
+    subForm.channel = sub.value.channel || 'in_app'
+  }
+  if (Array.isArray(data?.channels) && data.channels.length) subChannels.value = data.channels
+}
+async function loadWeeklySubscription() {
+  try {
+    applySubPayload(await api.ai.weeklySubscription())
+  } catch { /* 订阅是增益能力，失败不影响报告阅读 */ }
+}
+async function loadWeeklyDeliveries() {
+  const generation = getIdentityGeneration()
+  try {
+    const data: any = await api.ai.weeklyReports(3)
+    if (generation === getIdentityGeneration()) {
+      recentDeliveries.value = Array.isArray(data?.deliveries) ? data.deliveries : []
+    }
+  } catch {
+    if (generation === getIdentityGeneration()) recentDeliveries.value = []
+  }
+}
+async function saveSub() {
+  if (subBusy.value) return
+  subBusy.value = true
+  try {
+    applySubPayload(await api.ai.updateWeeklySubscription({
+      action: 'save',
+      weekday: subForm.weekday,
+      hour: subForm.hour,
+      channel: subForm.channel,
+    }))
+  } catch (e: any) {
+    alert('周报订阅保存失败：' + (e?.message || '未知错误'))
+  } finally { subBusy.value = false }
+}
+async function setSubAction(action: 'pause' | 'resume' | 'cancel') {
+  if (subBusy.value) return
+  subBusy.value = true
+  try {
+    applySubPayload(await api.ai.updateWeeklySubscription({ action }))
+  } catch (e: any) {
+    alert('周报订阅操作失败：' + (e?.message || '未知错误'))
+  } finally { subBusy.value = false }
+}
+
+/* ---- 定时提醒（personal.reminder）---- */
+interface ReminderSchedule {
+  reminder_id: string
+  title: string
+  message: string
+  timezone: string
+  hour: number
+  minute: number
+  repeat: string
+  start_date: string
+  channel: string
+  status: string
+  quiet_start_hour: number | null
+  quiet_end_hour: number | null
+  last_skip_reason?: string | null
+}
+interface ReminderOccurrence {
+  id: number
+  occurrence_key: string
+  scheduled_local_at?: string | null
+  channel: string
+  status: string
+  reason?: string | null
+}
+interface ReminderItem {
+  schedule: ReminderSchedule
+  occurrences: ReminderOccurrence[]
+  next_due_local?: string | null
+  channel_connected: boolean
+  channel_notice?: string
+}
+const reminders = ref<ReminderItem[]>([])
+const reminderEnabled = ref(false)
+const reminderChannels = ref<ChannelOption[]>([
+  { channel: 'in_app', label: '站内消息', connected: true, notice: '' },
+])
+const reminderBusy = ref(false)
+const reminderForm = reactive({
+  title: '',
+  message: '',
+  start_date: localDateString(),
+  time: '09:00',
+  repeat: 'once',
+  timezone: 'Asia/Shanghai',
+  channel: 'in_app',
+  quiet_start_hour: null as number | null,
+  quiet_end_hour: 8 as number | null,
+})
+onScopeDispose(onIdentityChange(() => { reminders.value = [] }))
+watch(() => reminderForm.quiet_start_hour, (value) => {
+  if (value === null) reminderForm.quiet_end_hour = null
+  else if (reminderForm.quiet_end_hour === null) reminderForm.quiet_end_hour = (value + 8) % 24
+})
+const reminderChannelConnected = computed(() =>
+  reminderChannels.value.find(c => c.channel === reminderForm.channel)?.connected !== false)
+function reminderScheduleStatus(status: string): string {
+  const map: Record<string, string> = {
+    active: '生效中', completed: '已完成', cancelled: '已取消',
+  }
+  return map[status] || status
+}
+function reminderResultText(status: string): string {
+  const map: Record<string, string> = {
+    delivered: '已触发（站内）',
+    not_connected: '未接通（未发送）',
+    skipped: '已跳过',
+    missed: '已错过',
+    dead_letter: '重试耗尽（死信）',
+    failed: '触发失败',
+  }
+  return map[status] || status
+}
+function reminderReasonText(reason: string): string {
+  if (!reason) return ''
+  const map: Record<string, string> = {
+    quiet_hours: '落在静默时段，整次跳过',
+    missed_window: '已过迟到窗口，不补发',
+    timezone_unavailable: '时区不可用，已跳过（未回退服务器时间）',
+    before_schedule: '尚未到点',
+    status_changed: '操作前提醒已被取消或完成',
+    channel_email_not_connected: '邮件渠道未接通',
+    channel_sms_not_connected: '短信渠道未接通',
+    channel_push_not_connected: '推送渠道未接通',
+  }
+  if (map[reason]) return map[reason]
+  if (reason.startsWith('channel_network_error')) return '渠道网络失败，按退避重试：' + reason
+  if (reason.startsWith('channel_rejected')) return '渠道拒绝，未重试：' + reason
+  if (reason.startsWith('max_attempts_exhausted')) return '重试次数耗尽，转死信并占住该时点：' + reason
+  return reason
+}
+function reminderChannelLabel(channel: string): string {
+  return reminderChannels.value.find(c => c.channel === channel)?.label || channel
+}
+function reminderRepeatText(schedule: ReminderSchedule): string {
+  const hh = String(schedule.hour ?? 0).padStart(2, '0')
+  const mm = String(schedule.minute ?? 0).padStart(2, '0')
+  return `${schedule.repeat === 'daily' ? '每天' : '仅一次'} ${hh}:${mm} · ${schedule.start_date}`
+}
+function formatReminderTime(iso?: string | null): string {
+  if (!iso) return ''
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return iso
+  return d.toLocaleString('zh-CN', { hour12: false })
+}
+function applyReminderPayload(data: any) {
+  reminderEnabled.value = !!data?.enabled
+  reminders.value = Array.isArray(data?.reminders) ? data.reminders : []
+  if (Array.isArray(data?.channels) && data.channels.length) reminderChannels.value = data.channels
+}
+async function loadReminders() {
+  const generation = getIdentityGeneration()
+  try {
+    const data: any = await api.ai.reminders()
+    if (generation === getIdentityGeneration()) applyReminderPayload(data)
+  } catch {
+    if (generation === getIdentityGeneration()) {
+      reminders.value = []
+      reminderEnabled.value = false
+    }
+  }
+}
+async function saveReminder() {
+  if (reminderBusy.value) return
+  const title = reminderForm.title.trim()
+  const message = reminderForm.message.trim()
+  if (!title || !message) { alert('请填写提醒标题和内容'); return }
+  const match = /^(\d{1,2}):(\d{2})$/.exec(reminderForm.time)
+  if (!match) { alert('时间格式应为 HH:MM'); return }
+  const hour = Number(match[1])
+  const minute = Number(match[2])
+  if (hour > 23 || minute > 59) { alert('时间超出范围'); return }
+  if (reminderForm.quiet_start_hour !== null && reminderForm.quiet_end_hour === null) {
+    alert('静默时段需要同时填写起止小时')
+    return
+  }
+  reminderBusy.value = true
+  try {
+    await api.ai.updateReminder({
+      action: 'save',
+      title,
+      message,
+      timezone: reminderForm.timezone,
+      hour,
+      minute,
+      repeat: reminderForm.repeat as 'once' | 'daily',
+      start_date: reminderForm.start_date,
+      channel: reminderForm.channel,
+      quiet_start_hour: reminderForm.quiet_start_hour,
+      quiet_end_hour: reminderForm.quiet_start_hour === null ? null : reminderForm.quiet_end_hour,
+    })
+    reminderForm.title = ''
+    reminderForm.message = ''
+    await loadReminders()
+  } catch (e: any) {
+    // 403（如 FEATURE_DISABLED）不再清登录态，页面也还在：提示里要给服务端原话，
+    // 不能只显示 axios 的 "Request failed with status code 403"（docs/352）
+    alert('提醒创建失败：' + errorText(e))
+  } finally { reminderBusy.value = false }
+}
+async function reminderAction(action: 'cancel' | 'complete', item: ReminderItem) {
+  if (reminderBusy.value) return
+  reminderBusy.value = true
+  try {
+    await api.ai.updateReminder({ action, reminder_id: item.schedule.reminder_id })
+    await loadReminders()
+  } catch (e: any) {
+    const msg = errorText(e)
+    alert(msg.includes('提醒不存在') ? '提醒不存在或无权操作' : '提醒操作失败：' + msg)
+  } finally { reminderBusy.value = false }
+}
 
 /* ---- AI 分析 ---- */
 const aiPreparing = ref(false)
 const AI_CONTEXT_KEY = 'AI_CONSULT_PENDING_PROMPT'
 
 function buildIssueList(): { name: string; kind: 'over' | 'low'; pct: number }[] {
+  // 少于 3 天记录时不给 AI "超标/不足"的问题清单，避免它写成整周结论。
+  if (R.coverage.recordedDays < 3) return []
   return R.nutrients
     .map(n => {
+      // 缺口数据不参与"超标/偏低"结论，避免把缺失当成 0
+      if (n.avg == null || n.knownDays < n.totalDays) return null
       if (n.avg / n.targetMax > 1.05) return { name: n.name, kind: 'over' as const, pct: Math.round(n.avg / n.targetMax * 100) }
       if (n.avg / n.targetMin < 0.85) return { name: n.name, kind: 'low' as const, pct: Math.round(n.avg / n.targetMin * 100) }
       return null
@@ -728,9 +1334,20 @@ async function retrieveKnowledgeForIssues(issues: { name: string; kind: 'over' |
 }
 
 function buildReportContext(issues: { name: string; kind: 'over' | 'low'; pct: number }[], kbText: string) {
-  const periodLabel = reportType.value === 'weekly' ? '本周' : '本月'
+  const basePeriodLabel = reportType.value === 'weekly' ? '本周' : '本月'
   const periodDays = reportType.value === 'weekly' ? 7 : 30
-  const nList = R.nutrients.map(n => `- ${n.name}：实际 ${n.avg}${n.unit}，目标区间 ${n.targetMin}-${n.targetMax}${n.unit}`).join('\n')
+  const periodLabel = R.coverage.fullWindow
+    ? basePeriodLabel
+    : `已记录的 ${R.coverage.recordedDays} 天`
+  const nList = R.nutrients.map(n => {
+    if (n.avg == null || n.knownDays === 0) {
+      return `- ${n.name}：数据不足，未做达标判断`
+    }
+    if (n.knownDays < n.totalDays) {
+      return `- ${n.name}：仅 ${n.knownDays}/${n.totalDays} 天完整，已知均值 ${n.avg}${n.unit}，不作达标判断；目标区间 ${n.targetMin}-${n.targetMax}${n.unit}`
+    }
+    return `- ${n.name}：实际 ${n.avg}${n.unit}，目标区间 ${n.targetMin}-${n.targetMax}${n.unit}`
+  }).join('\n')
   const wStr = R.weights.length >= 2
     ? `最高 ${Math.max(...R.weights.map(w => w.weight)).toFixed(1)}kg，最低 ${Math.min(...R.weights.map(w => w.weight)).toFixed(1)}kg，较期初变化 ${(R.weights[R.weights.length - 1].weight - R.weights[0].weight).toFixed(1)}kg（记录 ${R.weights.length} 次）`
     : `共 ${R.weights.length} 次记录，数据不足无法比较`
@@ -742,15 +1359,19 @@ function buildReportContext(issues: { name: string; kind: 'over' | 'low'; pct: n
 - 人群标签：${crowdTypeText.value}
 - 目标体重：${R.targetWeight} kg
 
-【${periodLabel}打卡】${periodDays} 天里打卡 ${R.checkinSet.size} 天
+【记录覆盖范围】${R.coverage.statement}
+- 有饮食记录：${R.coverage.recordedDays}/${R.coverage.windowDays || periodDays} 天
+- 未记录日：${R.coverage.unrecordedDates.length ? R.coverage.unrecordedDates.join('、') : '无'}
+- 热量数据完整：${R.coverage.calorieKnownDays} 天
+- 规则：未记录日不插值、不补 0，结论只覆盖已记录日；数据不足时不下整周高低结论。
 
 【${periodLabel}体重】${wStr}
 - 详细记录：${weightDates}
 
 【${periodLabel}运动】${R.exercise.days} 天，总时长 ${R.exercise.totalMin} 分钟，总消耗 ${R.exercise.totalKcal} kcal（上一周期 ${R.exercise.prevMin} 分钟）
 
-【${periodLabel}饮食】日均总热量 ${R.calories} kcal（上一周期 ${R.prevCalories} kcal）
-各营养素日均实际 vs 目标：
+【${periodLabel}饮食】有记录日均热量 ${R.coverage.calorieKnownDays ? R.calories : '数据不足'} kcal（基于 ${R.coverage.calorieKnownDays} 天完整热量数据；上一周期 ${R.prevCalories || '数据不足'} kcal）
+各营养素（只列可判断项）：
 ${nList}`
 
   const issueRows = issues.length
@@ -937,6 +1558,15 @@ async function askAI() {
 .rpt-donut .dt.over { color: #C0522F; background: rgba(192,82,47,.1); }
 .rpt-donut .dt.low { color: #E0A84F; background: rgba(224,168,79,.1); }
 .rpt-donut .dt.none { color: #8A958C; background: rgba(138,149,156,.1); }
+.rpt-donut .dt.unknown { color: #8C6B2F; background: rgba(184,134,59,.12); font-size: 8.5px; }
+
+.rpt-load-warn { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 12px; padding: 10px 12px; border: 1px solid rgba(192,82,47,.22); background: rgba(192,82,47,.07); border-radius: 12px; font-size: 11px; line-height: 1.7; color: #7A4A32; }
+.rpt-load-warn svg { flex-shrink: 0; margin-top: 2px; color: #C0522F; }
+.rpt-load-warn div { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.rpt-load-warn b { color: #A34525; }
+.rpt-load-warn span { color: #7A5A45; }
+.rpt-load-warn button { flex-shrink: 0; border: 1px solid rgba(192,82,47,.3); background: #fff; color: #A34525; border-radius: 99px; padding: 3px 10px; font-size: 10.5px; font-weight: 700; cursor: pointer; }
+.rpt-load-warn button:disabled { opacity: .55; cursor: default; }
 
 /* 目标进度 */
 .rpt-goal-bar { height: 8px; background: rgba(184,134,59,.1); border-radius: 99px; overflow: hidden; }
@@ -953,7 +1583,69 @@ async function askAI() {
 .rpt-vs-cell .t { font-size: 9.5px; font-weight: 600; }
 .rpt-vs-cell .t.up { color: #2F7D5B; }
 .rpt-vs-cell .t.down { color: #C0522F; }
+.rpt-vs-cell .t.muted { color: rgba(42,38,32,.4); }
 .rpt-vs-sep { width: 1px; background: rgba(184,134,59,.12); margin: 4px 0; }
+
+/* 记录覆盖范围（docs/213）：结论只覆盖已记录日 */
+.rpt-scope {
+  margin: 0 0 12px; padding: 10px 13px; border-radius: 12px;
+  border: 1px solid rgba(184,134,59,.2); background: rgba(184,134,59,.06);
+  font-size: 11px; color: #4A4338; line-height: 1.7;
+}
+.rpt-scope .rs-head { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.rpt-scope .rs-head svg { color: #B8863B; flex-shrink: 0; }
+.rpt-scope .rs-head b { font-size: 11.5px; color: #2A2620; }
+.rpt-scope .rs-head span { color: rgba(42,38,32,.55); }
+.rpt-scope .rs-head em {
+  font-style: normal; font-size: 9.5px; font-weight: 700; padding: 1px 8px;
+  border-radius: 99px; background: rgba(192,82,47,.1); color: #A34525;
+}
+.rpt-scope p { margin: 4px 0 0; }
+.rpt-scope .rs-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; font-size: 10px; color: rgba(42,38,32,.5); }
+.rpt-scope.ok { border-color: rgba(47,125,91,.22); background: rgba(47,125,91,.06); }
+.rpt-scope.ok .rs-head svg { color: #2F7D5B; }
+.rpt-scope.partial { border-color: rgba(184,134,59,.3); }
+.rpt-scope.insufficient { border-color: rgba(192,82,47,.22); background: rgba(192,82,47,.06); }
+.rpt-scope.insufficient .rs-head svg { color: #C0522F; }
+
+/* 周报订阅（docs/213）：状态落库，暂停/取消重启后仍生效 */
+.rpt-sub .sub-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.rpt-sub .sub-row label { display: flex; align-items: center; gap: 6px; font-size: 11px; color: rgba(42,38,32,.6); }
+.rpt-sub select {
+  border: 1px solid rgba(184,134,59,.25); background: #fff; border-radius: 8px;
+  padding: 3px 6px; font-size: 11px; color: #2A2620; font-family: inherit;
+}
+.rpt-sub input[type="text"],
+.rpt-sub input[type="date"],
+.rpt-sub input[type="time"] {
+  border: 1px solid rgba(184,134,59,.25); background: #fff; border-radius: 8px;
+  padding: 3px 6px; font-size: 11px; color: #2A2620; font-family: inherit;
+}
+.rpt-sub input:disabled { opacity: .55; }
+.rpt-sub .sub-row label.grow { flex: 1 1 220px; }
+.rpt-sub .sub-row label.grow input { width: 100%; }
+.rpt-sub select:disabled { opacity: .55; }
+.rpt-sub .sub-note { margin-top: 8px; font-size: 10.5px; color: rgba(42,38,32,.5); }
+.rpt-sub .sub-note.warn { color: #A34525; }
+.rpt-sub .sub-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+.rpt-sub .sub-btn {
+  border: 1px solid rgba(184,134,59,.3); background: #fff; color: #7A5A2E;
+  border-radius: 99px; padding: 4px 12px; font-size: 11px; font-weight: 700;
+  cursor: pointer; font-family: inherit;
+}
+.rpt-sub .sub-btn.primary { background: #B8863B; border-color: #B8863B; color: #fff; }
+.rpt-sub .sub-btn.danger { border-color: rgba(192,82,47,.35); color: #A34525; }
+.rpt-sub .sub-btn:disabled { opacity: .5; cursor: default; }
+.rpt-sub .sub-deliveries {
+  margin-top: 9px; padding-top: 8px; border-top: 1px dashed rgba(184,134,59,.2);
+  display: flex; flex-direction: column; gap: 4px;
+}
+.rpt-sub .sub-delivery-row { display: flex; flex-wrap: wrap; gap: 10px; font-size: 10.5px; color: rgba(42,38,32,.55); }
+.rpt-sub .sub-delivery-row b { color: #2A2620; }
+.rpt-sub .sub-delivery-report { margin-top: 4px; font-size: 12px; line-height: 1.65; color: #433a2d; }
+.rpt-sub .sub-delivery-report summary { cursor: pointer; font-weight: 600; }
+.rpt-sub .sub-delivery-report p { margin: 6px 0; white-space: pre-line; }
+.rpt-sub .sub-delivery-report ul { margin: 4px 0; padding-left: 18px; list-style: disc; }
 
 /* 健康总结 */
 .rpt-advice { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }

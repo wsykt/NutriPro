@@ -56,7 +56,8 @@ test_amounts = [
 ]
 for amount, food in test_amounts:
     grams, desc = _convert_amount(amount, food)
-    print(f"    {amount:8s} ({food:8s}) -> {grams:6.1f}g ({desc})")
+    shown = "需确认" if grams is None else f"{grams:6.1f}g"
+    print(f"    {amount:8s} ({food:8s}) -> {shown} ({desc})")
 
 # 测试规则提取
 print("\n  -- 规则提取 --")

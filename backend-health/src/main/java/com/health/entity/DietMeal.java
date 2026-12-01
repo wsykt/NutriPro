@@ -25,6 +25,19 @@ public class DietMeal {
     @Column(name = "created_at")
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    /**
+     * 乐观并发版本号（docs/221）：新增为 0，每次修改 +1。
+     *
+     * <p>两个客户端基于同一版本各改一次时，后提交的 UPDATE 会因版本不匹配失败，
+     * 而不是无声覆盖前一次修改。删除同样要求携带版本号。</p>
+     *
+     * <p>不加 {@code nullable = false}：SQLite 无法给已有数据的表直接加非空列，
+     * 由 {@code DataInitializer} 在启动时补列并回填 0。</p>
+     */
+    @Version
+    @Column(name = "revision")
+    private Long revision;
+
     public DietMeal() {}
 
     public Integer getMealId() { return mealId; }
@@ -39,4 +52,6 @@ public class DietMeal {
     public void setRemark(String remark) { this.remark = remark; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public Long getRevision() { return revision; }
+    public void setRevision(Long revision) { this.revision = revision; }
 }

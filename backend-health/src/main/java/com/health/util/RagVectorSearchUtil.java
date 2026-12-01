@@ -2,7 +2,6 @@ package com.health.util;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.http.*;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.Collections;
@@ -20,9 +19,7 @@ import java.util.Map;
  */
 public class RagVectorSearchUtil {
 
-    private static final int CONNECT_TIMEOUT = 5000;
-    private static final int READ_TIMEOUT = 15000;
-
+    /** 兜底默认值仅用于开发环境；生产一律由 ArticleService 注入 RestClientConfig.getAiBaseUrl()。 */
     private String aiBaseUrl = "http://localhost:8002/api/v1";
     private RestTemplate restTemplate;
     private final ObjectMapper objectMapper;
@@ -33,6 +30,8 @@ public class RagVectorSearchUtil {
 
     /**
      * 设置 RestTemplate（由调用方传入，工具类不走 Bean 注入）。
+     * 必须注入带 TracePropagationInterceptor 的 aiRestTemplate —— 否则调用缺
+     * X-Internal-Token / X-Trace-Id，prod 开启内部鉴权时会被 401。
      */
     public void setRestTemplate(RestTemplate restTemplate) {
         this.restTemplate = restTemplate;
@@ -121,12 +120,6 @@ public class RagVectorSearchUtil {
         }
 
         try {
-            // 设置更长的超时（联网搜索+抓取需要更多时间）
-            SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-            factory.setConnectTimeout(CONNECT_TIMEOUT);
-            factory.setReadTimeout(60000); // 60秒
-            RestTemplate longRestTemplate = new RestTemplate(factory);
-
             Map<String, Object> requestBody = new LinkedHashMap<>();
             if (topic != null && !topic.trim().isEmpty()) {
                 requestBody.put("topic", topic);
@@ -144,7 +137,10 @@ public class RagVectorSearchUtil {
 
             HttpEntity<String> entity = new HttpEntity<>(objectMapper.writeValueAsString(requestBody), headers);
 
-            ResponseEntity<String> response = longRestTemplate.postForEntity(
+            // 统一走注入的 restTemplate（带 X-Internal-Token / X-Trace-Id 拦截器）。
+            // 原实现这里 new 了一个独立 RestTemplate，绕过 TracePropagationInterceptor，
+            // prod 开启内部鉴权时缺令牌会被 401。
+            ResponseEntity<String> response = restTemplate.postForEntity(
                     aiBaseUrl + "/knowledge/acquire", entity, String.class);
 
             if (response.getBody() == null) {
@@ -182,11 +178,6 @@ public class RagVectorSearchUtil {
     public Map<String, Object> searchMaterialsAgent(String topic, String existingMaterials,
                                                      int maxResults, String targetCrowd) {
         try {
-            SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-            factory.setConnectTimeout(CONNECT_TIMEOUT);
-            factory.setReadTimeout(120000); // 联网搜索需要更长超时
-            RestTemplate agentRestTemplate = new RestTemplate(factory);
-
             Map<String, Object> requestBody = new LinkedHashMap<>();
             requestBody.put("topic", topic);
             requestBody.put("existing_materials", existingMaterials != null ? existingMaterials : "");
@@ -198,7 +189,8 @@ public class RagVectorSearchUtil {
 
             HttpEntity<String> entity = new HttpEntity<>(objectMapper.writeValueAsString(requestBody), headers);
 
-            ResponseEntity<String> response = agentRestTemplate.postForEntity(
+            // 同上：统一走注入的 restTemplate，避免绕过令牌/TraceId 拦截器被 401。
+            ResponseEntity<String> response = restTemplate.postForEntity(
                     aiBaseUrl + "/agent/search-materials", entity, String.class);
 
             if (response.getBody() == null) {

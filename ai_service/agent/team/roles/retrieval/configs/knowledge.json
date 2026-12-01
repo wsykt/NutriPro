@@ -1,0 +1,43 @@
+{
+  "schema_version": "retrieval-agent/1",
+  "role_id": "knowledge",
+  "display_name": "知识资产专员",
+  "department": "retrieval",
+  "output_type": "candidate_package",
+  "action": "READ",
+  "budget": {
+    "max_tokens": 12000,
+    "max_calls": 2
+  },
+  "on_failure": "stop",
+  "handoff_to": null,
+  "adapter": {
+    "module": "agent.team.roles.retrieval.adapters.knowledge",
+    "entry": "run"
+  },
+  "inputs": {
+    "required": [],
+    "optional": [
+      "page", "size", "q", "status", "kind", "document_class", "entry_id",
+      "targets", "batch_db", "batch_id", "dataset_path", "results"
+    ]
+  },
+  "outputs": [
+    "candidate_package",
+    "quality_findings",
+    "source_lineage",
+    "release_diff",
+    "approval_requirements",
+    "affected_refs",
+    "shadow_eval",
+    "scope"
+  ],
+  "tools": [
+    {"tool_id": "source_inventory_read", "purpose": "source_inventory_read", "target": "services.knowledge_review_catalog.KnowledgeReviewCatalog", "mode": "read"},
+    {"tool_id": "candidate_quality_read", "purpose": "candidate_quality_read", "target": "services.food_staging.batch_report", "mode": "read"},
+    {"tool_id": "shadow_eval_dataset_read", "purpose": "shadow_eval_read", "target": "eval.knowledge_gate.load_dataset", "mode": "read"},
+    {"tool_id": "shadow_eval_read", "purpose": "shadow_eval_read", "target": "eval.knowledge_gate.evaluate", "mode": "read"},
+    {"tool_id": "release_diff_preview", "purpose": "release_diff_preview", "target": "services.knowledge_lifecycle.scan_article_impact", "mode": "read"},
+    {"tool_id": "policy_read", "purpose": "source_inventory_read", "target": "services.knowledge_policy.load_policy", "mode": "read"}
+  ]
+}

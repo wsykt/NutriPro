@@ -1,0 +1,98 @@
+{
+  "ingested": false,
+  "entries": [
+    {
+      "id": "cn-nhc-diabetes-scope-v1",
+      "kind": "guideline_excerpt",
+      "source_id": "CN-NHC:diabetes-2023-QA",
+      "source_url": "https://cdcp.gd.gov.cn/attachment/0/519/519696/4177304.pdf",
+      "title": "成人糖尿病食养指南的适用范围",
+      "text": "该指南主要面向成人2型糖尿病患者和基层卫生工作者。其他类型糖尿病需在专业人员指导下个体化安排；食养指导不能替代药物治疗。",
+      "content_hash": "5ac88747bf8fe698099d636698fce454d7512a06acf785766d835e46d230b3cb",
+      "version": 1,
+      "review_status": "pending_review",
+      "derived_from": [
+        "https://cdcp.gd.gov.cn/attachment/0/519/519696/4177304.pdf"
+      ],
+      "population_tags": [
+        "成人2型糖尿病患者"
+      ],
+      "topic_tags": [
+        "中国官方食养指南",
+        "糖尿病",
+        "适用范围"
+      ],
+      "source_section": "六、《指南》发布后如何使用？",
+      "source_quote": "不可替代药物治疗",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_landing_url": "https://cdcp.gd.gov.cn/ywdt/zdzt/qmyyz/yyjk/content/post_4177304.html",
+      "source_location": {
+        "state": "publisher_pdf_read",
+        "locations": [
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "accessed_at": "2026-10-24",
+      "representation": "agent_authored_chinese_summary",
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "中国官方指南问答的中文概述，页码为PDF物理页，从1起算；尚未医学审核，不替代药物或个体化诊疗。",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "document_class": "national_food_guidance"
+    },
+    {
+      "id": "cn-nhc-diabetes-snack-v1",
+      "kind": "guideline_excerpt",
+      "source_id": "CN-NHC:diabetes-2023-QA",
+      "source_url": "https://cdcp.gd.gov.cn/attachment/0/519/519696/4177304.pdf",
+      "title": "糖尿病患者加餐需结合血糖波动",
+      "text": "成人糖尿病患者是否加餐、何时加餐，应结合具体血糖波动特点决定；不能把固定加餐次数套用于所有患者。",
+      "content_hash": "1171ee4d13faa1caf13c65aa31f1a12de0104e83bc1fd27c4f0e45114c5c15cd",
+      "version": 1,
+      "review_status": "pending_review",
+      "derived_from": [
+        "https://cdcp.gd.gov.cn/attachment/0/519/519696/4177304.pdf"
+      ],
+      "population_tags": [
+        "成人2型糖尿病患者"
+      ],
+      "topic_tags": [
+        "中国官方食养指南",
+        "糖尿病",
+        "合理加餐"
+      ],
+      "source_section": "七、成人糖尿病患者在膳食上需要注意什么？",
+      "source_quote": "是否加餐及加餐时间",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_landing_url": "https://cdcp.gd.gov.cn/ywdt/zdzt/qmyyz/yyjk/content/post_4177304.html",
+      "source_location": {
+        "state": "publisher_pdf_read",
+        "locations": [
+          [
+            4
+          ]
+        ]
+      },
+      "accessed_at": "2026-10-24",
+      "representation": "agent_authored_chinese_summary",
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "中国官方指南问答的中文概述，页码为PDF物理页，从1起算；尚未医学审核，不替代药物或个体化诊疗。",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "document_class": "national_food_guidance"
+    }
+  ]
+}

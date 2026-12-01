@@ -113,6 +113,37 @@ export interface DietAnalysis {
   meals?: DietMeal[]
 }
 
+/** 单餐营养快照（docs/209）：记录/修改后都以这次实算结果为准 */
+export interface MealNutritionSnapshot {
+  meal_id: number
+  eat_date: string
+  meal_type: string
+  remark?: string | null
+  /** 乐观并发版本号（docs/221）：修改/删除时必须原样带回 */
+  revision?: number
+  items: Array<{
+    item_id?: number
+    food_id: number
+    food_name?: string
+    eat_weight_g?: number
+    status?: string
+  }>
+  nutrition: {
+    totals?: Record<string, number | null>
+    coverage?: {
+      complete?: boolean
+      items_total?: number
+      items_counted?: number
+      items_unresolved?: number
+      /** 逐营养素的读取情况；missing>0 表示该项在本次记录里没读到 */
+      nutrients?: Record<string, { known?: number; missing?: number; approximate?: number; coverage?: number; unit?: string }>
+      limitations?: string[]
+    }
+    calculation?: Record<string, string>
+    assumptions?: string[]
+  }
+}
+
 /** 收藏菜谱记录（saved_recipe 表） */
 export interface SavedRecipeItem {
   id: number

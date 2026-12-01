@@ -96,6 +96,9 @@ import { ref, computed, onMounted, watchEffect } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { gsap } from 'gsap'
 import { api } from '@/api'
+import { calcBmi, bmiBand } from '@/utils/bodyMetrics'
+import { scalePer100g } from '@/utils/nutrition'
+import { localDateString } from '@/utils/date'
 import {
   User, Users, Activity, FileText, UsersRound,
   Utensils, PlusCircle, PieChart, Search,
@@ -106,7 +109,7 @@ import {
 
 const router = useRouter()
 const route = useRoute()
-const today = new Date().toISOString().slice(0, 10)
+const today = localDateString()
 
 // 当前分组（来自 URL ?group=xxx）；无分组时回首页（首页轨道即一级导航）
 const currentGroup = computed(() => (route.query.group as string) || '')
@@ -122,6 +125,7 @@ const allGroups = [
     { to: '/dashboard/nutrition', icon: PieChart, name: '营养分析', desc: '热量 / 蛋白质 / 微量元素' },
     { to: '/dashboard/food-input?tab=search', icon: Search, name: '食物搜索', desc: '查询营养成分与 GI 值' },
     { to: '/dashboard/food-input?tab=add', icon: PlusCircle, name: '添加食材', desc: '录入新食材到库' },
+    { to: '/dashboard/food-input?tab=board', icon: BarChart3, name: '食物库看板', desc: '分类分布与能量守恒体检' },
     { to: '/dashboard/family?tab=input', icon: Users, name: '亲属代录', desc: '替家人记录饮食' },
   ]},
   { key: 'health', title: '健康监测', en: 'HEALTH HUB', icon: HeartPulse, items: [
@@ -227,9 +231,9 @@ onMounted(async () => {
     for (const m of meals) {
       const items = m?.items ?? m?.foods ?? []
       for (const it of items) {
-        // 与首页一致：后端 item 的 calorie/protein 等均为「每100克」值，需按实际食用重量 eatWeight 折算
-        const factor = Number(it?.eatWeight ?? it?.quantity ?? 0) / 100
-        const c = Number(it?.calorie ?? it?.calories ?? 0) * factor
+        // 口径统一在 utils/nutrition.ts（原来是 4 处各自手写 /100）
+        const grams = Number(it?.eatWeight ?? it?.quantity ?? 0)
+        const c = scalePer100g(it?.calorie ?? it?.calories, grams)
         kcal += c; if (c) has = true
       }
     }
@@ -240,9 +244,13 @@ onMounted(async () => {
     const w = Number(s?.weight), h = Number(s?.height), bmr = Number(s?.bmr)
     if (w && h) {
       overview.value.weight = w
-      const bmi = Math.round((w / Math.pow(h / 100, 2)) * 10) / 10
-      overview.value.bmi = bmi
-      overview.value.bmiText = bmi < 18.5 ? '偏瘦' : bmi < 24 ? '正常范围' : bmi < 28 ? '超重' : '肥胖'
+      // 统一走 bodyMetrics 唯一事实源（此前 4 个 dashboard 各自手写公式+分档，
+      // 标签还不一致——"超重" vs "偏胖"，同一 BMI 在不同页面显示不同）
+      const bmi = calcBmi(w, h)
+      if (bmi != null) {
+        overview.value.bmi = bmi
+        overview.value.bmiText = bmiBand(bmi) ?? ''
+      }
     }
     if (bmr) overview.value.bmr = Math.round(bmr)
   }

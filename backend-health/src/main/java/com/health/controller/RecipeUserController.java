@@ -6,6 +6,7 @@ import com.health.entity.SavedRecipe;
 import com.health.entity.User;
 import com.health.service.ProfileService;
 import com.health.service.RecipeService;
+import com.health.util.AuthUtil;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -76,8 +77,7 @@ public class RecipeUserController {
     public ResponseEntity<ApiResponse<List<SavedRecipe>>> getMySavedRecipes(Authentication authentication) {
         User user = extractUser(authentication);
         if (user == null || user.getUserId() == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error(HttpStatus.UNAUTHORIZED.value(), "请先登录"));
+            return AuthUtil.unauthorized();
         }
         List<SavedRecipe> saved = recipeService.getSavedRecipes(user.getUserId());
         return ResponseEntity.ok(ApiResponse.success(saved));
@@ -89,8 +89,7 @@ public class RecipeUserController {
             @RequestBody Map<String, Object> body) {
         User user = extractUser(authentication);
         if (user == null || user.getUserId() == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error(HttpStatus.UNAUTHORIZED.value(), "请先登录"));
+            return AuthUtil.unauthorized();
         }
         SavedRecipe saved = recipeService.saveUserRecipe(user.getUserId(), body);
         return ResponseEntity.ok(ApiResponse.success("保存成功", saved));
@@ -102,8 +101,7 @@ public class RecipeUserController {
             @PathVariable Integer id) {
         User user = extractUser(authentication);
         if (user == null || user.getUserId() == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error(HttpStatus.UNAUTHORIZED.value(), "请先登录"));
+            return AuthUtil.unauthorized();
         }
         recipeService.deleteSavedRecipe(user.getUserId(), id);
         return ResponseEntity.ok(ApiResponse.success("已删除", null));

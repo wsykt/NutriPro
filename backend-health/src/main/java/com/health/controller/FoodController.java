@@ -4,6 +4,7 @@ import com.health.dto.ApiResponse;
 import com.health.dto.FoodDTO;
 import com.health.entity.Food;
 import com.health.service.FoodService;
+import com.health.util.ErrorResponses;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -17,9 +18,48 @@ import java.util.Set;
 public class FoodController {
 
     private final FoodService foodService;
+    private final com.health.service.AiChatClientService aiChatClient;
 
-    public FoodController(FoodService foodService) {
+    public FoodController(FoodService foodService,
+                          com.health.service.AiChatClientService aiChatClient) {
         this.foodService = foodService;
+        this.aiChatClient = aiChatClient;
+    }
+
+    /**
+     * 让 AI 推荐「每100克食物对比图」的候选食物（docs/143）。
+     *
+     * <p>只给建议，不替人做决定：返回候选列表，管理员点选后才进入图表。
+     * 之所以要 ADMIN：每次调用都是一次模型开销，不该对外开放。</p>
+     *
+     * <p>返回里的 `items[].nutrients` **全部来自食物库**，模型只贡献"挑哪些、为什么"。</p>
+     */
+    @PostMapping("/chart-suggest")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> chartSuggest(@RequestBody Map<String, Object> body) {
+        Object rawTopic = body == null ? null : body.get("topic");
+        String topic = rawTopic == null ? "" : String.valueOf(rawTopic).trim();
+        if (topic.isEmpty() || topic.length() > 80)
+            throw com.health.util.BusinessException.invalidPayload("topic 必填且不超过80字");
+        Object rawPersona = body.get("persona");
+        String persona = rawPersona == null ? "" : String.valueOf(rawPersona).trim();
+        int limit = 8;
+        Object rawLimit = body.get("limit");
+        if (rawLimit instanceof Number) limit = ((Number) rawLimit).intValue();
+        limit = Math.max(1, Math.min(limit, 12));
+        return ResponseEntity.ok(ApiResponse.success(aiChatClient.suggestChartFoods(topic, persona, limit)));
+    }
+
+    @GetMapping("/catalog")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> catalog(
+            @RequestParam(name = "keyword", defaultValue = "") String keyword, @RequestParam(name = "category", defaultValue = "") String category,
+            @RequestParam(name = "page", defaultValue = "0") int page, @RequestParam(name = "size", defaultValue = "24") int size) {
+        return ResponseEntity.ok(ApiResponse.success(foodService.browseCatalog(keyword, category, page, size)));
+    }
+
+    @GetMapping("/catalog/{foodId}")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> catalogDetail(@PathVariable(name = "foodId") Integer foodId) {
+        return ResponseEntity.ok(ApiResponse.success(foodService.catalogDetail(foodId)));
     }
 
     @GetMapping("/search")
@@ -76,7 +116,7 @@ public class FoodController {
             Food approved = foodService.approveFood(foodId);
             return ResponseEntity.ok(ApiResponse.success("食物已审核通过", approved));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
+            return ErrorResponses.of("审核通过食物", e);
         }
     }
 
@@ -87,7 +127,7 @@ public class FoodController {
             Food rejected = foodService.rejectFood(foodId);
             return ResponseEntity.ok(ApiResponse.success("食物已拒绝", rejected));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
+            return ErrorResponses.of("拒绝食物", e);
         }
     }
 }

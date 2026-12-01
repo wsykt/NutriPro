@@ -1,0 +1,304 @@
+{
+  "schema_version": "1.0",
+  "kind": "workflow_design_skeleton_not_executable",
+  "note": "循环修订采用有次数上限的新attempt，不能在DAG里形成环；tool/system步骤需实施时绑定已注册处理器。",
+  "workflows": [
+    {
+      "workflow_id": "W1",
+      "title": "饮食记录",
+      "enabled": false,
+      "steps": [
+        {
+          "step_id": "context",
+          "kind": "agent",
+          "role_id": "context",
+          "depends_on": [],
+          "required_gate": null
+        },
+        {
+          "step_id": "parse",
+          "kind": "agent",
+          "role_id": "intake",
+          "depends_on": [
+            "context"
+          ],
+          "required_gate": null
+        },
+        {
+          "step_id": "preview",
+          "kind": "tool",
+          "role_id": null,
+          "depends_on": [
+            "parse"
+          ],
+          "required_gate": "complete_candidate_and_basis_or_explicit_missing"
+        },
+        {
+          "step_id": "confirm",
+          "kind": "human_gate",
+          "role_id": null,
+          "depends_on": [
+            "preview"
+          ],
+          "required_gate": "user_payload_confirmation"
+        },
+        {
+          "step_id": "commit",
+          "kind": "system",
+          "role_id": null,
+          "depends_on": [
+            "confirm"
+          ],
+          "required_gate": "authorization_revision_idempotency_recheck"
+        },
+        {
+          "step_id": "snapshot",
+          "kind": "tool",
+          "role_id": null,
+          "depends_on": [
+            "commit"
+          ],
+          "required_gate": "persisted_record_revision"
+        },
+        {
+          "step_id": "reply",
+          "kind": "template",
+          "role_id": null,
+          "depends_on": [
+            "snapshot"
+          ],
+          "required_gate": null
+        }
+      ],
+      "note": "preview是提交前计算预览；snapshot是提交后对真实revision的正式实算。context可直接由确定性快照构建，不强制LLM调用。"
+    },
+    {
+      "workflow_id": "W2",
+      "title": "周报",
+      "enabled": false,
+      "steps": [
+        {
+          "step_id": "snapshot",
+          "kind": "tool",
+          "role_id": null,
+          "depends_on": [],
+          "required_gate": null
+        },
+        {
+          "step_id": "report",
+          "kind": "agent",
+          "role_id": "report",
+          "depends_on": [
+            "snapshot"
+          ],
+          "required_gate": null
+        },
+        {
+          "step_id": "save",
+          "kind": "system",
+          "role_id": null,
+          "depends_on": [
+            "report"
+          ],
+          "required_gate": "scope_and_snapshot_validation"
+        },
+        {
+          "step_id": "reply",
+          "kind": "template",
+          "role_id": null,
+          "depends_on": [
+            "save"
+          ],
+          "required_gate": null
+        }
+      ],
+      "note": "最小周报骨架；所需事实已含在授权snapshot中。若需额外上下文，仍受weekly_report总预算。"
+    },
+    {
+      "workflow_id": "W3",
+      "title": "文章候选",
+      "enabled": false,
+      "steps": [
+        {
+          "step_id": "research",
+          "kind": "agent",
+          "role_id": "research",
+          "depends_on": [],
+          "required_gate": null
+        },
+        {
+          "step_id": "write",
+          "kind": "agent",
+          "role_id": "writer",
+          "depends_on": [
+            "research"
+          ],
+          "required_gate": null
+        },
+        {
+          "step_id": "review",
+          "kind": "agent",
+          "role_id": "reviewer",
+          "depends_on": [
+            "write"
+          ],
+          "required_gate": null
+        },
+        {
+          "step_id": "candidate",
+          "kind": "system",
+          "role_id": null,
+          "depends_on": [
+            "review"
+          ],
+          "required_gate": "candidate_validation"
+        },
+        {
+          "step_id": "professional_review",
+          "kind": "human_gate",
+          "role_id": null,
+          "depends_on": [
+            "candidate"
+          ],
+          "required_gate": "authenticated_professional_approval"
+        },
+        {
+          "step_id": "publish",
+          "kind": "system",
+          "role_id": null,
+          "depends_on": [
+            "professional_review"
+          ],
+          "required_gate": "publish_permission_and_current_evidence"
+        }
+      ]
+    },
+    {
+      "workflow_id": "W4",
+      "title": "知识候选",
+      "enabled": false,
+      "steps": [
+        {
+          "step_id": "inventory",
+          "kind": "tool",
+          "role_id": null,
+          "depends_on": [],
+          "required_gate": null
+        },
+        {
+          "step_id": "candidate",
+          "kind": "agent",
+          "role_id": "knowledge",
+          "depends_on": [
+            "inventory"
+          ],
+          "required_gate": null
+        },
+        {
+          "step_id": "research",
+          "kind": "agent",
+          "role_id": "research",
+          "depends_on": [
+            "candidate"
+          ],
+          "required_gate": null
+        },
+        {
+          "step_id": "extract",
+          "kind": "tool",
+          "role_id": null,
+          "depends_on": [
+            "research"
+          ],
+          "required_gate": "shadow_only"
+        },
+        {
+          "step_id": "review",
+          "kind": "agent",
+          "role_id": "reviewer",
+          "depends_on": [
+            "extract"
+          ],
+          "required_gate": null
+        },
+        {
+          "step_id": "source_review",
+          "kind": "human_gate",
+          "role_id": null,
+          "depends_on": [
+            "review"
+          ],
+          "required_gate": "authenticated_source_approval"
+        },
+        {
+          "step_id": "release",
+          "kind": "system",
+          "role_id": null,
+          "depends_on": [
+            "source_review"
+          ],
+          "required_gate": "separate_activation_and_fragment_policy"
+        }
+      ]
+    },
+    {
+      "workflow_id": "W5",
+      "title": "质量改进",
+      "enabled": false,
+      "steps": [
+        {
+          "step_id": "feedback",
+          "kind": "tool",
+          "role_id": null,
+          "depends_on": [],
+          "required_gate": null
+        },
+        {
+          "step_id": "diagnose",
+          "kind": "agent",
+          "role_id": "improvement",
+          "depends_on": [
+            "feedback"
+          ],
+          "required_gate": null
+        },
+        {
+          "step_id": "review",
+          "kind": "agent",
+          "role_id": "reviewer",
+          "depends_on": [
+            "diagnose"
+          ],
+          "required_gate": null
+        },
+        {
+          "step_id": "evaluate",
+          "kind": "tool",
+          "role_id": null,
+          "depends_on": [
+            "review"
+          ],
+          "required_gate": null
+        },
+        {
+          "step_id": "approve",
+          "kind": "human_gate",
+          "role_id": null,
+          "depends_on": [
+            "evaluate"
+          ],
+          "required_gate": "authenticated_change_approval"
+        },
+        {
+          "step_id": "adopt",
+          "kind": "system",
+          "role_id": null,
+          "depends_on": [
+            "approve"
+          ],
+          "required_gate": "deployment_or_configuration_policy"
+        }
+      ]
+    }
+  ]
+}

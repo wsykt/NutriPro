@@ -1,0 +1,64 @@
+{
+  "schema_version": "governance-agent/1",
+  "role_id": "improvement",
+  "display_name": "质量改进专员",
+  "department": "governance",
+  "output_type": "improvement_report",
+  "kind": "agent",
+  "catalog_role": "improvement",
+  "action": "READ",
+  "budget": {
+    "max_tokens": 10000,
+    "max_calls": 2,
+    "basis": "docs/266 §4.15：归因 1 次 + 差异解释 1 次；评测为确定性运行，不计模型调用"
+  },
+  "on_failure": "partial",
+  "handoff_to": null,
+  "escalate_to": "reviewer",
+  "adapter": {
+    "module": "agent.team.roles.governance.adapters.improvement",
+    "entry": "run"
+  },
+  "inputs": {
+    "required": ["problem_scope"],
+    "optional": ["candidate_id", "window_days", "limit", "run_eval", "cases", "threshold"]
+  },
+  "outputs": [
+    "feedback", "findings", "candidates", "candidate_review", "eval",
+    "recommendation", "approval_required", "publication_allowed"
+  ],
+  "tools": [
+    {"tool_id": "feedback_stats", "target": "feedback.store.FeedbackStore.stats", "access": "READ"},
+    {"tool_id": "feedback_badcases", "target": "feedback.store.FeedbackStore.badcases", "access": "READ"},
+    {"tool_id": "candidate_list", "target": "optimization.candidates.CandidateStore.list", "access": "READ"},
+    {"tool_id": "candidate_load", "target": "optimization.candidates.CandidateStore.load", "access": "READ"},
+    {"tool_id": "ledger_read_json", "target": "optimization.ledger.Ledger.read_json", "access": "READ"},
+    {"tool_id": "eval_candidate", "target": "eval.self_optimization.evaluation.evaluate", "access": "READ"},
+    {"tool_id": "eval_suite_lock", "target": "eval.self_optimization.evaluation.verify_lock", "access": "READ"},
+    {"tool_id": "eval_runner", "target": "eval.runner.run_eval", "access": "READ"}
+  ],
+  "blocked_tools": [
+    {"target": "optimization.service.SelfOptimizationService.evaluate", "reason": "会写评测报告到台账，主流程/人工执行"},
+    {"target": "optimization.service.SelfOptimizationService.approve", "reason": "人工批准入口"},
+    {"target": "optimization.service.SelfOptimizationService.apply", "reason": "生效写操作，必须人工执行"},
+    {"target": "optimization.approval.record_precheck", "reason": "由官方 CLI 写预审，不由本只读适配器写"},
+    {"target": "optimization.apply.apply_approved_candidate", "reason": "生效写操作，必须人工执行"},
+    {"target": "generations.prompt_control.apply_override", "reason": "改提示词覆盖，必须人工执行"}
+  ],
+  "external_evidence": [],
+  "human_gate": {
+    "required": true,
+    "agent_may_execute": false,
+    "human_actions": [
+      "reviewer 复核候选与评测差异",
+      "人工 approver 以 human:<name> 执行批准",
+      "人工执行候选生效"
+    ],
+    "agent_forbidden": [
+      "approve",
+      "apply",
+      "edit_prompt",
+      "write_candidate"
+    ]
+  }
+}

@@ -94,6 +94,13 @@
               还没有账号？
               <router-link to="/register" class="amber-foot-link">立即注册</router-link>
             </div>
+
+            <!-- 演示展厅：不需要登录，直接看真实数据长什么样（2026-10-20） -->
+            <div class="amber-demo">
+              <router-link to="/demo" class="amber-demo-link">
+                先看看数据长什么样 · 进入演示展厅 →
+              </router-link>
+            </div>
           </div>
         </div>
       </div>
@@ -433,6 +440,17 @@ async function handleLogin() {
   transition: color 0.3s ease;
 }
 .amber-foot-link:hover { text-decoration: underline; }
+
+/* 演示展厅入口：低干扰但看得见 */
+.amber-demo {
+  margin-top: 14px; text-align: center;
+  padding-top: 14px; border-top: 1px solid rgba(217, 162, 74, .14);
+}
+.amber-demo-link {
+  font-size: 11.5px; color: #C9B48C; text-decoration: none;
+  letter-spacing: .04em; transition: color .3s ease;
+}
+.amber-demo-link:hover { color: #F1CF92; }
 
 /* =============== 入场动画 =============== */
 .amber-card {

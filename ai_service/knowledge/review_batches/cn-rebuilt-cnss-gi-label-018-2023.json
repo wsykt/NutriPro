@@ -1,0 +1,675 @@
+{
+  "ingested": false,
+  "entries": [
+    {
+      "id": "cnss-gi-label-018-2023-p1-o0-98cde11a34da6696",
+      "kind": "source_excerpt",
+      "source_id": "cnss-gi-label-018-2023",
+      "source_url": "",
+      "title": "预包装食品血糖生成指数标示规范 · PDF第1页",
+      "text": "ICS67.040CCSX08团体标准T/CNSS018—2023预包装食品血糖生成指数标示规范Glycemicindexlabelingspecificationforprepackagedfoods2023-06-12发布2023-08-01实施中国营养学会发布",
+      "content_hash": "98cde11a34da66968145326151e75e5fc0a7c76aeb28d59e699c7f5c6fa42380",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:906edfd76545fad8884581753decae9f4e7449968122518448f5fba336adf195#page=1"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "906edfd76545fad8884581753decae9f4e7449968122518448f5fba336adf195",
+      "source_page_text_sha256": "e54665db7b2187ab0f37ae54dbef3c5591ce8400f388ba10c6213cd818c36942",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 133
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2023",
+      "source_section": "PDF物理第1页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            1
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        2
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品GI检测与标示规则，不把标签分级阈值当成某食物实测GI。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-gi-label-018-2023-p3-o0-406ff5a6e0fa3453",
+      "kind": "source_excerpt",
+      "source_id": "cnss-gi-label-018-2023",
+      "source_url": "",
+      "title": "预包装食品血糖生成指数标示规范 · PDF第3页",
+      "text": "前言本文件按照GB/T1.1—2020《标准化工作导则第1部分:标准化文件的结构和起草规则》的规定起草。请注意本文件的某些内容可能涉及专利。本文件的发布机构不承担识别专利的责任。本文件由中国营养学会提出并归口。本文件起草单位:中国疾病预防控制中心营养与健康所、中国营养学会益生菌益生元与健康分会、江南大学、中营惠营养健康研究院、中粮营养健康研究院有限公司、雀巢(中国)有限公司、北京邦尼营策科技有限公司、玛氏箭牌糖果(中国)有限公司、BeneoGmbH/优诺康(北京)医药技术服务有限公司、佳格食品(中国)有限公司、良品铺子营养食品有限责任公司。本文件主要起草人:向雪松、杨月欣、王鑫、常静一、王瑛瑶、王竹、赵佳、刘静、杜思泽、董志忠、缪铭、陶宏、孟庆佳、王向阳、刘阳、刘昌树、俞伟祖。声明:本文件的知识产权归属于中国营养学会,未经中国营养学会同意,不得印刷、销售。任何组织、个人使用本标准开展认证、检测、培训等活动,应经中国营养学会批准授权。IT/CNSS018—2023T/CNSS",
+      "content_hash": "406ff5a6e0fa345358c21d562784df818b1ece791a1192fc56ea24515fbb8ec6",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:906edfd76545fad8884581753decae9f4e7449968122518448f5fba336adf195#page=3"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "906edfd76545fad8884581753decae9f4e7449968122518448f5fba336adf195",
+      "source_page_text_sha256": "9f9a8a38a87ebb4e1e6c1b903544bc606e152d29eced6df77b4a388944bd456f",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 443
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2023",
+      "source_section": "PDF物理第3页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            3
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        2,
+        4
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品GI检测与标示规则，不把标签分级阈值当成某食物实测GI。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-gi-label-018-2023-p5-o0-fbb71fccb1bebdbc",
+      "kind": "source_excerpt",
+      "source_id": "cnss-gi-label-018-2023",
+      "source_url": "",
+      "title": "预包装食品血糖生成指数标示规范 · PDF第5页",
+      "text": "预包装食品血糖生成指数标示规范1范围本文件规定了粮谷类制品、豆类制品、水果制品、蔬菜制品、坚果和籽类、乳及乳制品、饮料及其他等八类预包装食品使用“血糖生成指数”标示的要求。本文件适用于粮谷类制品、豆类制品、水果制品、蔬菜制品、坚果和籽类、乳及乳制品、饮料及其他等八类预包装食品,不适用于特殊医学用途配方食品、婴幼儿配方乳粉和保健食品。2规范性引用文件下列文件中的内容通过文中的规范性引用而构成本文件必不可少的条款。其中,注日期的引用文件,仅该日期对应的版本适用于本文件;不注日期的引用文件,其最新版本(包括所有的修改单)适用于本文件。GB7718食品安全国家标准预包装食品标签通则GB13432食品安全国家标准预包装特殊膳食用食品标签GB28050食品安全国家标准预包装食品营养标签通则WS/T652食物血糖生成指数测定方法3术语和定义下列术语和定义适用于本文件。3.1血糖生成指数glycemicindex;GI进食含目标量(通常为50g)可利用碳水化合物的食物后,一段时间内(≥2h)血糖应答曲线下面积相比空腹时的增幅除以进食含等量可利用碳水化合物的参考食物(葡萄糖)后相应的增幅,以百分数表示。[来源:WS/T652—2019,2.4]3.2碳水化合物carbohydrate糖、寡糖、多糖的总称,是提供能量的重要营养素。",
+      "content_hash": "fbb71fccb1bebdbc2cd38a955e5d77699d4220db93a8bf3465a11e7f6313a8e7",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:906edfd76545fad8884581753decae9f4e7449968122518448f5fba336adf195#page=5"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "906edfd76545fad8884581753decae9f4e7449968122518448f5fba336adf195",
+      "source_page_text_sha256": "90ccb7f2c873d128a494817971283aa2e4aa0c3c5d2f272fb2d99509fe6af6ab",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 564
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2023",
+      "source_section": "PDF物理第5页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            5
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        4,
+        6
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品GI检测与标示规则，不把标签分级阈值当成某食物实测GI。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-gi-label-018-2023-p5-o564-d787a5d93ca5d1e7",
+      "kind": "source_excerpt",
+      "source_id": "cnss-gi-label-018-2023",
+      "source_url": "",
+      "title": "预包装食品血糖生成指数标示规范 · PDF第5页",
+      "text": "注:本文件提及的碳水化合物均为可利用碳水化合物,可利用碳水化合物(availablecarbohydrate)是指能在小肠消化吸收的碳水化合物,主要包括糖、淀粉(抗性淀粉除外)和部分具有生血糖作用的糖醇等。[来源:WS/T652—2019,2.1]3.3膳食纤维dietaryfiber植物中天然存在的、提取或合成的碳水化合物的聚合物,其聚合度(DP)≥3,不能被人体小肠消化吸收、对人体有健康意义。包括纤维素、半纤维素、果胶、菊粉及其他一些膳食纤维单体成分等。[来源:GB/Z21922—2008,2.2.9]1T/CNSS018—2023T/CNSS",
+      "content_hash": "d787a5d93ca5d1e720d2ca627c6c65b6343ecaa7ef771f58c43f0b30459405ea",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:906edfd76545fad8884581753decae9f4e7449968122518448f5fba336adf195#page=5"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "906edfd76545fad8884581753decae9f4e7449968122518448f5fba336adf195",
+      "source_page_text_sha256": "90ccb7f2c873d128a494817971283aa2e4aa0c3c5d2f272fb2d99509fe6af6ab",
+      "normalized_page_offsets": {
+        "start": 564,
+        "end": 841
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2023",
+      "source_section": "PDF物理第5页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            5
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        4,
+        6
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品GI检测与标示规则，不把标签分级阈值当成某食物实测GI。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-gi-label-018-2023-p6-o0-6f6d24d3dff4158b",
+      "kind": "source_excerpt",
+      "source_id": "cnss-gi-label-018-2023",
+      "source_url": "",
+      "title": "预包装食品血糖生成指数标示规范 · PDF第6页",
+      "text": "3.4脂肪fat由脂肪酸和甘油结合而成的物质。注:食品中的脂肪多为游离态脂肪,也包含部分结合态脂肪。3.5饱和脂肪酸saturatedfattyacid碳链上不含双键的脂肪酸。如软脂酸、硬脂酸等。注:在标签上也可标示为饱和脂肪(saturatedfat)。[来源:GB/Z21922—2008,2.2.7.1,有修改]3.6钠sodium食品中钠指以各种形式存在的钠的化合物的总和。[来源:GB/Z21922—2008,2.2.15,有修改]3.7预包装食品prepackagedfoods预先定量包装或者制作在包装材料和容器中的食品,包括预先定量包装及预先定量制作在包装材质和容器中并且在一定量限范围内具有统一的质量或体积标示的食品。[来源:GB7718—2011,2.1]4基本要求4.1遵循自愿标示原则,企业在生产、流通、销售等过程中自愿采用本文件,但如果标示则应符合本文件的技术要求。4.2规范营养素指标(如碳水化合物、钠和脂肪)的要求,应使用国家标准中规定的检测方法。倡导企业进行检验和对照自查,确保数据真实可靠。4.3本文件中对营养素的含量要求是以食物的最终食用状态下的营养素含量作为标准。4.4使用GI标示的食品应是可食用状态或者详细说明加工烹饪方式。",
+      "content_hash": "6f6d24d3dff4158bf4210154bce01d92b916b9d9199b91e5f319f64d51ed763a",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:906edfd76545fad8884581753decae9f4e7449968122518448f5fba336adf195#page=6"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "906edfd76545fad8884581753decae9f4e7449968122518448f5fba336adf195",
+      "source_page_text_sha256": "1287f48251ee46cc4a6ee880c81315ef2874aeeed952b88225da578d3061ff26",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 533
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2023",
+      "source_section": "PDF物理第6页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            6
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        5,
+        7
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品GI检测与标示规则，不把标签分级阈值当成某食物实测GI。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-gi-label-018-2023-p6-o533-133769cd134af8a9",
+      "kind": "source_excerpt",
+      "source_id": "cnss-gi-label-018-2023",
+      "source_url": "",
+      "title": "预包装食品血糖生成指数标示规范 · PDF第6页",
+      "text": "5技术要求5.1使用GI标示的食品应满足每份含有至少7.5g碳水化合物或碳水化合物占所有宏量营养素质量50%以上的食品,并能够供应一定的能量和营养素。分量参照GB28050有关规定。5.2GI的测定应采用WS/T652中规定的方法,并符合表1中关于GI分类的数值要求。进行GI测定的产品配方应与标示产品的配方及制作工艺一致。表1GI的分类要求GI分类要求低GI/低血糖生成指数0<GI≤55中GI/中血糖生成指数55<GI≤70高GI/高血糖生成指数GI>705.3适用标识GI的食品类别:粮谷类制品、豆类制品、水果制品、蔬菜制品、坚果和籽类、乳及乳制品、2T/CNSS018—2023T/CNSS",
+      "content_hash": "133769cd134af8a9dbc5180af0f042d7c5d3a84ee85d0f055362e49ca22434ab",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:906edfd76545fad8884581753decae9f4e7449968122518448f5fba336adf195#page=6"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "906edfd76545fad8884581753decae9f4e7449968122518448f5fba336adf195",
+      "source_page_text_sha256": "1287f48251ee46cc4a6ee880c81315ef2874aeeed952b88225da578d3061ff26",
+      "normalized_page_offsets": {
+        "start": 533,
+        "end": 832
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2023",
+      "source_section": "PDF物理第6页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            6
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        5,
+        7
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品GI检测与标示规则，不把标签分级阈值当成某食物实测GI。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-gi-label-018-2023-p7-o0-34e607f07129ebfa",
+      "kind": "source_excerpt",
+      "source_id": "cnss-gi-label-018-2023",
+      "source_url": "",
+      "title": "预包装食品血糖生成指数标示规范 · PDF第7页",
+      "text": "饮料及其他等八类预包装食品,具体分类说明参见表2。表2适用于标识GI的食品类别食品分类亚类粮谷类制品谷物及其制品薯类及其制品即食谷物面包饼干糕点冷冻米面制品方便食品豆类制品豆类初级加工制品其他豆类制品水果制品100%水果汁其他水果制品蔬菜制品100%蔬菜汁其他蔬菜制品坚果和籽类坚果和籽类乳及乳制品液态奶发酵乳奶粉奶酪及含乳固态成型制品饮料固体饮料其他代餐食品5.4营养素含量应符合表3的规定,产品应含有足够的碳水化合物,能量适宜,饱和脂肪含量较低,钠含量适宜,可提供膳食纤维(适用时)。营养素含量的允许误差应符合GB28050的要求。表3营养素含量要求类别亚类脂肪/100g饱和脂肪(酸)/100g钠/100g膳食纤维/100g粮谷类制品谷物及其制品a≤10g≤3.3g≤500mg—薯类及其制品a≤5g———即食谷物—≤3g≤400mg≥3g面包≤15g≤5g≤400mg≥3g饼干≤25g≤10g≤400mg≥3g3T/CNSS018—2023T/CNSS",
+      "content_hash": "34e607f07129ebfa2f89b0b54f3d38d4cc8e5ab05390470198775cf3f3c2c9bb",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:906edfd76545fad8884581753decae9f4e7449968122518448f5fba336adf195#page=7"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "906edfd76545fad8884581753decae9f4e7449968122518448f5fba336adf195",
+      "source_page_text_sha256": "c7550ae6a8255f3bdd787233478019859c06c9f86893919af6d1e56c2e21f7c3",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 431
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2023",
+      "source_section": "PDF物理第7页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            7
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        6,
+        8
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品GI检测与标示规则，不把标签分级阈值当成某食物实测GI。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-gi-label-018-2023-p8-o0-c0ecaa83cf66142b",
+      "kind": "source_excerpt",
+      "source_id": "cnss-gi-label-018-2023",
+      "source_url": "",
+      "title": "预包装食品血糖生成指数标示规范 · PDF第8页",
+      "text": "表3营养素含量要求(续)类别亚类脂肪/100g饱和脂肪(酸)/100g钠/100g膳食纤维/100g粮谷类制品糕点≤20g≤10g≤300mg≥3g冷冻米面制品≤8g≤3g≤300mg—方便食品≤12g≤9g≤500mg—豆类制品豆类初级加工制品≤5g≤1.5g≤120mg—其他豆类制品≤10g≤1.5g≤600mg—水果制品100%水果汁无添加无添加无添加—其他水果制品≤3g≤1.5g≤120mg—蔬菜制品100%蔬菜汁无添加无添加无添加—其他蔬菜制品≤3g≤1.5g≤120mg—坚果和籽类坚果和籽类食品a—≤8g≤120mg—乳及乳制品液态奶≤2g/100g或脂肪2g/100g~4g/100g≤33%总脂肪——发酵乳≤5g,5g/100mL~10g/100mL≤3.3g——奶粉冲调后≤2g/100g———奶酪及含乳固态成型制品—≤14g≤600mg—饮料固体饮料≤10g—≤300mg—其他代餐食品≤30%能量≤10%能量——注:—表示未制定。a如果是原型食物,未添加脂肪、饱和脂肪和钠,则不受营养素指标限制。6标签、标识6.1预包装食品血糖生成指数标签标示应符合GB7718、GB28050和GB13432的规定。6.2同时符合第4章和第5章条款的食品,可以文字和(或)图形形式在标签主示面标识“低GI”“中GI”或“高GI”。4T/CNSS018—2023T/CNSS",
+      "content_hash": "c0ecaa83cf66142b2638b93aed345143a0b907ca102b7b14b1dab3ed9cea91ff",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:906edfd76545fad8884581753decae9f4e7449968122518448f5fba336adf195#page=8"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "906edfd76545fad8884581753decae9f4e7449968122518448f5fba336adf195",
+      "source_page_text_sha256": "ce47d2fb50cf6882138fc97e1bb971279eaa508bc5c45cbd3fa1237620242d93",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 593
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2023",
+      "source_section": "PDF物理第8页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            8
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        7,
+        9
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品GI检测与标示规则，不把标签分级阈值当成某食物实测GI。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-gi-label-018-2023-p9-o0-6bdb4f5dc92d9ed5",
+      "kind": "source_excerpt",
+      "source_id": "cnss-gi-label-018-2023",
+      "source_url": "",
+      "title": "预包装食品血糖生成指数标示规范 · PDF第9页",
+      "text": "附录A(规范性)“低GI”标识标识由6个基本要素构成:圆、血糖曲线、大写GI、低GI食品及英文全称。以GI的概念为原型,以绿色作为基础,将GI概念中的研究内容融合在logo中,具有一定的功能性和实用性。5T/CNSS018—2023T/CNSS",
+      "content_hash": "6bdb4f5dc92d9ed5c3ece466b604f93dad6ecee45b101d9ad1ddc0cccc2ea48e",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:906edfd76545fad8884581753decae9f4e7449968122518448f5fba336adf195#page=9"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "906edfd76545fad8884581753decae9f4e7449968122518448f5fba336adf195",
+      "source_page_text_sha256": "c3e79de9fde7abc5671f6e94f44a91eecaf10ef836c7c9ed71d46f7d2325cfea",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 122
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2023",
+      "source_section": "PDF物理第9页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            9
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        8,
+        10
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品GI检测与标示规则，不把标签分级阈值当成某食物实测GI。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-gi-label-018-2023-p10-o0-d657cd0329fe1e60",
+      "kind": "source_excerpt",
+      "source_id": "cnss-gi-label-018-2023",
+      "source_url": "",
+      "title": "预包装食品血糖生成指数标示规范 · PDF第10页",
+      "text": "附录B(规范性)中国营养学会团标低GI标示logo申请流程图B.1中国营养学会团标低GI标示logo申请流程6T/CNSS018—2023T/CNSS",
+      "content_hash": "d657cd0329fe1e60c8e0abe226a07981168eb7cf26722eb5d9a9b4be147fe164",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:906edfd76545fad8884581753decae9f4e7449968122518448f5fba336adf195#page=10"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "906edfd76545fad8884581753decae9f4e7449968122518448f5fba336adf195",
+      "source_page_text_sha256": "bea3146096b36a867f2399ef55a55c72f0bd6d05e54d800685d25d43d272a135",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 75
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2023",
+      "source_section": "PDF物理第10页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            10
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        9,
+        11
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品GI检测与标示规则，不把标签分级阈值当成某食物实测GI。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-gi-label-018-2023-p11-o0-a8ed26b675c3d8a1",
+      "kind": "source_excerpt",
+      "source_id": "cnss-gi-label-018-2023",
+      "source_url": "",
+      "title": "预包装食品血糖生成指数标示规范 · PDF第11页",
+      "text": "参考文献[1]GB/Z21922—2008食品营养成分基本术语[2]T/CNSS001预包装食品“健康选择”标示规范7T/CNSS018—2023T/CNSS",
+      "content_hash": "a8ed26b675c3d8a1a8202322ef5f79e9c1de3376e745f7a8724d89f21a714f11",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:906edfd76545fad8884581753decae9f4e7449968122518448f5fba336adf195#page=11"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "906edfd76545fad8884581753decae9f4e7449968122518448f5fba336adf195",
+      "source_page_text_sha256": "f712a43cf2c048ec61261efe68c70270e54be36a74f702d73115ca97b41f88e3",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 79
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2023",
+      "source_section": "PDF物理第11页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            11
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        10,
+        12
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品GI检测与标示规则，不把标签分级阈值当成某食物实测GI。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-gi-label-018-2023-p12-o0-c826ca6f46405d34",
+      "kind": "source_excerpt",
+      "source_id": "cnss-gi-label-018-2023",
+      "source_url": "",
+      "title": "预包装食品血糖生成指数标示规范 · PDF第12页",
+      "text": "3202—810SSNC/T中国营养学会团体标准预包装食品血糖生成指数标示规范T/CNSS018—2023*中国标准出版社出版发行北京市朝阳区和平里西街甲2号(100029)网址www.spc.net.cn总编室:(010)68533533发行中心:(010)51780238读者服务部:(010)68523946中国标准出版社秦皇岛印刷厂印刷各地新华书店经销*开本880×12301/16印张0.75字数12千字2025年2月第1版2025年2月第1次印刷*书号:155066·5-10392定价31.00元如有印装差错由本社发行中心调换版权专有侵权必究举报电话:(010)68510107T/CNSS",
+      "content_hash": "c826ca6f46405d34a4e8205002ef21b0f939dda2c927c7a3cf374dab47d074ab",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:906edfd76545fad8884581753decae9f4e7449968122518448f5fba336adf195#page=12"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "906edfd76545fad8884581753decae9f4e7449968122518448f5fba336adf195",
+      "source_page_text_sha256": "2834654137873600eb06a8e45a5d4465e4608759dfd4965eb3830ba4cb9a95f3",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 302
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2023",
+      "source_section": "PDF物理第12页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            12
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        11
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品GI检测与标示规则，不把标签分级阈值当成某食物实测GI。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    }
+  ]
+}

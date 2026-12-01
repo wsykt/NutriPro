@@ -1,0 +1,20 @@
+{
+  "schema_version": "pdf-table-regions-v1",
+  "config_id": "cnschildren-obesity-2024-p26",
+  "note": "第二份交叉验证样本。目的是检验通用性，不是给这一页做特例。坐标来自原件 drawings 实测。",
+  "source_sha256": "f606be7543bfdbb8ae2f1f02b19e984b32739d7a4f74f1f94a5950057017a991",
+  "source_file_name": "儿童青少年肥胖食养指南（2024年版）.pdf",
+  "pdf_page": 26,
+  "page_size": [595.3, 841.9],
+  "regions": [
+    {
+      "id": "table1",
+      "label": "食谱举例（早餐/中餐/晚餐/零食）",
+      "bbox": [88.0, 71.7, 507.3, 325.3],
+      "strategy": "explicit_grid_candidate",
+      "expected_columns": 2,
+      "review_status": "pending",
+      "note": "6 行 2 列；最后一行是跨列的脚注格（注：1.…2.*…）。脚注格式与 p8 不同：这里用「注：+阿拉伯数字子项」，且正文有 * 标记。"
+    }
+  ]
+}

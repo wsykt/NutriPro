@@ -1,0 +1,25 @@
+{
+  "schema_version": "personal-agent/1",
+  "role_id": "memory",
+  "display_name": "事实与记忆管家",
+  "department": "数据与个人",
+  "output_type": "memory_ledger",
+  "action": "READ",
+  "budget": {"max_tokens": 5000, "max_calls": 1},
+  "on_failure": "stop",
+  "handoff_to": null,
+  "adapter": {"module": "agent.team.roles.personal.adapters.memory", "entry": "run"},
+  "tools": [
+    {"tool_id": "memory_list", "target": "memory.store.MemoryStore.list", "mode": "read"},
+    {"tool_id": "memory_active", "target": "memory.store.MemoryStore.active_for", "mode": "read"},
+    {"tool_id": "memory_stats", "target": "memory.store.MemoryStore.stats", "mode": "read"},
+    {"tool_id": "memory_blocks", "target": "memory.store.MemoryStore.blocks_for", "mode": "read"},
+    {"tool_id": "select_blocks", "target": "memory.retrieval.select_blocks", "mode": "read"},
+    {"tool_id": "extract", "target": "memory.extractor.extract", "mode": "read"},
+    {"tool_id": "detect_revocations", "target": "memory.extractor.detect_revocations", "mode": "read"},
+    {"tool_id": "hard_constraints", "target": "guardrails.hard_constraints.load_hard_constraints", "mode": "read"}
+  ],
+  "inputs": {"required": [], "optional": ["kind", "limit", "question", "text"]},
+  "outputs": ["memories", "memory_blocks", "stats", "hard_constraints", "candidates", "revocations"],
+  "system_prompt": "你是事实与记忆管家。只读与提议：新增、改写、撤回都必须经用户确认后由既有入口落库，你不直接写。"
+}

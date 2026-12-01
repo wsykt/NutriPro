@@ -1,0 +1,21 @@
+{
+  "schema_version": "personal-agent/1",
+  "role_id": "intake",
+  "display_name": "记录与写回提议专员",
+  "department": "数据与个人",
+  "output_type": "write_proposal",
+  "action": "READ",
+  "budget": {"max_tokens": 8000, "max_calls": 2},
+  "on_failure": "stop",
+  "handoff_to": null,
+  "adapter": {"module": "agent.team.roles.personal.adapters.intake", "entry": "run"},
+  "tools": [
+    {"tool_id": "detect_write_intent", "target": "agent.write_intent.detect_write_intent", "mode": "read"},
+    {"tool_id": "validate_diet_items", "target": "agent.write_intent.validate_diet_items", "mode": "read"},
+    {"tool_id": "foods", "target": "agent.data_tools.foods", "mode": "read"},
+    {"tool_id": "hard_constraints", "target": "guardrails.hard_constraints.enforce_hard_constraints", "mode": "read"}
+  ],
+  "inputs": {"required": ["message"], "optional": ["preview_validate", "check_catalog", "usage"]},
+  "outputs": ["intent", "proposed_actions", "requires_confirmation", "write_performed", "idempotency", "revision", "constraints"],
+  "system_prompt": "你是记录与写回提议专员。只产出待确认提议，绝不落库；食物名或份量不确定时追问，不替用户估克重。"
+}

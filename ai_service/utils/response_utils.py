@@ -6,6 +6,9 @@
 from typing import Any, Optional
 
 from fastapi.responses import JSONResponse
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 def success_response(data: Any = None, message: str = "success", **kwargs) -> dict:
@@ -32,6 +35,7 @@ def success_response(data: Any = None, message: str = "success", **kwargs) -> di
                 response["data"] = {"value": response["data"]}
             response["data"]["tokens"] = tokens
     except Exception:
+        logger.debug("token 统计失败，不影响主响应")
         pass  # token 统计失败不影响主响应
     return response
 
@@ -40,14 +44,20 @@ def error_response(
     message: str = "服务器内部错误",
     code: int = 500,
     detail: Optional[str] = None,
+    extra: Optional[dict] = None,
 ) -> JSONResponse:
     """统一错误响应
 
     {"success": false, "code": 500, "message": "...", "detail": "..."}
+
+    ``extra`` 用于携带可机器读取的结构化诊断（如人群门禁的命中族与原因码）。
+    默认 ``None``，不影响既有调用方。
     """
     content = {"success": False, "code": code, "message": message}
     if detail is not None:
         content["detail"] = detail
+    if extra:
+        content.update(extra)
     return JSONResponse(status_code=code, content=content)
 
 

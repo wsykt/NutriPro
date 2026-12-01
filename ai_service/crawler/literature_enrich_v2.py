@@ -12,6 +12,7 @@
 """
 from __future__ import annotations
 import os
+import re
 import sys
 import json
 import time
@@ -29,6 +30,62 @@ from config.settings import settings
 from crawler.compliance import wait_before_request  # 三档限速：NCBI 等高信任域名
 
 logger = logging.getLogger(__name__)
+
+
+# ============================================================
+# 〇、摘要完整性：自然边界切分 + 完整性判定
+# ============================================================
+# 历史 bug：抓取侧 `abstract[:1000]`、制卡侧 `content[:480]` 都是按字符硬切，
+# 451/518 条存量摘要断在词中间（480 处），导致摘要既不可读也无法核对数值。
+# 这里抬掉硬切：正常长度原样保留；仅对异常超长文本按**整句**回退，
+# 宁长勿断——找不到句界时退回段落边界，仍找不到就整段保留。
+ABSTRACT_HARD_CAP = 6000          # 仅防爆，不参与正常摘要处理
+MIN_COMPLETE_LENGTH = 600         # 完整摘要长度下限（低于 480 硬切阈值即视为被切过）
+
+TERMINAL_PUNCTUATION = "。．.!！?？;；:：)）]】\"'”’"
+_SENTENCE_END_RE = re.compile(r"[。．.!！?？;；]+[\"'”’）)\]]*\s*")
+_RESULTS_RE = re.compile(r"\bresults?\b|\bfindings?\b|结果", re.I)
+_CONCLUSIONS_RE = re.compile(r"\bconclusions?\b|\bimplications?\b|结论", re.I)
+
+
+def cut_at_sentence_boundary(text: str, limit: int = ABSTRACT_HARD_CAP) -> str:
+    """超长时按整句回退，绝不把句子切成半句。"""
+    body = text or ""
+    if len(body) <= limit:
+        return body
+    cut = 0
+    for match in _SENTENCE_END_RE.finditer(body):
+        if match.end() > limit:
+            break
+        cut = match.end()
+    if cut > 0:
+        return body[:cut].rstrip()
+    # 没有可用句界：退回段落边界；仍没有就整段保留（宁长勿断）。
+    para = body.rfind("\n", 0, limit)
+    return body[:para].rstrip() if para > 0 else body
+
+
+def abstract_completeness(text: str, min_length: int = MIN_COMPLETE_LENGTH) -> dict:
+    """判定摘要是否完整：含 Results/Conclusions、以句末标点结束、长度达标。
+
+    结果作为字段落盘，供后续门禁读取；三个子条件都单独保留，
+    便于门禁按需要收紧（例如只认 structured abstract）。
+    """
+    body = (text or "").strip()
+    has_results = bool(_RESULTS_RE.search(body))
+    has_conclusions = bool(_CONCLUSIONS_RE.search(body))
+    ends_terminal = bool(body) and body[-1] in TERMINAL_PUNCTUATION
+    length_ok = len(body) >= min_length
+    return {
+        "length": len(body),
+        "min_length": min_length,
+        "length_ok": length_ok,
+        "has_results": has_results,
+        "has_conclusions": has_conclusions,
+        "results_or_conclusions": has_results or has_conclusions,
+        "ends_with_terminal_punctuation": ends_terminal,
+        "complete": bool(length_ok and (has_results or has_conclusions) and ends_terminal),
+    }
 
 
 # ============================================================
@@ -237,7 +294,9 @@ def search_pubmed_direct(query: str, max_results: int = 5) -> List[dict]:
                 "authors": authors,
                 "journal": article.get("fulljournalname", ""),
                 "pubdate": article.get("pubdate", "")[:4],
-                "content": abstract[:1000],
+                "content": cut_at_sentence_boundary(abstract),
+                "abstract_full": abstract,
+                "abstract_completeness": abstract_completeness(abstract),
                 "url": f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/",
             })
             time.sleep(0.3)
@@ -290,7 +349,9 @@ def search_semantic_scholar(query: str, max_results: int = 5) -> List[dict]:
                         "authors": authors,
                         "journal": journal,
                         "pubdate": str(p.get("year", "") or ""),
-                        "content": content[:1000],
+                        "content": cut_at_sentence_boundary(content),
+                        "abstract_full": content,
+                        "abstract_completeness": abstract_completeness(content),
                         "url": url,
                     })
                 return results
@@ -339,7 +400,9 @@ def search_europepmc(query: str, max_results: int = 5) -> List[dict]:
                 "authors": r.get("authorString", "")[:150],
                 "journal": journal,
                 "pubdate": str(r.get("pubYear", "")),
-                "content": abstract[:1000],
+                "content": cut_at_sentence_boundary(abstract),
+                "abstract_full": abstract,
+                "abstract_completeness": abstract_completeness(abstract),
                 "url": f"https://europepmc.org/article/MED/{pmid}",
             })
         return results
@@ -408,7 +471,9 @@ def search_pmc_direct(query: str, max_results: int = 5) -> List[dict]:
                     "authors": "",
                     "journal": journal,
                     "pubdate": pubdate,
-                    "content": abstract[:1000],
+                    "content": cut_at_sentence_boundary(abstract),
+                    "abstract_full": abstract,
+                    "abstract_completeness": abstract_completeness(abstract),
                     "url": f"https://pmc.ncbi.nlm.nih.gov/articles/{pmid}/",
                 })
         except ET.ParseError as e:
@@ -453,7 +518,9 @@ def search_trip_database(query: str, max_results: int = 5) -> List[dict]:
                 "authors": (item.get("authors") or "")[:150],
                 "journal": item.get("journal", ""),
                 "pubdate": item.get("publicationDate", "")[:4],
-                "content": abstract[:1000],
+                "content": cut_at_sentence_boundary(abstract),
+                "abstract_full": abstract,
+                "abstract_completeness": abstract_completeness(abstract),
                 "url": item.get("url", ""),
             })
         return results
@@ -629,7 +696,10 @@ def make_card_from_literature(mat: dict, group: str, topic: str) -> Optional[dic
     content = mat.get("content", "") or ""
     if len(content) < 100:
         return None
-    truncated = content[:480]
+    # 抬掉 480 字符硬切：正文保留完整内容，异常超长时只按整句回退。
+    purified = cut_at_sentence_boundary(content)
+    abstract_full = mat.get("abstract_full") or content
+    completeness = mat.get("abstract_completeness") or abstract_completeness(abstract_full)
     card_id = mat.get("id", "")
     if not card_id:
         raw = f"{mat.get('title','')}_{group}_{topic}"
@@ -644,7 +714,10 @@ def make_card_from_literature(mat: dict, group: str, topic: str) -> Optional[dic
         "authors": mat.get("authors", ""),
         "journal": mat.get("journal", ""),
         "pubdate": mat.get("pubdate", ""),
-        "purified_content": truncated,
+        "purified_content": purified,
+        # 完整摘要单独落字段：检索/绑定直接读它，而不是读被拼装或被再截断的 chunk。
+        "abstract_full": abstract_full,
+        "abstract_completeness": completeness,
         "is_official_guide": mat.get("is_official_guide", False),
         "ingest_time": datetime.now().isoformat(),
         "version": 1,
@@ -732,6 +805,12 @@ def ingest_to_chromadb(cards: List[dict], retriever) -> int:
             "source_type": "literature",
             "journal": card.get("journal", ""),
             "pubdate": card.get("pubdate", ""),
+            # 完整摘要与完整性判定随 metadata 落库，检索侧据此读出未经拼装/截断的正文。
+            "abstract_full": card.get("abstract_full", ""),
+            "abstract_completeness": json.dumps(
+                card.get("abstract_completeness") or {}, ensure_ascii=False
+            ),
+            "abstract_complete": "True" if (card.get("abstract_completeness") or {}).get("complete") else "False",
         }
         meta = {k: v for k, v in meta.items() if v is not None and v != ""}
 

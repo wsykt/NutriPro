@@ -10,4 +10,7 @@ import java.util.List;
 public interface AiConversationRecordRepository extends JpaRepository<AiConversationRecord, Integer> {
 
     List<AiConversationRecord> findByUserIdOrderByCreatedAtDesc(Integer userId);
+
+    /** 删号时按用户清理（ProfileService.deleteUser 级联删除用） */
+    int deleteByUserId(Integer userId);
 }

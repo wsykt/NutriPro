@@ -86,6 +86,34 @@ public class NutritionReport {
     @Column(name = "user_crowd_type")
     private String userCrowdType;
 
+    /** 生成该报告时使用的营养计算规则版本（含单位/状态策略与食材数据摘要）。 */
+    @Column(name = "calc_version")
+    private String calcVersion;
+
+    /** 参与计算的食材数据摘要，用于区分不同数据批次算出的结果。 */
+    @Column(name = "food_data_digest")
+    private String foodDataDigest;
+
+    /** 覆盖率快照（JSON），保证历史报告能说明当时有多少缺失/近似项。 */
+    @Column(name = "coverage_json", length = 2000)
+    private String coverageJson;
+
+    /** 逐项计算快照（JSON）：原值/克重、基准、生熟、食材原始营养值、版本。 */
+    @Column(name = "snapshot_json", columnDefinition = "TEXT")
+    private String snapshotJson;
+
+    /** 生成快照时的饮食记录摘要（含餐次 revision）；与当前记录不一致即说明报告已过时。 */
+    @Column(name = "record_digest", length = 80)
+    private String recordDigest;
+
+    /** 读取时计算：current / stale / unverifiable；不入库。 */
+    @Transient
+    private String snapshotState;
+
+    /** 读取时计算：当前记录的摘要，用于对照；不入库。 */
+    @Transient
+    private String currentRecordDigest;
+
     public NutritionReport() {}
 
     public Integer getReportId() { return reportId; }
@@ -145,4 +173,19 @@ public class NutritionReport {
 
     public String getUserCrowdType() { return userCrowdType; }
     public void setUserCrowdType(String userCrowdType) { this.userCrowdType = userCrowdType; }
+
+    public String getCalcVersion() { return calcVersion; }
+    public void setCalcVersion(String calcVersion) { this.calcVersion = calcVersion; }
+    public String getFoodDataDigest() { return foodDataDigest; }
+    public void setFoodDataDigest(String foodDataDigest) { this.foodDataDigest = foodDataDigest; }
+    public String getCoverageJson() { return coverageJson; }
+    public void setCoverageJson(String coverageJson) { this.coverageJson = coverageJson; }
+    public String getSnapshotJson() { return snapshotJson; }
+    public void setSnapshotJson(String snapshotJson) { this.snapshotJson = snapshotJson; }
+    public String getRecordDigest() { return recordDigest; }
+    public void setRecordDigest(String recordDigest) { this.recordDigest = recordDigest; }
+    public String getSnapshotState() { return snapshotState; }
+    public void setSnapshotState(String snapshotState) { this.snapshotState = snapshotState; }
+    public String getCurrentRecordDigest() { return currentRecordDigest; }
+    public void setCurrentRecordDigest(String currentRecordDigest) { this.currentRecordDigest = currentRecordDigest; }
 }

@@ -1,0 +1,289 @@
+/**
+ * 正文表格 / 插图样式（renderMarkdown 的产物）
+ *
+ * 为什么放在全局而不是各页 scoped：
+ * 同一段 HTML 会出现在「站内文章详情」「展厅文章详情」「排版样张」三处，
+ * 表格规则写三遍必然走形（之前站内是圆角灰底、展厅是细线，两套并存）。
+ * 这里只认四个 CSS 变量，各页面在容器上给一次即可：
+ *   --tbl-line    分隔线
+ *   --tbl-strong  表头下线（比分隔线重）
+ *   --tbl-head-bg 表头底色
+ *   --tbl-card    卡片/单元格底色（吸顶列也用它）
+ *   --tbl-hover   行悬停
+ *   --tbl-muted   次要文字
+ */
+
+/* ===== 表格 ===== */
+.table-wrap {
+  position: relative;
+  margin: 22px 0;
+  border: 1px solid var(--tbl-line, #e5e7eb);
+  background: var(--tbl-card, transparent);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.table-wrap th {
+  text-align: left;
+  font-weight: 600;
+  white-space: nowrap;
+  padding: 10px 14px;
+  background: var(--tbl-head-bg, #f9fafb);
+  border-bottom: 1px solid var(--tbl-strong, #d1d5db);
+  color: inherit;
+}
+
+.table-wrap td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--tbl-line, #eee);
+  vertical-align: baseline;
+}
+
+.table-wrap tbody tr:last-child td { border-bottom: 0; }
+
+/* 行带：横向跨很多列时，靠"线"找行不如靠"底色块"找行。
+   只给一点点（2% 左右），够把一行连起来，又不至于和悬停态打架。 */
+.table-wrap tbody tr:nth-child(even) { background: var(--tbl-band, rgba(0, 0, 0, 0.022)); }
+.table-wrap tbody tr:hover { background: var(--tbl-hover, #fafafa); }
+
+/* 竖向分隔线：只在 ≥3 列时画（两列的"键值表"加竖线更像表单，不像表格）。
+   用比横线更淡的一档：横线负责"行"，竖线负责"列"，两套线不抢同一个注意力。 */
+.table-wrap.cols th + th,
+.table-wrap.cols td + td {
+  border-left: 1px solid var(--tbl-col, rgba(0, 0, 0, 0.07));
+}
+
+/* 缺值：留白会被读成"这行少了一列"，用破折号明确"这里没有值" */
+.table-wrap td:empty::after { content: "—"; color: var(--tbl-muted, #9ca3af); }
+
+/* 数值 + 单位：单位降一档，扫列时先看到数字 */
+.table-wrap .unit { margin-left: 1px; font-size: 0.92em; color: var(--tbl-muted, #6b7280); }
+
+/* 悬停列高亮：由 composables/useTableColumnHighlight.ts 加 .col-hl 类。
+   底色比行带再深一档，并把这列的竖线加深，避免"高亮了但边界还是找不到"。 */
+.table-wrap .col-hl { background: var(--tbl-hl, rgba(0, 0, 0, 0.04)); }
+.table-wrap.is-hl .col-hl { border-left-color: var(--tbl-col-strong, rgba(0, 0, 0, 0.16)); }
+
+/* 宽表首列是这一行的名字，加半档字重便于纵向扫读 */
+.table-wrap.wide tbody td:first-child { font-weight: 500; }
+
+/* 数值列：右对齐 + 等宽数字，730 / 118 / 991 的位数才对得齐 */
+.table-wrap .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  /* 数字不该折行："800 μgRAE" 断成两行会让人以为是两个值 */
+  white-space: nowrap;
+}
+.table-wrap .center { text-align: center; }
+
+/* 宽表（≥5 列）：给最小宽度让它可以横向滚动，而不是把字挤成一列一个字。
+   680px 是"6 列还能读"的下限；容器比它宽时表格照常铺满，不产生无谓滚动。 */
+.table-wrap.wide table { min-width: 680px; }
+
+/* 宽表首列吸顶：横向滚动时仍然知道这一行是什么（"牛乳" 滚出视野就没法读了）。
+   吸顶格用 inherit 而不是写死底色——否则行带/hover 会被它挡住，整行断开一截。 */
+.table-wrap.wide th:first-child,
+.table-wrap.wide td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: inherit;
+}
+.table-wrap.wide th:first-child { background: var(--tbl-head-bg, #f9fafb); }
+/* 吸顶首列的底色优先级高于普通单元格，列高亮要单独覆盖它 */
+.table-wrap.wide td:first-child.col-hl { background: var(--tbl-hl, rgba(0, 0, 0, 0.04)); }
+
+/* 长表（≥12 行）：容器内滚动 + 表头吸顶，翻到第 20 行仍知道每列是什么。
+   与首列吸顶叠加时，左上角那个格子要压在最上面。 */
+.table-wrap.tall { max-height: 70vh; overflow-y: auto; }
+.table-wrap.tall thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  box-shadow: inset 0 -1px 0 var(--tbl-strong, #d1d5db);
+}
+.table-wrap.wide.tall thead th:first-child { z-index: 4; }
+
+/* 滚动条：默认太粗，压细一点，不影响滚动 */
+.table-wrap::-webkit-scrollbar { height: 8px; }
+.table-wrap::-webkit-scrollbar-thumb {
+  background: var(--tbl-line, #e5e7eb);
+  border-radius: 4px;
+}
+
+/* ===== 列表 =====
+   Tailwind preflight 把 ul/ol 的符号重置成 none（站内详情页是靠单独写
+   `.article-body ul li { list-style: disc }` 才修好的，展厅页一直没修 → 正文列表没有圆点）。
+   这里在渲染器产物上直接给 md-ul / md-ol 两个类，两端共用一份。 */
+ul.md-ul { list-style: disc; }
+ul.md-ul > li { list-style: disc; }
+ol.md-ol { list-style: decimal; }
+ol.md-ol > li { list-style: decimal; }
+ul.md-ul, ol.md-ol { padding-left: 22px; }
+ul.md-ul li, ol.md-ol li { display: list-item; }
+
+/* 中文行动清单：序号用「一、二、」，跟正文里手写的（一）（二）区分开。
+   不用 list-style: cjk-ideographic —— Chromium 里不生效（会退回 1. 2. 3.），
+   序号由渲染器写在 data-n 里，这里只负责摆放。 */
+ol.cn-list { list-style: none; padding-left: 0; }
+ol.cn-list > li {
+  position: relative;
+  padding-left: 30px;
+  margin-bottom: 6px;
+  /* 必须同时写在 li 上：`ol.md-ol > li` 显式设了 decimal，
+     只清 ol 的 list-style 不会生效（序号来自 li 自身的 list-style-type） */
+  list-style: none;
+}
+ol.cn-list > li::before {
+  content: attr(data-n) "、";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--tbl-muted, #6b7280);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== 表题 =====
+   中文排版惯例：**表题在表上方**（图题在图下方）。
+   表题放在滚动容器外面——否则宽表横向滑动时标题会跟着滑出视野。 */
+.tbl-fig { margin: 26px 0; }
+.tbl-fig > figcaption {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin-bottom: 8px;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--tbl-muted, #6b7280);
+}
+.tbl-fig > figcaption b {
+  flex: 0 0 auto;
+  font-weight: 600;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--tbl-strong, #4b5563);
+}
+.tbl-fig > .table-wrap { margin: 0; }
+
+/* ===== 插图 =====
+   正文插图比正文栏窄一档并居中：跟正文同宽时，一张 3:2 的图会占掉半屏，
+   读者滑两下还没滑出这张图。封面（hero）另算，由页面自己控制。 */
+.prose-figure { max-width: 640px; margin: 26px auto; }
+/* 数据图（SVG）：铺满正文栏。矢量放大不糊，图里的字也跟着变大，
+   640 上限只适用于照片（3:2 的实拍放到 800 宽会占掉半屏） */
+.prose-figure.fig-data { max-width: 100%; }
+.prose-figure.fig-data img { width: 100%; height: auto; }
+
+/* ```chart 块生成的内联 SVG：随正文宽度缩放，高度按 viewBox 比例走 */
+.prose-figure.chart-fig { max-width: 100%; }
+.prose-figure.chart-fig > svg { display: block; width: 100%; height: auto; }
+
+.prose-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--tbl-line, #e5e7eb);
+  background: var(--tbl-head-bg, #f3f4f6);
+}
+
+.prose-figure figcaption {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 11.5px;
+  line-height: 1.75;
+  color: var(--tbl-muted, #6b7280);
+}
+/* 图注本体可收缩换行，来源永远贴在行尾——否则长图注会把来源挤到同一行的末尾，
+   出现"……2.2 g/kg数据图 · 依据指南绘制"这种粘在一起的字 */
+.prose-figure figcaption > span { flex: 1 1 auto; min-width: 0; }
+
+/* 图号：与图注同一行，供正文写"见图 2"时有东西可指 */
+.prose-figure .fig-no {
+  flex: 0 0 auto;
+  font-weight: 600;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--tbl-strong, #4b5563);
+  opacity: 0.85;
+  padding-top: 1px;
+}
+
+/* 口径：35 是每 100 克还是每一份差一个量级，与来源同级重要，贴在来源前 */
+.prose-figure .fig-basis {
+  flex: 0 0 auto;
+  font-style: normal;
+  font-size: 10px;
+  color: var(--tbl-strong, #4b5563);
+  background: var(--tbl-head-bg, #f3f4f6);
+  border-radius: 3px;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+
+/* 来源：推到行尾，和封面图注的处理一致（图注讲内容，来源讲出处） */
+.prose-figure .fig-src {
+  margin-left: auto;
+  flex: 0 0 auto;
+  font-style: normal;
+  font-size: 10px;
+  color: var(--tbl-muted, #9ca3af);
+  opacity: 0.9;
+  white-space: nowrap;
+}
+
+/* ===== 窄屏：表格切成"逐行卡片" =====
+   侧滑看表格在小屏上极难用（看不到表头、不知道哪列是哪列）。
+   这里用 td 的 data-label 复原表头，一行 = 一张小卡。 */
+@media (max-width: 560px) {
+  .table-wrap { border: 0; overflow: visible; }
+  /* 手机上一行就是一张卡，再套一层"容器内滚动"只会让人卡在两层滚动里 */
+  .table-wrap.tall { max-height: none; overflow-y: visible; }
+  .table-wrap table,
+  .table-wrap thead,
+  .table-wrap tbody,
+  .table-wrap tr,
+  .table-wrap td { display: block; width: 100%; }
+  .table-wrap thead { display: none; }
+  .table-wrap.wide table { min-width: 0; }
+  .table-wrap.wide th:first-child,
+  .table-wrap.wide td:first-child { position: static; }
+
+  .table-wrap tbody tr {
+    border: 1px solid var(--tbl-line, #e5e7eb);
+    margin-bottom: 10px;
+    background: var(--tbl-card, transparent);
+  }
+  .table-wrap tbody tr:last-child { margin-bottom: 0; }
+  .table-wrap td {
+    display: flex;
+    gap: 14px;
+    justify-content: space-between;
+    align-items: baseline;
+    text-align: right;
+    padding: 9px 12px;
+    border-bottom: 1px dashed var(--tbl-line, #eee);
+  }
+  .table-wrap td:last-child { border-bottom: 0; }
+  .table-wrap td::before {
+    content: attr(data-label);
+    flex: 0 0 40%;
+    text-align: left;
+    color: var(--tbl-muted, #6b7280);
+    font-size: 12px;
+  }
+  /* 值整块右对齐：不拆成多个 flex item，否则"800 mg"会被拉开 */
+  .table-wrap td .cell { flex: 1 1 auto; min-width: 0; text-align: right; }
+  .table-wrap td.num { text-align: right; }
+}

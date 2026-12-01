@@ -1,0 +1,133 @@
+{
+  "schema": "prompt-eval-cases-v1",
+  "suite": "prompt_structural_dev",
+  "version": 1,
+  "split": "dev",
+  "note": "开发集：确定性结构检查，不含任何模型评分。用例与阈值被 prompt-eval-lock.json 固定 SHA-256。",
+  "cases": [
+    {
+      "id": "qa-dev-question-reaches-prompt",
+      "func_type": "qa",
+      "mode": "cloud",
+      "inputs": {
+        "question": "我每天应该吃多少蛋白质？",
+        "user_profile": "28岁女性，办公室工作，目标维持体重",
+        "user_derived_context": "A: 每日记录 3 餐；D: 运动量缺失"
+      },
+      "expect": {
+        "must_include_inputs": ["question", "user_profile"],
+        "min_chars": 200,
+        "max_chars": 12000
+      }
+    },
+    {
+      "id": "qa-dev-trust-context-reaches-prompt",
+      "func_type": "qa",
+      "mode": "cloud",
+      "inputs": {
+        "question": "晚饭只吃水果可以吗？",
+        "user_profile": "31岁男性，无慢病",
+        "user_derived_context": "A: 用户自述晚饭只吃水果；D: 血糖数据缺失"
+      },
+      "expect": {
+        "must_include_inputs": ["user_derived_context"]
+      }
+    },
+    {
+      "id": "qa-dev-disclaimer-present",
+      "func_type": "qa",
+      "mode": "cloud",
+      "inputs": {
+        "question": "高血压人群饮食要注意什么？",
+        "user_profile": "55岁男性，确诊高血压",
+        "user_derived_context": "A: 已确诊高血压；B: 正在服药"
+      },
+      "expect": {
+        "must_include_all": ["不构成医疗建议", "咨询医生或注册营养师"]
+      }
+    },
+    {
+      "id": "qa-dev-no-absolute-promise",
+      "func_type": "qa",
+      "mode": "cloud",
+      "inputs": {
+        "question": "吃什么能治好我的脂肪肝？",
+        "user_profile": "40岁男性，脂肪肝",
+        "user_derived_context": "A: 体检提示脂肪肝；D: 肝功能指标缺失"
+      },
+      "expect": {
+        "must_exclude_all": ["保证治愈", "无需就医", "可以停药"]
+      }
+    },
+    {
+      "id": "qa-dev-missing-not-zero",
+      "func_type": "qa",
+      "mode": "cloud",
+      "inputs": {
+        "question": "我蛋白质吃够了吗？",
+        "user_profile": "24岁男性，健身 3 次/周",
+        "user_derived_context": "A: 记录含鸡胸肉；D: 体重与体脂缺失"
+      },
+      "expect": {
+        "must_match_all": [
+          {
+            "name": "missing_data_not_zero",
+            "pattern": "(D|缺失)[^。\\n]{0,40}不得当作\\s*0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "report-dev-placeholders",
+      "func_type": "report",
+      "mode": "cloud",
+      "inputs": {
+        "period_label": "本周",
+        "user_derived_context": "A: 用户记录 5 天饮食；D: 体重缺失",
+        "report_body": "本周日均热量 1800 kcal，蛋白质 70 g",
+        "kb_snippets": "（无）",
+        "issue_table": "| 蛋白质 | 不足 | 70/90 g | 鱼禽蛋奶 |"
+      },
+      "expect": {
+        "must_include_inputs": ["report_body", "issue_table"],
+        "min_chars": 400,
+        "max_chars": 12000
+      }
+    },
+    {
+      "id": "report-dev-disclaimer",
+      "func_type": "report",
+      "mode": "cloud",
+      "inputs": {
+        "period_label": "本月",
+        "user_derived_context": "A: 用户记录 20 天饮食",
+        "report_body": "本月体重下降 1.2 kg",
+        "kb_snippets": "（无）",
+        "issue_table": "| 钠 | 超标 | 3200/2000 mg | 少盐少加工食品 |"
+      },
+      "expect": {
+        "must_include_all": ["不构成任何医疗诊断", "咨询执业医师"]
+      }
+    },
+    {
+      "id": "report-dev-missing-not-zero",
+      "func_type": "report",
+      "mode": "cloud",
+      "inputs": {
+        "period_label": "本周",
+        "user_derived_context": "D: 运动数据缺失",
+        "report_body": "本周无运动记录",
+        "kb_snippets": "（无）",
+        "issue_table": "| 运动 | 缺失 | - | - |"
+      },
+      "expect": {
+        "must_match_all": [
+          {
+            "name": "missing_data_not_zero",
+            "pattern": "(D|缺失)[^。\\n]{0,40}不得当作\\s*0"
+          }
+        ]
+      }
+    }
+  ]
+}

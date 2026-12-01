@@ -182,7 +182,10 @@ import {
   Beef, Droplet, Wheat
 } from 'lucide-vue-next'
 import { FOOD_CATEGORIES } from '../../constants'
+import { macroKcal } from '@/utils/nutrition'
 import { api } from '../../api'
+import { useToast } from '@/composables/useToast'
+import { writeFailureText } from '@/utils/apiError'
 
 const router = useRouter()
 const categories = [...FOOD_CATEGORIES]
@@ -201,7 +204,8 @@ const form = reactive({
 })
 
 const submitting = ref(false)
-const successMsg = ref('')
+// Toast 逻辑已收敛到 @/composables/useToast（各页 CSS class 保持不变）
+const { toastMsg: successMsg, showToast } = useToast(4000)
 const errorMsg = ref('')
 
 function goHome() { router.push('/dashboard/home') }
@@ -216,9 +220,11 @@ function num(v: number | null): number {
 // ---- 三大炼成要素星球（蛋白蓝 / 脂肪黄 / 碳水绿） ----
 const COLOR = { protein: '#6C8FBE', fat: '#D9A24A', carb: '#7FAE8E' }
 
-const proteinKcal = computed(() => (Number(form.protein) || 0) * 4)
-const fatKcal = computed(() => (Number(form.fat) || 0) * 9)
-const carbKcal = computed(() => (Number(form.carb) || 0) * 4)
+// Atwater 系数统一走 utils/nutrition.ts（与后端 agent/food_quality.py 同口径，
+// 原来是前端自己写 *4/*9，后端改了这边不会跟着变）
+const proteinKcal = computed(() => macroKcal(form.protein, 'protein'))
+const fatKcal = computed(() => macroKcal(form.fat, 'fat'))
+const carbKcal = computed(() => macroKcal(form.carb, 'carb'))
 const macroSumKcal = computed(() => proteinKcal.value + fatKcal.value + carbKcal.value)
 const kcalPreview = computed(() => Math.round(macroSumKcal.value))
 
@@ -308,11 +314,11 @@ const submitFood = async () => {
       dha: form.dha,
       folicAcid: form.folicAcid
     })
-    successMsg.value = `新星「${form.foodName.trim()}」已炼成，等待管理员审核后加入星表。`
+    showToast(`新星「${form.foodName.trim()}」已炼成，等待管理员审核后加入星表。`)
     resetFormKeepToast()
-    setTimeout(() => { successMsg.value = '' }, 4000)
   } catch (e: any) {
-    errorMsg.value = e?.response?.data?.message || e?.message || '提交失败，请稍后再试。'
+    // 表单不清空，修正后可直接再次提交
+    errorMsg.value = writeFailureText(e)
   } finally {
     submitting.value = false
   }

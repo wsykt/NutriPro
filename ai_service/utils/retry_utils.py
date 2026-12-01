@@ -75,22 +75,12 @@ def chromadb_retry(func=None, max_retries=3, base_delay=0.5):
 
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
-        import chromadb.errors
         last_exception = None
         for attempt in range(max_retries + 1):
             try:
                 return func(*args, **kwargs)
-            except chromadb.errors.ChromaDBError as e:
-                last_exception = e
-                error_lower = str(e).lower()
-                if "database" in error_lower or "locked" in error_lower:
-                    if attempt < max_retries:
-                        delay = base_delay * (2 ** attempt) + 0.1
-                        time.sleep(delay)
-                        continue
-                raise
             except Exception as e:
-                # 非 ChromaDB 异常也捕获 database locked 模式
+                # Chroma各版本的异常基类不一致；按既有锁冲突策略判断，保留原异常。
                 error_lower = str(e).lower()
                 if ("database" in error_lower or "locked" in error_lower) and attempt < max_retries:
                     last_exception = e

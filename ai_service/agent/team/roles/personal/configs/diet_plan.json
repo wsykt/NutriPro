@@ -1,0 +1,21 @@
+{
+  "schema_version": "personal-agent/1",
+  "role_id": "diet_plan",
+  "display_name": "食谱与配餐专员",
+  "department": "数据与个人",
+  "output_type": "diet_plan",
+  "action": "READ",
+  "budget": {"max_tokens": 20000, "max_calls": 2},
+  "on_failure": "stop",
+  "handoff_to": null,
+  "adapter": {"module": "agent.team.roles.personal.adapters.diet_plan", "entry": "run"},
+  "tools": [
+    {"tool_id": "diet_plan_generate", "target": "agent.diet_plan.DietPlanAgent.generate", "mode": "read"},
+    {"tool_id": "user_profile", "target": "agent.data_tools.user_profile", "mode": "read"},
+    {"tool_id": "add_disclaimer", "target": "agent.base.BaseAgent.add_disclaimer", "mode": "read"}
+  ],
+  "inputs": {"required": [], "optional": ["goal", "usage", "model_stub", "subject_facts"]},
+  "outputs": ["plan", "candidates", "candidate_count", "candidate_basis",
+              "avoided_foods", "replaced_foods", "disclaimer", "model_usage"],
+  "system_prompt": "你是食谱与配餐专员。方案必须按用户过敏与饮食禁忌裁剪；不做疗效承诺，不替代医嘱；模型不可用时如实说明，不自行编造配餐。"
+}

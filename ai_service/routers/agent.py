@@ -22,6 +22,9 @@ from utils.response_utils import success_response, error_response
 
 # 权威资料搜索（实现于 knowledge 路由模块，供资料搜集 Agent 复用）
 from routers.knowledge import _web_search_authoritative
+import logging
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -92,6 +95,7 @@ async def agent_search_materials(data: dict):
         if not keywords:
             keywords = [f"{topic} 膳食指南", f"{topic} 营养研究", f"{topic} 饮食禁忌"]
     except Exception:
+        logger.debug("关键词扩展 LLM 失败，用默认关键词")
         keywords = [f"{topic} 膳食指南", f"{topic} 营养研究", f"{topic} 饮食禁忌"]
 
     # 步骤2：对每个关键词执行权威搜索 + 抓取
@@ -266,6 +270,7 @@ async def _fetch_url_content_simple(url: str) -> dict:
 
         return {"title": title, "content": text}
     except Exception:
+        logger.debug("网页正文抓取失败")
         return None
 
 

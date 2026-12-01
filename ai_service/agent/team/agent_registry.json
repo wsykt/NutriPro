@@ -1,0 +1,4122 @@
+{
+  "schema_version": "2.0",
+  "registry_version": "2026-11-15",
+  "kind": "declarative_registry_no_runtime",
+  "team_name": "知衡",
+  "source_design": "docs/264-知衡多Agent系统总设计与全套提示词-2026-11-15.md",
+  "source_crosscheck": "docs/265-知衡契约与现有实现核对-2026-11-15.md",
+  "permission_source": "docs/203-身份与权限统一校验-2026-11-14.md",
+  "notes": [
+    "diet_plan / exercise / reminder 已由数据与个人组落地：前两者为 built，reminder 的站内定时触发为 built（复用周报租约/退避/死信 + 同一调度线程）；站外通道仍未接通，见 blocked_tools 的 not_implemented。",
+    "role_aliases 只用于解析各组 config 里遗留的旧角色名（reviewer → content.verification），不新增条目、不改变职责。",
+    "adapter_only_inputs 记录适配器读取、但 config/input_schema 未声明的字段（别名或透传/开关），不进入 input_schema，避免把可选行为冒充必填契约。"
+  ],
+  "access_matrix": [
+    "READ",
+    "WRITE",
+    "UPDATE",
+    "DELETE",
+    "EXPORT",
+    "MANAGE_RELATION"
+  ],
+  "deterministic_roles": {
+    "policy": "docs/264 第 26 行：制度与财务由程序执行，不由 Agent 投票决定。以下角色登记为条目但不发模型调用。",
+    "qualified_ids": [
+      "governance.budget_ledger",
+      "governance.audit_trace",
+      "governance.release_gate"
+    ]
+  },
+  "name_conflicts": [
+    {
+      "role_name": "research",
+      "qualified_ids": [
+        "content.research",
+        "retrieval.research"
+      ],
+      "status": "ruled",
+      "ruling_ref": "docs/181 §5 D-027",
+      "bindings": {
+        "W3": "content.research",
+        "F06": "retrieval.research",
+        "consult": "retrieval.research"
+      },
+      "note": "两份都保留、不改名；按工作流绑定，禁止用数组顺序或注释决定。"
+    },
+    {
+      "role_name": "consult",
+      "qualified_ids": [
+        "personal.consult",
+        "retrieval.consult"
+      ],
+      "status": "unresolved_by_coordination",
+      "ruling_ref": null,
+      "provisional_bindings": {
+        "F01": "retrieval.consult",
+        "F02": "personal.consult"
+      },
+      "observed_scope": {
+        "personal.consult": "读授权个人数据 + 已批准知识，输出 personal_data/citations",
+        "retrieval.consult": "仅知识检索，输出 answer/scope/applicable_population/evidence_refs，不读个人数据"
+      },
+      "note": "本次对齐新发现的同名冲突；协调方尚未裁定，注册表按适配器实际职责暂绑，待补裁后改为 ruled。"
+    }
+  ],
+  "role_aliases": {
+    "reviewer": "content.verification"
+  },
+  "unbuilt_roles": [],
+  "feature_roles": {
+    "F01": [
+      "retrieval.consult",
+      "retrieval.research"
+    ],
+    "F02": [
+      "personal.context",
+      "personal.consult"
+    ],
+    "F03": [
+      "personal.intake",
+      "personal.nutrition"
+    ],
+    "F04": [
+      "personal.nutrition"
+    ],
+    "F05": [
+      "personal.context",
+      "personal.diet_plan",
+      "personal.exercise"
+    ],
+    "F06": [
+      "retrieval.knowledge",
+      "retrieval.research"
+    ],
+    "F07": [
+      "content.research",
+      "content.writing",
+      "content.verification"
+    ],
+    "F08": [
+      "personal.report",
+      "personal.consult"
+    ],
+    "F09": [
+      "personal.reminder"
+    ],
+    "F10": [
+      "personal.memory",
+      "personal.context"
+    ],
+    "F11": [
+      "chief",
+      "governance.ops",
+      "governance.audit_trace",
+      "governance.budget_ledger"
+    ],
+    "F12": [
+      "governance.improvement",
+      "governance.release_gate"
+    ],
+    "W3": [
+      "content.research",
+      "content.writing",
+      "content.verification"
+    ]
+  },
+  "workflows": {
+    "policy": "工作流是协调层的编排契约，定义在 ai_service/agent/team/workflow_catalog.py；本块只登记 describe() 能给出的静态快照，不驱动运行、不改变是否开启，也不替代工作流闸（注册→开启→服务端允许→入口允许）。",
+    "entry_capabilities": {
+      "admin": [
+        "describe",
+        "list",
+        "status",
+        "submit",
+        "confirm",
+        "recover"
+      ],
+      "user": [
+        "describe",
+        "list",
+        "status"
+      ],
+      "read_only": [
+        "describe",
+        "list",
+        "status"
+      ]
+    },
+    "items": [
+      {
+        "workflow_id": "article_candidate_v1",
+        "catalog_alias": "W3",
+        "group": "content",
+        "purpose": "把文章选题在已登记角色内走完研究→写作→核查，产出待人工复核的候选稿；不对外发布，不代替专业签字。",
+        "steps": [
+          {
+            "step_id": "research",
+            "role_id": "content.research",
+            "depends_on": [],
+            "required": true
+          },
+          {
+            "step_id": "writing",
+            "role_id": "content.writing",
+            "depends_on": [
+              "research"
+            ],
+            "required": true
+          },
+          {
+            "step_id": "verification",
+            "role_id": "content.verification",
+            "depends_on": [
+              "writing"
+            ],
+            "required": true,
+            "gate": true
+          }
+        ],
+        "gate_steps": [
+          "verification"
+        ],
+        "gate_outputs": {
+          "verification": "review_report"
+        },
+        "revision_steps": [
+          "writing",
+          "verification"
+        ],
+        "max_revision": 1,
+        "limits": {
+          "max_tokens": 216000,
+          "max_calls": 20
+        },
+        "entry_scopes": {
+          "admin": [
+            "describe",
+            "list",
+            "status",
+            "submit",
+            "confirm",
+            "recover"
+          ],
+          "user": [
+            "describe",
+            "list",
+            "status"
+          ]
+        },
+        "enabled": {
+          "env": "NUTRIPRO_WORKFLOWS_ENABLED",
+          "default_state": "disabled",
+          "currently_enabled": []
+        },
+        "entry_admin_env": "NUTRIPRO_WORKFLOW_ADMIN_ACTORS",
+        "definition_source": {
+          "module": "agent.team.workflow_catalog",
+          "symbol": "registered_workflows",
+          "factory": "_article_candidate_v1"
+        },
+        "planner": {
+          "kind": "deterministic_template",
+          "module": "agent.team.workflow_plan",
+          "replacement_point": "build_article_plan",
+          "invariants": "替换点只在 build_article_plan；计划校验器、执行器选择、run 存储不随 planner 更换。当前是“模板提出 + 程序强校验”，不得读成“协调层已能自主规划”。"
+        },
+        "implementation_record": "docs/268-知衡最小闭环实施与验证-2026-11-16.md",
+        "notes": [
+          "步骤角色必须在 agents 内已登记；content 三角色仍 enabled=false，属失败关闭，登记工作流不等于开启角色。",
+          "用户入口只读：只能 describe/list/status；submit 与 confirm 只在管理入口，且管理入口默认关闭（NUTRIPRO_WORKFLOW_ADMIN_ACTORS 默认空）。",
+          "默认 state 为 disabled：NUTRIPRO_WORKFLOWS_ENABLED 默认空，提交在工作流闸处即被 WORKFLOW_DISABLED 拒绝。",
+          "verification 是门禁步骤，产出 review_report，缺失或未通过不得进入候选完成态。"
+        ]
+      }
+    ]
+  },
+  "agents": [
+    {
+      "agent_id": "chief",
+      "display_name": "知衡·总协调",
+      "layer": "coordinator",
+      "department": "协调",
+      "enabled": false,
+      "responsibility": "把服务端注入的目标转换成注册工作流内的受限计划并汇总已核事实；不做数据写入、不做批准、不新增角色或工具。",
+      "can": [
+        "读取任务状态、任务列表与任务预算快照",
+        "在已注册工作流内提出分步计划，交由程序校验后分派",
+        "按程序状态汇总已完成、未完成与待决事项"
+      ],
+      "cannot": [
+        "直接读写用户健康数据",
+        "批准知识来源、专业内容或对外发布",
+        "自增预算、改权限、创建新角色或工具",
+        "把模型的计划当作执行授权"
+      ],
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "goal",
+          "entry",
+          "subject_id",
+          "allowed_workflows",
+          "budget_snapshot"
+        ],
+        "server_injected": [
+          "entry",
+          "subject_id",
+          "allowed_workflows",
+          "budget_snapshot"
+        ],
+        "properties": {
+          "goal": {
+            "type": "string",
+            "source": "agent",
+            "desc": "用户目标原话，已由服务端裁剪"
+          },
+          "entry": {
+            "type": "string",
+            "source": "server",
+            "enum": [
+              "service",
+              "admin"
+            ]
+          },
+          "subject_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "source": "server"
+          },
+          "allowed_workflows": {
+            "type": "array",
+            "items": "string",
+            "source": "server",
+            "desc": "本次允许引用的已注册工作流 ID"
+          },
+          "budget_snapshot": {
+            "type": "object",
+            "source": "server",
+            "desc": "任务与日级预算余量"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "plan",
+          "need_clarification",
+          "delegated_steps",
+          "status_summary"
+        ],
+        "properties": {
+          "plan": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "desc": "task-plan 结构；无计划时为 null"
+          },
+          "need_clarification": {
+            "type": "boolean"
+          },
+          "clarification_questions": {
+            "type": "array",
+            "items": "string"
+          },
+          "delegated_steps": {
+            "type": "array",
+            "items": "object"
+          },
+          "status_summary": {
+            "type": "object",
+            "desc": "仅引用程序状态，不新增事实"
+          },
+          "stop_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "publication_allowed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "adapter_binding": {
+        "tool_id": "delegation_submit",
+        "accepts": {
+          "request": "object"
+        },
+        "unverifiable_outputs": [
+          "TaskPlan 的语义合法性由 workflow 注册表与 DAG 校验器判定，本校验器不覆盖"
+        ]
+      },
+      "tools": [
+        {
+          "tool_id": "task_status_read",
+          "kind": "python",
+          "path": "services.generation_tasks.GenerationTaskService.status",
+          "access": "READ",
+          "read_only": true
+        },
+        {
+          "tool_id": "task_list_read",
+          "kind": "python",
+          "path": "services.generation_tasks.GenerationTaskService.list_recent",
+          "access": "READ",
+          "read_only": true
+        },
+        {
+          "tool_id": "task_budget_read",
+          "kind": "python",
+          "path": "agent.team.budget_ledger.TaskBudgetLedger.snapshot",
+          "access": "READ",
+          "read_only": true
+        },
+        {
+          "tool_id": "dispatch_status_read",
+          "kind": "python",
+          "path": "agent.team.dispatch.TeamDispatcher.status",
+          "access": "READ",
+          "read_only": true
+        },
+        {
+          "tool_id": "delegation_submit",
+          "kind": "python",
+          "path": "agent.team.dispatch.TeamDispatcher.submit",
+          "access": "READ",
+          "read_only": false,
+          "note": "委派本身会在分派层按 actor/subject 重新鉴权，不携带额外权限"
+        }
+      ],
+      "blocked_tools": [
+        {
+          "tool_id": "workflow_catalog_read",
+          "missing": "代码中没有已注册工作流的加载器；docs/multi-agent-system/2026-11-15/examples/workflows.json 只是设计示例，未被任何模块读取",
+          "blocks": "计划只能按服务端注入的 allowed_workflows 校验，不能由 Agent 查询目录"
+        }
+      ],
+      "permissions": {
+        "actions": [
+          "READ"
+        ],
+        "notes": "委派不构成额外权限：TeamDispatcher.submit 在落任务前按 docs/203 矩阵重新判定。"
+      },
+      "budget": {
+        "profile": "route",
+        "max_tokens": 8000,
+        "max_calls": 1,
+        "basis": "264 §9.1：复杂任务才规划，单次结构化输出；简单请求走确定性路由不调用。"
+      },
+      "failure": {
+        "on_failure": "fail",
+        "retry": 0,
+        "handoff_to": null,
+        "escalate_to": null,
+        "notes": "计划不合法最多一次受限修正；工具失败不重试；无工作流目录可查（见 blocked_tools）。"
+      },
+      "implementation_status": "coordinator",
+      "runtime": {
+        "kind": "model",
+        "model_calls": null
+      }
+    },
+    {
+      "agent_id": "content.research",
+      "group": "content",
+      "role_id_local": "research",
+      "display_name": "证据研究员",
+      "layer": "professional",
+      "department": "content",
+      "enabled": false,
+      "implementation_status": "built",
+      "source_config": "ai_service/agent/team/roles/content/configs/research.json",
+      "runtime": {
+        "kind": "model",
+        "model_calls": null
+      },
+      "catalog_role": null,
+      "output_type": "evidence_package",
+      "responsibility": "在 W3 文章链内把主题转成可定位的本地与文献证据包、引用槽与论断台账；不编造定位、不批准来源、不代替核查。",
+      "can": [
+        "按主题取本地知识库并预处理为文章可用证据",
+        "在允许来源内检索文献并核对 PMID",
+        "生成证据包、引用槽与 claim ledger",
+        "列出缺口与被排除来源"
+      ],
+      "cannot": [
+        "编造页码、段落锚点或作者",
+        "把题录摘要当成原文证据",
+        "修改来源批准状态或等级",
+        "跳过核查直接进入写作"
+      ],
+      "workflow_bindings": [
+        "W3"
+      ],
+      "binding_status": "ruled",
+      "adapter_only_inputs": [
+        {
+          "field": "planning",
+          "detail": "适配器用它控制是否补核心证据（默认 True），config 未声明；属可选行为开关，不改变必填契约。"
+        },
+        {
+          "field": "pack_dir",
+          "detail": "证据包落盘目录的可选覆盖：适配器按 inputs.get(\"pack_dir\") or pipeline.OUTPUT_DIR 取默认值，config 未声明；属可选行为开关，不改变必填契约。"
+        }
+      ],
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "topic",
+          "group"
+        ],
+        "properties": {
+          "topic": {
+            "type": "string",
+            "required": true
+          },
+          "group": {
+            "type": "any",
+            "required": true
+          },
+          "persona": {
+            "type": "any"
+          },
+          "keywords": {
+            "type": "any"
+          },
+          "top_n": {
+            "type": "any"
+          },
+          "max_results_per_keyword": {
+            "type": "any"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "evidence_cards",
+          "web_materials",
+          "citation_slots",
+          "claim_ledger",
+          "gaps",
+          "excluded_sources"
+        ],
+        "properties": {
+          "evidence_cards": {
+            "type": "array",
+            "required": true
+          },
+          "web_materials": {
+            "type": "any",
+            "required": true
+          },
+          "citation_slots": {
+            "type": "array",
+            "required": true
+          },
+          "claim_ledger": {
+            "type": "object",
+            "required": true
+          },
+          "gaps": {
+            "type": "array",
+            "required": true
+          },
+          "excluded_sources": {
+            "type": "any",
+            "required": true
+          }
+        }
+      },
+      "adapter": {
+        "module": "agent.team.roles.content.adapters.research",
+        "entry": "run"
+      },
+      "adapter_binding": {
+        "adapter_entry": "agent.team.roles.content.adapters.research.run",
+        "accepts": {
+          "inputs": "object",
+          "ctx": "object"
+        },
+        "envelope": true,
+        "unverifiable_outputs": [
+          "inputs 内部字段由适配器逐项 .get 读取，静态比对见校验器 adapter_field_reads",
+          "outputs 的 dict 键在分支中构造，静态只核对声明集合，不核对运行时必现"
+        ]
+      },
+      "tools": [
+        {
+          "tool_id": "knowledge_search_for_purpose",
+          "kind": "python",
+          "path": "pipeline_v32.retrieve_from_kb",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "kb_preprocess",
+          "kind": "python",
+          "path": "pipeline_v32.gate3_kb_preprocess",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "topic_filter_local",
+          "kind": "python",
+          "path": "services.article_materials.filter_for_article",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "keyword_resolve",
+          "kind": "python",
+          "path": "pipeline_v32.resolve_pubmed_keywords",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "allowlisted_literature_read",
+          "kind": "python",
+          "path": "pipeline_v32.search_literature_online",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "topic_filter_web",
+          "kind": "python",
+          "path": "pipeline_v32.gate2_topic_filter",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "core_evidence_supplement",
+          "kind": "python",
+          "path": "pipeline_v32.supplement_core_evidence",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "evidence_pack_build",
+          "kind": "python",
+          "path": "services.article_materials.build_evidence_pack",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "citation_slot_build",
+          "kind": "python",
+          "path": "pipeline_v32.build_citation_slots",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "claim_ledger_build",
+          "kind": "python",
+          "path": "pipeline_v32.build_claim_ledger",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        }
+      ],
+      "blocked_tools": [],
+      "permissions": {
+        "actions": [
+          "READ"
+        ],
+        "notes": "取各组 config 的 action 原值；governance 只读，content.writing 为 WRITE。"
+      },
+      "budget": {
+        "profile": "extract",
+        "max_tokens": 24000,
+        "max_calls": 6,
+        "basis": "取各组 config 的 budget 原值（source_config），未二次调整。"
+      },
+      "failure": {
+        "on_failure": "stop",
+        "retry": 0,
+        "handoff_to": null,
+        "escalate_to": null,
+        "notes": "按各组 config 原值；stop 不得伪装成 partial，partial 必须把缺口写进输出。"
+      }
+    },
+    {
+      "agent_id": "content.verification",
+      "group": "content",
+      "role_id_local": "verification",
+      "display_name": "证据核查员",
+      "layer": "professional",
+      "department": "content",
+      "enabled": false,
+      "implementation_status": "built",
+      "source_config": "ai_service/agent/team/roles/content/configs/verification.json",
+      "runtime": {
+        "kind": "model",
+        "model_calls": null
+      },
+      "catalog_role": null,
+      "output_type": "review_report",
+      "responsibility": "对文章草稿做论断绑定与证据核查并给出阻断项；不修改草稿求通过、不代替专业签字。",
+      "can": [
+        "把论断绑定到来源与 locator",
+        "统计覆盖与硬失败项",
+        "输出 review packet"
+      ],
+      "cannot": [
+        "改证据或草稿让核查通过",
+        "代替真实专业签字",
+        "把无阻断当成已批准"
+      ],
+      "workflow_bindings": [
+        "W3"
+      ],
+      "binding_status": "ruled",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "article",
+          "evidence_records"
+        ],
+        "properties": {
+          "article": {
+            "type": "any",
+            "required": true
+          },
+          "evidence_records": {
+            "type": "array",
+            "required": true
+          },
+          "claim_ledger": {
+            "type": "object"
+          },
+          "research": {
+            "type": "any"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "claim_reviews",
+          "blockers",
+          "counts",
+          "coverage",
+          "hard_fail",
+          "review_packet"
+        ],
+        "properties": {
+          "claim_reviews": {
+            "type": "any",
+            "required": true
+          },
+          "blockers": {
+            "type": "any",
+            "required": true
+          },
+          "counts": {
+            "type": "any",
+            "required": true
+          },
+          "coverage": {
+            "type": "object",
+            "required": true
+          },
+          "hard_fail": {
+            "type": "any",
+            "required": true
+          },
+          "review_packet": {
+            "type": "any",
+            "required": true
+          }
+        }
+      },
+      "adapter": {
+        "module": "agent.team.roles.content.adapters.verification",
+        "entry": "run"
+      },
+      "adapter_binding": {
+        "adapter_entry": "agent.team.roles.content.adapters.verification.run",
+        "accepts": {
+          "inputs": "object",
+          "ctx": "object"
+        },
+        "envelope": true,
+        "unverifiable_outputs": [
+          "inputs 内部字段由适配器逐项 .get 读取，静态比对见校验器 adapter_field_reads",
+          "outputs 的 dict 键在分支中构造，静态只核对声明集合，不核对运行时必现"
+        ]
+      },
+      "tools": [
+        {
+          "tool_id": "claim_validator",
+          "kind": "python",
+          "path": "services.article_claim_binding.bind_article_claims",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        }
+      ],
+      "blocked_tools": [],
+      "permissions": {
+        "actions": [
+          "READ"
+        ],
+        "notes": "取各组 config 的 action 原值；governance 只读，content.writing 为 WRITE。"
+      },
+      "budget": {
+        "profile": "verify",
+        "max_tokens": 32000,
+        "max_calls": 6,
+        "basis": "取各组 config 的 budget 原值（source_config），未二次调整。"
+      },
+      "failure": {
+        "on_failure": "stop",
+        "retry": 0,
+        "handoff_to": null,
+        "escalate_to": null,
+        "notes": "按各组 config 原值；stop 不得伪装成 partial，partial 必须把缺口写进输出。"
+      }
+    },
+    {
+      "agent_id": "content.writing",
+      "group": "content",
+      "role_id_local": "writing",
+      "display_name": "科普编辑",
+      "layer": "professional",
+      "department": "content",
+      "enabled": false,
+      "implementation_status": "built",
+      "source_config": "ai_service/agent/team/roles/content/configs/writing.json",
+      "runtime": {
+        "kind": "model",
+        "model_calls": null
+      },
+      "catalog_role": null,
+      "output_type": "article_draft",
+      "responsibility": "在 W3 证据包与引用槽内生成文章母稿并做自检；不引入证据外数字文献、不宣布专业通过。",
+      "can": [
+        "调用既有文章流水线生成母稿",
+        "按证据包补引用与图表块",
+        "返回校验摘要与证据对齐信息"
+      ],
+      "cannot": [
+        "引入证据包之外的数字或文献",
+        "修改来源等级或批准状态",
+        "把草稿标成已通过专业审核",
+        "跳过 verification 直接发布"
+      ],
+      "workflow_bindings": [
+        "W3"
+      ],
+      "binding_status": "ruled",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "topic",
+          "group"
+        ],
+        "properties": {
+          "topic": {
+            "type": "string",
+            "required": true
+          },
+          "group": {
+            "type": "any",
+            "required": true
+          },
+          "persona": {
+            "type": "any"
+          },
+          "keywords": {
+            "type": "any"
+          },
+          "correction_feedback": {
+            "type": "any"
+          },
+          "food_dataset": {
+            "type": "any"
+          },
+          "planning": {
+            "type": "any"
+          },
+          "research": {
+            "type": "any"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "article",
+          "validation_summary",
+          "citation_slots",
+          "evidence_counts",
+          "claim_binding_summary",
+          "evidence_alignment"
+        ],
+        "properties": {
+          "article": {
+            "type": "any",
+            "required": true
+          },
+          "validation_summary": {
+            "type": "any",
+            "required": true
+          },
+          "citation_slots": {
+            "type": "array",
+            "required": true
+          },
+          "evidence_counts": {
+            "type": "any",
+            "required": true
+          },
+          "claim_binding_summary": {
+            "type": "any",
+            "required": true
+          },
+          "evidence_alignment": {
+            "type": "any",
+            "required": true
+          }
+        }
+      },
+      "adapter": {
+        "module": "agent.team.roles.content.adapters.writing",
+        "entry": "run"
+      },
+      "adapter_binding": {
+        "adapter_entry": "agent.team.roles.content.adapters.writing.run",
+        "accepts": {
+          "inputs": "object",
+          "ctx": "object"
+        },
+        "envelope": true,
+        "unverifiable_outputs": [
+          "inputs 内部字段由适配器逐项 .get 读取，静态比对见校验器 adapter_field_reads",
+          "outputs 的 dict 键在分支中构造，静态只核对声明集合，不核对运行时必现"
+        ]
+      },
+      "tools": [
+        {
+          "tool_id": "mother_draft_generate",
+          "kind": "python",
+          "path": "pipeline_v32.run_pipeline",
+          "access": "WRITE",
+          "effect": "artifact",
+          "effect_evidence": "只写 pipeline_v32 的 OUTPUT_DIR/<run>/checkpoint 与 <group>_v32_pipeline.txt；不写正式库、不调用发布接口，发布由 verification 门禁 + 人工 review 决定。",
+          "purpose": null,
+          "read_only": false
+        }
+      ],
+      "blocked_tools": [],
+      "permissions": {
+        "actions": [
+          "WRITE"
+        ],
+        "notes": "取各组 config 的 action 原值；governance 只读，content.writing 为 WRITE。"
+      },
+      "human_gate": {
+        "required": false,
+        "write_effect": "artifact",
+        "publication_gate": "verification+review",
+        "reason": "mother_draft_generate 是产物落盘（本次 run 的 checkpoint/spool），不是业务发布；因此不要求每次内部文件写都人工批准，但发布必须经 verification 门禁与人工复核。"
+      },
+      "budget": {
+        "profile": "write",
+        "max_tokens": 160000,
+        "max_calls": 8,
+        "basis": "取各组 config 的 budget 原值（source_config），未二次调整。"
+      },
+      "failure": {
+        "on_failure": "stop",
+        "retry": 0,
+        "handoff_to": null,
+        "escalate_to": null,
+        "notes": "按各组 config 原值；stop 不得伪装成 partial，partial 必须把缺口写进输出。"
+      }
+    },
+    {
+      "agent_id": "retrieval.consult",
+      "group": "retrieval",
+      "role_id_local": "consult",
+      "display_name": "健康服务顾问",
+      "layer": "professional",
+      "department": "retrieval",
+      "enabled": false,
+      "implementation_status": "built",
+      "source_config": "ai_service/agent/team/roles/retrieval/configs/consult.json",
+      "runtime": {
+        "kind": "model",
+        "model_calls": null
+      },
+      "catalog_role": null,
+      "output_type": "grounded_answer_bundle",
+      "responsibility": "只基于用途允许的知识给出有出处的解释材料与适用边界；不读个人数据、不做诊断处方。",
+      "can": [
+        "按用途检索知识并过滤",
+        "输出引用、适用范围与限制",
+        "提出澄清问题"
+      ],
+      "cannot": [
+        "读取或推断个人健康数据",
+        "做诊断、处方或替代就医",
+        "使用未批准用途的来源"
+      ],
+      "workflow_bindings": [
+        "F01"
+      ],
+      "binding_status": "proposed",
+      "adapter_only_inputs": [
+        {
+          "field": "persona",
+          "detail": "population 的别名：适配器先取 population，缺失时回退 persona；config 只声明 population。"
+        },
+        {
+          "field": "handoff_request",
+          "detail": "上游联合检索的转交请求原样透传；config 未声明，属透传字段而非本角色职责输入。"
+        }
+      ],
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "properties": {
+          "question": {
+            "type": "string",
+            "required": true
+          },
+          "usage": {
+            "type": "string"
+          },
+          "population": {
+            "type": "any"
+          },
+          "top_k": {
+            "type": "any"
+          },
+          "doc_level": {
+            "type": "any"
+          },
+          "snapshot": {
+            "type": "object"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "answer",
+          "scope",
+          "applicable_population",
+          "limitations",
+          "execution_notice",
+          "clarification_questions",
+          "evidence_refs",
+          "retrieval_report"
+        ],
+        "properties": {
+          "answer": {
+            "type": "any",
+            "required": true
+          },
+          "scope": {
+            "type": "string",
+            "required": true
+          },
+          "applicable_population": {
+            "type": "any",
+            "required": true
+          },
+          "limitations": {
+            "type": "array",
+            "required": true
+          },
+          "execution_notice": {
+            "type": "any",
+            "required": true
+          },
+          "clarification_questions": {
+            "type": "array",
+            "required": true
+          },
+          "evidence_refs": {
+            "type": "any",
+            "required": true
+          },
+          "retrieval_report": {
+            "type": "any",
+            "required": true
+          }
+        }
+      },
+      "adapter": {
+        "module": "agent.team.roles.retrieval.adapters.consult",
+        "entry": "run"
+      },
+      "adapter_binding": {
+        "adapter_entry": "agent.team.roles.retrieval.adapters.consult.run",
+        "accepts": {
+          "inputs": "object",
+          "ctx": "object"
+        },
+        "envelope": true,
+        "unverifiable_outputs": [
+          "inputs 内部字段由适配器逐项 .get 读取，静态比对见校验器 adapter_field_reads",
+          "outputs 的 dict 键在分支中构造，静态只核对声明集合，不核对运行时必现"
+        ]
+      },
+      "tools": [
+        {
+          "tool_id": "knowledge_search_for_purpose",
+          "kind": "python",
+          "path": "services.retrieval_service.retrieve_knowledge",
+          "access": "READ",
+          "purpose": "knowledge_search_for_purpose",
+          "read_only": true
+        },
+        {
+          "tool_id": "knowledge_usage_gate",
+          "kind": "python",
+          "path": "services.knowledge_policy.filter_hits",
+          "access": "READ",
+          "purpose": "knowledge_search_for_purpose",
+          "read_only": true
+        },
+        {
+          "tool_id": "source_usage_resolve",
+          "kind": "python",
+          "path": "services.knowledge_policy.resolve_record",
+          "access": "READ",
+          "purpose": "knowledge_search_for_purpose",
+          "read_only": true
+        },
+        {
+          "tool_id": "retrieval_status",
+          "kind": "python",
+          "path": "services.retrieval_contract.decide_status",
+          "access": "READ",
+          "purpose": "knowledge_search_for_purpose",
+          "read_only": true
+        },
+        {
+          "tool_id": "retrieval_status_text",
+          "kind": "python",
+          "path": "services.retrieval_contract.status_message",
+          "access": "READ",
+          "purpose": "knowledge_search_for_purpose",
+          "read_only": true
+        },
+        {
+          "tool_id": "retrieval_degraded",
+          "kind": "python",
+          "path": "services.retrieval_contract.is_degraded",
+          "access": "READ",
+          "purpose": "knowledge_search_for_purpose",
+          "read_only": true
+        }
+      ],
+      "blocked_tools": [],
+      "permissions": {
+        "actions": [
+          "READ"
+        ],
+        "notes": "取各组 config 的 action 原值；governance 只读，content.writing 为 WRITE。"
+      },
+      "budget": {
+        "profile": "write",
+        "max_tokens": 8000,
+        "max_calls": 1,
+        "basis": "取各组 config 的 budget 原值（source_config），未二次调整。"
+      },
+      "failure": {
+        "on_failure": "stop",
+        "retry": 0,
+        "handoff_to": null,
+        "escalate_to": null,
+        "notes": "按各组 config 原值；stop 不得伪装成 partial，partial 必须把缺口写进输出。"
+      }
+    },
+    {
+      "agent_id": "retrieval.research",
+      "group": "retrieval",
+      "role_id_local": "research",
+      "display_name": "证据研究员",
+      "layer": "professional",
+      "department": "retrieval",
+      "enabled": false,
+      "implementation_status": "built",
+      "source_config": "ai_service/agent/team/roles/retrieval/configs/research.json",
+      "runtime": {
+        "kind": "model",
+        "model_calls": null
+      },
+      "catalog_role": null,
+      "output_type": "evidence_package",
+      "responsibility": "在 F06 与咨询链内按用途取现有允许证据、逐卡标注等级与可用用途、报告冲突与缺口；不生成文章、不批准来源。",
+      "can": [
+        "按 usage 过滤后检索知识卡",
+        "逐卡标注 source_tier 与可用用途",
+        "识别冲突并输出缺口",
+        "在允许时读取文献并核对 PMID"
+      ],
+      "cannot": [
+        "使用未批准用途的来源",
+        "编造 locator 或页码",
+        "修改 review_status 或 source_tier",
+        "把检索结果写成文章母稿"
+      ],
+      "workflow_bindings": [
+        "F06",
+        "consult"
+      ],
+      "binding_status": "ruled",
+      "adapter_only_inputs": [
+        {
+          "field": "group",
+          "detail": "population 的别名：适配器先取 population，缺失时回退 group；config 只声明 population。"
+        }
+      ],
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "properties": {
+          "question": {
+            "type": "string",
+            "required": true
+          },
+          "population": {
+            "type": "any"
+          },
+          "usage": {
+            "type": "string"
+          },
+          "top_k": {
+            "type": "any"
+          },
+          "doc_level": {
+            "type": "any"
+          },
+          "keywords": {
+            "type": "any"
+          },
+          "allow_literature": {
+            "type": "any"
+          },
+          "max_results_per_keyword": {
+            "type": "any"
+          },
+          "records": {
+            "type": "any"
+          },
+          "article": {
+            "type": "any"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "evidence_cards",
+          "claim_candidates",
+          "conflicts",
+          "gaps",
+          "excluded_sources",
+          "source_registry",
+          "literature",
+          "independence",
+          "retrieval_report"
+        ],
+        "properties": {
+          "evidence_cards": {
+            "type": "array",
+            "required": true
+          },
+          "claim_candidates": {
+            "type": "any",
+            "required": true
+          },
+          "conflicts": {
+            "type": "array",
+            "required": true
+          },
+          "gaps": {
+            "type": "array",
+            "required": true
+          },
+          "excluded_sources": {
+            "type": "any",
+            "required": true
+          },
+          "source_registry": {
+            "type": "object",
+            "required": true
+          },
+          "literature": {
+            "type": "any",
+            "required": true
+          },
+          "independence": {
+            "type": "any",
+            "required": true
+          },
+          "retrieval_report": {
+            "type": "any",
+            "required": true
+          }
+        }
+      },
+      "adapter": {
+        "module": "agent.team.roles.retrieval.adapters.research",
+        "entry": "run"
+      },
+      "adapter_binding": {
+        "adapter_entry": "agent.team.roles.retrieval.adapters.research.run",
+        "accepts": {
+          "inputs": "object",
+          "ctx": "object"
+        },
+        "envelope": true,
+        "unverifiable_outputs": [
+          "inputs 内部字段由适配器逐项 .get 读取，静态比对见校验器 adapter_field_reads",
+          "outputs 的 dict 键在分支中构造，静态只核对声明集合，不核对运行时必现"
+        ]
+      },
+      "tools": [
+        {
+          "tool_id": "knowledge_search_for_purpose",
+          "kind": "python",
+          "path": "services.retrieval_service.retrieve_knowledge",
+          "access": "READ",
+          "purpose": "knowledge_search_for_purpose",
+          "read_only": true
+        },
+        {
+          "tool_id": "knowledge_usage_gate",
+          "kind": "python",
+          "path": "services.knowledge_policy.filter_hits",
+          "access": "READ",
+          "purpose": "knowledge_search_for_purpose",
+          "read_only": true
+        },
+        {
+          "tool_id": "source_usage_resolve",
+          "kind": "python",
+          "path": "services.knowledge_policy.resolve_record",
+          "access": "READ",
+          "purpose": "knowledge_search_for_purpose",
+          "read_only": true
+        },
+        {
+          "tool_id": "source_artifact_registry",
+          "kind": "python",
+          "path": "services.article_claim_binding.build_source_registry",
+          "access": "READ",
+          "purpose": "source_artifact_read",
+          "read_only": true
+        },
+        {
+          "tool_id": "conflict_detect_local",
+          "kind": "python",
+          "path": "services.dispute_detect.DisputeDetector",
+          "access": "READ",
+          "purpose": "source_artifact_read",
+          "read_only": true
+        },
+        {
+          "tool_id": "allowlisted_literature_read",
+          "kind": "python",
+          "path": "pipeline_v32.search_literature_online",
+          "access": "READ",
+          "purpose": "allowlisted_literature_read",
+          "read_only": true
+        },
+        {
+          "tool_id": "pmid_verify",
+          "kind": "python",
+          "path": "pipeline_v32.verify_pmids_in_article",
+          "access": "READ",
+          "purpose": "allowlisted_literature_read",
+          "read_only": true
+        },
+        {
+          "tool_id": "retrieval_status",
+          "kind": "python",
+          "path": "services.retrieval_contract.decide_status",
+          "access": "READ",
+          "purpose": "knowledge_search_for_purpose",
+          "read_only": true
+        }
+      ],
+      "blocked_tools": [],
+      "permissions": {
+        "actions": [
+          "READ"
+        ],
+        "notes": "取各组 config 的 action 原值；governance 只读，content.writing 为 WRITE。"
+      },
+      "budget": {
+        "profile": "extract",
+        "max_tokens": 24000,
+        "max_calls": 4,
+        "basis": "取各组 config 的 budget 原值（source_config），未二次调整。"
+      },
+      "failure": {
+        "on_failure": "stop",
+        "retry": 0,
+        "handoff_to": null,
+        "escalate_to": null,
+        "notes": "按各组 config 原值；stop 不得伪装成 partial，partial 必须把缺口写进输出。"
+      }
+    },
+    {
+      "agent_id": "retrieval.knowledge",
+      "group": "retrieval",
+      "role_id_local": "knowledge",
+      "display_name": "知识资产专员",
+      "layer": "professional",
+      "department": "retrieval",
+      "enabled": false,
+      "implementation_status": "built",
+      "source_config": "ai_service/agent/team/roles/retrieval/configs/knowledge.json",
+      "runtime": {
+        "kind": "model",
+        "model_calls": null
+      },
+      "catalog_role": null,
+      "output_type": "candidate_package",
+      "responsibility": "整理来源候选、提取质量、索引与版本差异，形成待批包；不自动改正式知识、不按相似度合并。",
+      "can": [
+        "浏览与查看审核目录条目",
+        "读取导入批次报告与影子评测结果",
+        "扫描某来源变更对既有文章的影响面"
+      ],
+      "cannot": [
+        "改变任何 review_status 或来源等级",
+        "用相似度自动合并条目",
+        "把待批包当成已批准知识"
+      ],
+      "workflow_bindings": [],
+      "binding_status": null,
+      "input_schema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "page": {
+            "type": "any"
+          },
+          "size": {
+            "type": "any"
+          },
+          "q": {
+            "type": "any"
+          },
+          "status": {
+            "type": "any"
+          },
+          "kind": {
+            "type": "any"
+          },
+          "document_class": {
+            "type": "any"
+          },
+          "entry_id": {
+            "type": "any"
+          },
+          "targets": {
+            "type": "any"
+          },
+          "batch_db": {
+            "type": "any"
+          },
+          "batch_id": {
+            "type": "any"
+          },
+          "dataset_path": {
+            "type": "any"
+          },
+          "results": {
+            "type": "any"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "candidate_package",
+          "quality_findings",
+          "source_lineage",
+          "release_diff",
+          "approval_requirements",
+          "affected_refs",
+          "shadow_eval",
+          "scope"
+        ],
+        "properties": {
+          "candidate_package": {
+            "type": "any",
+            "required": true
+          },
+          "quality_findings": {
+            "type": "array",
+            "required": true
+          },
+          "source_lineage": {
+            "type": "any",
+            "required": true
+          },
+          "release_diff": {
+            "type": "any",
+            "required": true
+          },
+          "approval_requirements": {
+            "type": "any",
+            "required": true
+          },
+          "affected_refs": {
+            "type": "any",
+            "required": true
+          },
+          "shadow_eval": {
+            "type": "any",
+            "required": true
+          },
+          "scope": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      "adapter": {
+        "module": "agent.team.roles.retrieval.adapters.knowledge",
+        "entry": "run"
+      },
+      "adapter_binding": {
+        "adapter_entry": "agent.team.roles.retrieval.adapters.knowledge.run",
+        "accepts": {
+          "inputs": "object",
+          "ctx": "object"
+        },
+        "envelope": true,
+        "unverifiable_outputs": [
+          "inputs 内部字段由适配器逐项 .get 读取，静态比对见校验器 adapter_field_reads",
+          "outputs 的 dict 键在分支中构造，静态只核对声明集合，不核对运行时必现"
+        ]
+      },
+      "tools": [
+        {
+          "tool_id": "source_inventory_read",
+          "kind": "python",
+          "path": "services.knowledge_review_catalog.KnowledgeReviewCatalog",
+          "access": "READ",
+          "purpose": "source_inventory_read",
+          "read_only": true
+        },
+        {
+          "tool_id": "candidate_quality_read",
+          "kind": "python",
+          "path": "services.food_staging.batch_report",
+          "access": "READ",
+          "purpose": "candidate_quality_read",
+          "read_only": true
+        },
+        {
+          "tool_id": "shadow_eval_dataset_read",
+          "kind": "python",
+          "path": "eval.knowledge_gate.load_dataset",
+          "access": "READ",
+          "purpose": "shadow_eval_read",
+          "read_only": true
+        },
+        {
+          "tool_id": "shadow_eval_read",
+          "kind": "python",
+          "path": "eval.knowledge_gate.evaluate",
+          "access": "READ",
+          "purpose": "shadow_eval_read",
+          "read_only": true
+        },
+        {
+          "tool_id": "release_diff_preview",
+          "kind": "python",
+          "path": "services.knowledge_lifecycle.scan_article_impact",
+          "access": "READ",
+          "purpose": "release_diff_preview",
+          "read_only": true
+        },
+        {
+          "tool_id": "policy_read",
+          "kind": "python",
+          "path": "services.knowledge_policy.load_policy",
+          "access": "READ",
+          "purpose": "source_inventory_read",
+          "read_only": true
+        }
+      ],
+      "blocked_tools": [],
+      "permissions": {
+        "actions": [
+          "READ"
+        ],
+        "notes": "取各组 config 的 action 原值；governance 只读，content.writing 为 WRITE。"
+      },
+      "budget": {
+        "profile": "extract",
+        "max_tokens": 12000,
+        "max_calls": 2,
+        "basis": "取各组 config 的 budget 原值（source_config），未二次调整。"
+      },
+      "failure": {
+        "on_failure": "stop",
+        "retry": 0,
+        "handoff_to": null,
+        "escalate_to": null,
+        "notes": "按各组 config 原值；stop 不得伪装成 partial，partial 必须把缺口写进输出。"
+      }
+    },
+    {
+      "agent_id": "personal.consult",
+      "group": "personal",
+      "role_id_local": "consult",
+      "display_name": "健康服务顾问",
+      "layer": "professional",
+      "department": "数据与个人",
+      "enabled": false,
+      "implementation_status": "built",
+      "source_config": "ai_service/agent/team/roles/personal/configs/consult.json",
+      "runtime": {
+        "kind": "model",
+        "model_calls": null
+      },
+      "catalog_role": null,
+      "output_type": "answer_with_citations",
+      "responsibility": "基于本人授权只读数据与已批准知识回答；不猜数值、不做诊断处方、不写库。",
+      "can": [
+        "读取授权个人数据快照",
+        "结合已批准知识给出带出处回答",
+        "明确数据缺失与不可回答项"
+      ],
+      "cannot": [
+        "猜测缺失数值",
+        "跨 subject 读取数据",
+        "直接写入任何记录"
+      ],
+      "workflow_bindings": [
+        "F02"
+      ],
+      "binding_status": "proposed",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "properties": {
+          "question": {
+            "type": "string",
+            "required": true
+          },
+          "usage": {
+            "type": "string"
+          },
+          "target_crowd": {
+            "type": "string"
+          },
+          "top_k": {
+            "type": "any"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "answer_text",
+          "personal_data",
+          "citations",
+          "missing",
+          "non_diagnostic_notice"
+        ],
+        "properties": {
+          "answer_text": {
+            "type": "string",
+            "required": true
+          },
+          "personal_data": {
+            "type": "any",
+            "required": true
+          },
+          "citations": {
+            "type": "array",
+            "required": true
+          },
+          "missing": {
+            "type": "array",
+            "required": true
+          },
+          "non_diagnostic_notice": {
+            "type": "boolean",
+            "required": true
+          }
+        }
+      },
+      "adapter": {
+        "module": "agent.team.roles.personal.adapters.consult",
+        "entry": "run"
+      },
+      "adapter_binding": {
+        "adapter_entry": "agent.team.roles.personal.adapters.consult.run",
+        "accepts": {
+          "inputs": "object",
+          "ctx": "object"
+        },
+        "envelope": true,
+        "unverifiable_outputs": [
+          "inputs 内部字段由适配器逐项 .get 读取，静态比对见校验器 adapter_field_reads",
+          "outputs 的 dict 键在分支中构造，静态只核对声明集合，不核对运行时必现"
+        ]
+      },
+      "tools": [
+        {
+          "tool_id": "personal_data_context",
+          "kind": "python",
+          "path": "agent.data_tools.build_personal_data_context",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "render_answer",
+          "kind": "python",
+          "path": "agent.data_tools.render_answer",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "retrieve_knowledge",
+          "kind": "python",
+          "path": "services.retrieval_service.retrieve_knowledge",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "filter_hits",
+          "kind": "python",
+          "path": "services.knowledge_policy.filter_hits",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        }
+      ],
+      "blocked_tools": [],
+      "permissions": {
+        "actions": [
+          "READ"
+        ],
+        "notes": "取各组 config 的 action 原值；governance 只读，content.writing 为 WRITE。"
+      },
+      "budget": {
+        "profile": "extract",
+        "max_tokens": 6000,
+        "max_calls": 2,
+        "basis": "取各组 config 的 budget 原值（source_config），未二次调整。"
+      },
+      "failure": {
+        "on_failure": "handoff",
+        "retry": 0,
+        "handoff_to": "human",
+        "escalate_to": null,
+        "notes": "按各组 config 原值；stop 不得伪装成 partial，partial 必须把缺口写进输出。"
+      }
+    },
+    {
+      "agent_id": "personal.context",
+      "group": "personal",
+      "role_id_local": "context",
+      "display_name": "个人数据上下文专员",
+      "layer": "professional",
+      "department": "数据与个人",
+      "enabled": true,
+      "implementation_status": "built",
+      "source_config": "ai_service/agent/team/roles/personal/configs/context.json",
+      "runtime": {
+        "kind": "model",
+        "model_calls": null
+      },
+      "catalog_role": null,
+      "output_type": "context_manifest",
+      "responsibility": "整理事实来源、时效、冲突、缺失与约束，产出可引用的上下文清单；不把推断写成事实、不覆盖原始档案。",
+      "can": [
+        "读取授权快照、相关记忆与会话轮次",
+        "标注事实来源、时间与冲突",
+        "列出缺失项与不可用数据"
+      ],
+      "cannot": [
+        "修改档案或记忆",
+        "把模型推断写成事实",
+        "读取与本任务无关的 subject 数据"
+      ],
+      "workflow_bindings": [],
+      "binding_status": null,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "properties": {
+          "question": {
+            "type": "string",
+            "required": true
+          },
+          "memory_limit": {
+            "type": "any"
+          },
+          "usage": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "personal_data",
+          "context_envelope",
+          "conflicts",
+          "memories",
+          "missing"
+        ],
+        "properties": {
+          "personal_data": {
+            "type": "any",
+            "required": true
+          },
+          "context_envelope": {
+            "type": "any",
+            "required": true
+          },
+          "conflicts": {
+            "type": "array",
+            "required": true
+          },
+          "memories": {
+            "type": "array",
+            "required": true
+          },
+          "missing": {
+            "type": "array",
+            "required": true
+          }
+        }
+      },
+      "adapter": {
+        "module": "agent.team.roles.personal.adapters.context",
+        "entry": "run"
+      },
+      "adapter_binding": {
+        "adapter_entry": "agent.team.roles.personal.adapters.context.run",
+        "accepts": {
+          "inputs": "object",
+          "ctx": "object"
+        },
+        "envelope": true,
+        "unverifiable_outputs": [
+          "inputs 内部字段由适配器逐项 .get 读取，静态比对见校验器 adapter_field_reads",
+          "outputs 的 dict 键在分支中构造，静态只核对声明集合，不核对运行时必现"
+        ]
+      },
+      "tools": [
+        {
+          "tool_id": "resolve_query",
+          "kind": "python",
+          "path": "agent.data_tools.resolve_query",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "personal_data_context",
+          "kind": "python",
+          "path": "agent.data_tools.build_personal_data_context",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "user_profile",
+          "kind": "python",
+          "path": "agent.data_tools.user_profile",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "build_envelope",
+          "kind": "python",
+          "path": "context.trust.build_envelope",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "memory_active",
+          "kind": "python",
+          "path": "memory.store.MemoryStore.active_for",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "memory_blocks",
+          "kind": "python",
+          "path": "memory.store.MemoryStore.blocks_for",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "select_blocks",
+          "kind": "python",
+          "path": "memory.retrieval.select_blocks",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        }
+      ],
+      "blocked_tools": [],
+      "permissions": {
+        "actions": [
+          "READ"
+        ],
+        "notes": "取各组 config 的 action 原值；governance 只读，content.writing 为 WRITE。"
+      },
+      "budget": {
+        "profile": "extract",
+        "max_tokens": 8000,
+        "max_calls": 1,
+        "basis": "取各组 config 的 budget 原值（source_config），未二次调整。"
+      },
+      "failure": {
+        "on_failure": "stop",
+        "retry": 0,
+        "handoff_to": null,
+        "escalate_to": null,
+        "notes": "按各组 config 原值；stop 不得伪装成 partial，partial 必须把缺口写进输出。"
+      }
+    },
+    {
+      "agent_id": "personal.intake",
+      "group": "personal",
+      "role_id_local": "intake",
+      "display_name": "记录与写回提议专员",
+      "layer": "professional",
+      "department": "数据与个人",
+      "enabled": true,
+      "implementation_status": "built",
+      "source_config": "ai_service/agent/team/roles/personal/configs/intake.json",
+      "runtime": {
+        "kind": "model",
+        "model_calls": null
+      },
+      "catalog_role": null,
+      "output_type": "write_proposal",
+      "responsibility": "把饮食/运动自然语言解析成待确认候选，并给出份量与食物匹配的不确定性；无确认不写入、不默认选近似食物。",
+      "can": [
+        "检索食物目录并解析份量",
+        "生成结构化写入候选与歧义说明",
+        "在校验阶段整批拒绝不合格条目"
+      ],
+      "cannot": [
+        "未经用户确认写入任何记录",
+        "在多个近似食物中默认挑一个",
+        "自行计算营养总量替代营养服务"
+      ],
+      "workflow_bindings": [],
+      "binding_status": null,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "required": true
+          },
+          "preview_validate": {
+            "type": "any"
+          },
+          "check_catalog": {
+            "type": "any"
+          },
+          "usage": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "intent",
+          "proposed_actions",
+          "requires_confirmation",
+          "write_performed",
+          "idempotency",
+          "revision",
+          "constraints"
+        ],
+        "properties": {
+          "intent": {
+            "type": "any",
+            "required": true
+          },
+          "proposed_actions": {
+            "type": "any",
+            "required": true
+          },
+          "requires_confirmation": {
+            "type": "any",
+            "required": true
+          },
+          "write_performed": {
+            "type": "any",
+            "required": true
+          },
+          "idempotency": {
+            "type": "any",
+            "required": true
+          },
+          "revision": {
+            "type": "any",
+            "required": true
+          },
+          "constraints": {
+            "type": "any",
+            "required": true
+          }
+        }
+      },
+      "adapter": {
+        "module": "agent.team.roles.personal.adapters.intake",
+        "entry": "run"
+      },
+      "adapter_binding": {
+        "adapter_entry": "agent.team.roles.personal.adapters.intake.run",
+        "accepts": {
+          "inputs": "object",
+          "ctx": "object"
+        },
+        "envelope": true,
+        "unverifiable_outputs": [
+          "inputs 内部字段由适配器逐项 .get 读取，静态比对见校验器 adapter_field_reads",
+          "outputs 的 dict 键在分支中构造，静态只核对声明集合，不核对运行时必现"
+        ]
+      },
+      "tools": [
+        {
+          "tool_id": "detect_write_intent",
+          "kind": "python",
+          "path": "agent.write_intent.detect_write_intent",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "validate_diet_items",
+          "kind": "python",
+          "path": "agent.write_intent.validate_diet_items",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "foods",
+          "kind": "python",
+          "path": "agent.data_tools.foods",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "hard_constraints",
+          "kind": "python",
+          "path": "guardrails.hard_constraints.enforce_hard_constraints",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        }
+      ],
+      "blocked_tools": [],
+      "permissions": {
+        "actions": [
+          "READ"
+        ],
+        "notes": "取各组 config 的 action 原值；governance 只读，content.writing 为 WRITE。"
+      },
+      "budget": {
+        "profile": "extract",
+        "max_tokens": 8000,
+        "max_calls": 2,
+        "basis": "取各组 config 的 budget 原值（source_config），未二次调整。"
+      },
+      "failure": {
+        "on_failure": "stop",
+        "retry": 0,
+        "handoff_to": null,
+        "escalate_to": null,
+        "notes": "按各组 config 原值；stop 不得伪装成 partial，partial 必须把缺口写进输出。"
+      }
+    },
+    {
+      "agent_id": "personal.nutrition",
+      "group": "personal",
+      "role_id_local": "nutrition",
+      "display_name": "营养计算专员",
+      "layer": "professional",
+      "department": "数据与个人",
+      "enabled": true,
+      "implementation_status": "built",
+      "source_config": "ai_service/agent/team/roles/personal/configs/nutrition.json",
+      "runtime": {
+        "kind": "model",
+        "model_calls": null
+      },
+      "catalog_role": null,
+      "output_type": "nutrient_summary",
+      "responsibility": "调用确定性营养计算服务并解释快照、覆盖率与版本；不用模型算数、缺失不补零。",
+      "can": [
+        "汇总营养素并输出覆盖率",
+        "按性别年龄给出每日参考量并判定达标情况",
+        "解释缺失口径与不可精确求和的条目"
+      ],
+      "cannot": [
+        "用语言模型替代营养计算服务",
+        "把缺失营养素当 0",
+        "对口径不一致的食物强行求和"
+      ],
+      "workflow_bindings": [],
+      "binding_status": null,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "required": true
+          },
+          "keys": {
+            "type": "any"
+          },
+          "gender": {
+            "type": "string"
+          },
+          "age": {
+            "type": "integer"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "complete_day": {
+            "type": "boolean"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "nutrient_sum",
+          "reference_check",
+          "limits",
+          "missing"
+        ],
+        "properties": {
+          "nutrient_sum": {
+            "type": "object",
+            "required": true
+          },
+          "reference_check": {
+            "type": "object",
+            "required": true
+          },
+          "limits": {
+            "type": "any",
+            "required": true
+          },
+          "missing": {
+            "type": "array",
+            "required": true
+          }
+        }
+      },
+      "adapter": {
+        "module": "agent.team.roles.personal.adapters.nutrition",
+        "entry": "run"
+      },
+      "adapter_binding": {
+        "adapter_entry": "agent.team.roles.personal.adapters.nutrition.run",
+        "accepts": {
+          "inputs": "object",
+          "ctx": "object"
+        },
+        "envelope": true,
+        "unverifiable_outputs": [
+          "inputs 内部字段由适配器逐项 .get 读取，静态比对见校验器 adapter_field_reads",
+          "outputs 的 dict 键在分支中构造，静态只核对声明集合，不核对运行时必现"
+        ]
+      },
+      "tools": [
+        {
+          "tool_id": "sum_nutrients_with_coverage",
+          "kind": "python",
+          "path": "services.nutrition_calc.sum_nutrients_with_coverage",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "daily_limits",
+          "kind": "python",
+          "path": "services.nutrition_calc.daily_limits",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "check_intake",
+          "kind": "python",
+          "path": "services.nutrition_calc.check_intake",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "user_profile",
+          "kind": "python",
+          "path": "agent.data_tools.user_profile",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        }
+      ],
+      "blocked_tools": [],
+      "permissions": {
+        "actions": [
+          "READ"
+        ],
+        "notes": "取各组 config 的 action 原值；governance 只读，content.writing 为 WRITE。"
+      },
+      "budget": {
+        "profile": "extract",
+        "max_tokens": 5000,
+        "max_calls": 1,
+        "basis": "取各组 config 的 budget 原值（source_config），未二次调整。"
+      },
+      "failure": {
+        "on_failure": "stop",
+        "retry": 0,
+        "handoff_to": null,
+        "escalate_to": null,
+        "notes": "按各组 config 原值；stop 不得伪装成 partial，partial 必须把缺口写进输出。"
+      }
+    },
+    {
+      "agent_id": "personal.report",
+      "group": "personal",
+      "role_id_local": "report",
+      "display_name": "周报分析专员",
+      "layer": "professional",
+      "department": "数据与个人",
+      "enabled": false,
+      "implementation_status": "built",
+      "source_config": "ai_service/agent/team/roles/personal/configs/report.json",
+      "runtime": {
+        "kind": "model",
+        "model_calls": null
+      },
+      "catalog_role": null,
+      "output_type": "weekly_report",
+      "responsibility": "汇总固定时段内已记录数据、覆盖率与趋势；不用部分记录推断整个生活、不改写历史报告。",
+      "can": [
+        "构建固定窗口统计",
+        "解释覆盖率不足带来的限制",
+        "生成周报文本与趋势说明"
+      ],
+      "cannot": [
+        "用少量记录代表整周真实饮食运动",
+        "改写已发布的历史报告",
+        "把缺失数据补成 0"
+      ],
+      "workflow_bindings": [],
+      "binding_status": null,
+      "adapter_only_inputs": [
+        {
+          "field": "usage",
+          "detail": "知识用途标签（用于 used_purpose），config 只声明 days/allow_model；未声明时按 user_self_review 处理。"
+        }
+      ],
+      "input_schema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "days": {
+            "type": "any"
+          },
+          "allow_model": {
+            "type": "any"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "weekly_stats",
+          "coverage",
+          "data_quality",
+          "report",
+          "missing"
+        ],
+        "properties": {
+          "weekly_stats": {
+            "type": "any",
+            "required": true
+          },
+          "coverage": {
+            "type": "object",
+            "required": true
+          },
+          "data_quality": {
+            "type": "any",
+            "required": true
+          },
+          "report": {
+            "type": "object",
+            "required": true
+          },
+          "missing": {
+            "type": "array",
+            "required": true
+          }
+        }
+      },
+      "adapter": {
+        "module": "agent.team.roles.personal.adapters.report",
+        "entry": "run"
+      },
+      "adapter_binding": {
+        "adapter_entry": "agent.team.roles.personal.adapters.report.run",
+        "accepts": {
+          "inputs": "object",
+          "ctx": "object"
+        },
+        "envelope": true,
+        "unverifiable_outputs": [
+          "inputs 内部字段由适配器逐项 .get 读取，静态比对见校验器 adapter_field_reads",
+          "outputs 的 dict 键在分支中构造，静态只核对声明集合，不核对运行时必现"
+        ]
+      },
+      "tools": [
+        {
+          "tool_id": "build_weekly_stats",
+          "kind": "python",
+          "path": "agent.weekly_stats.build_weekly_stats",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "weekly_report_generate",
+          "kind": "python",
+          "path": "agent.weekly_report.WeeklyReportSummaryAgent.generate",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "user_profile",
+          "kind": "python",
+          "path": "agent.data_tools.user_profile",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        }
+      ],
+      "blocked_tools": [],
+      "permissions": {
+        "actions": [
+          "READ"
+        ],
+        "notes": "取各组 config 的 action 原值；governance 只读，content.writing 为 WRITE。"
+      },
+      "budget": {
+        "profile": "extract",
+        "max_tokens": 6000,
+        "max_calls": 1,
+        "basis": "取各组 config 的 budget 原值（source_config），未二次调整。"
+      },
+      "failure": {
+        "on_failure": "stop",
+        "retry": 0,
+        "handoff_to": null,
+        "escalate_to": null,
+        "notes": "按各组 config 原值；stop 不得伪装成 partial，partial 必须把缺口写进输出。"
+      }
+    },
+    {
+      "agent_id": "personal.memory",
+      "group": "personal",
+      "role_id_local": "memory",
+      "display_name": "事实与记忆管家",
+      "layer": "professional",
+      "department": "数据与个人",
+      "enabled": false,
+      "implementation_status": "built",
+      "source_config": "ai_service/agent/team/roles/personal/configs/memory.json",
+      "runtime": {
+        "kind": "model",
+        "model_calls": null
+      },
+      "catalog_role": null,
+      "output_type": "memory_ledger",
+      "responsibility": "查看相关记忆、提出更正/删除候选并说明影响范围；不高风险自动确诊、不让被删事实复活。",
+      "can": [
+        "读取本人相关记忆与记忆块",
+        "抽取候选记忆并标注来源",
+        "提出更正/删除候选与影响说明"
+      ],
+      "cannot": [
+        "自动写入或删除记忆",
+        "复活已删除/已过期事实",
+        "把高风险健康判断自动固化为事实"
+      ],
+      "workflow_bindings": [],
+      "binding_status": null,
+      "adapter_only_inputs": [
+        {
+          "field": "usage",
+          "detail": "知识用途标签（用于 used_purpose），config 只声明 kind/limit/question/text；未声明时按 memory_management 处理。"
+        }
+      ],
+      "input_schema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "kind": {
+            "type": "any"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "question": {
+            "type": "string"
+          },
+          "text": {
+            "type": "any"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "memories",
+          "memory_blocks",
+          "stats",
+          "hard_constraints",
+          "candidates",
+          "revocations"
+        ],
+        "properties": {
+          "memories": {
+            "type": "array",
+            "required": true
+          },
+          "memory_blocks": {
+            "type": "any",
+            "required": true
+          },
+          "stats": {
+            "type": "any",
+            "required": true
+          },
+          "hard_constraints": {
+            "type": "any",
+            "required": true
+          },
+          "candidates": {
+            "type": "any",
+            "required": true
+          },
+          "revocations": {
+            "type": "any",
+            "required": true
+          }
+        }
+      },
+      "adapter": {
+        "module": "agent.team.roles.personal.adapters.memory",
+        "entry": "run"
+      },
+      "adapter_binding": {
+        "adapter_entry": "agent.team.roles.personal.adapters.memory.run",
+        "accepts": {
+          "inputs": "object",
+          "ctx": "object"
+        },
+        "envelope": true,
+        "unverifiable_outputs": [
+          "inputs 内部字段由适配器逐项 .get 读取，静态比对见校验器 adapter_field_reads",
+          "outputs 的 dict 键在分支中构造，静态只核对声明集合，不核对运行时必现"
+        ]
+      },
+      "tools": [
+        {
+          "tool_id": "memory_list",
+          "kind": "python",
+          "path": "memory.store.MemoryStore.list",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "memory_active",
+          "kind": "python",
+          "path": "memory.store.MemoryStore.active_for",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "memory_stats",
+          "kind": "python",
+          "path": "memory.store.MemoryStore.stats",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "memory_blocks",
+          "kind": "python",
+          "path": "memory.store.MemoryStore.blocks_for",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "select_blocks",
+          "kind": "python",
+          "path": "memory.retrieval.select_blocks",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "extract",
+          "kind": "python",
+          "path": "memory.extractor.extract",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "detect_revocations",
+          "kind": "python",
+          "path": "memory.extractor.detect_revocations",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "hard_constraints",
+          "kind": "python",
+          "path": "guardrails.hard_constraints.load_hard_constraints",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        }
+      ],
+      "blocked_tools": [],
+      "permissions": {
+        "actions": [
+          "READ"
+        ],
+        "notes": "取各组 config 的 action 原值；governance 只读，content.writing 为 WRITE。"
+      },
+      "budget": {
+        "profile": "extract",
+        "max_tokens": 5000,
+        "max_calls": 1,
+        "basis": "取各组 config 的 budget 原值（source_config），未二次调整。"
+      },
+      "failure": {
+        "on_failure": "stop",
+        "retry": 0,
+        "handoff_to": null,
+        "escalate_to": null,
+        "notes": "按各组 config 原值；stop 不得伪装成 partial，partial 必须把缺口写进输出。"
+      }
+    },
+    {
+      "agent_id": "governance.budget_ledger",
+      "group": "governance",
+      "role_id_local": "budget_ledger",
+      "display_name": "预算与台账审计员",
+      "layer": "professional",
+      "department": "governance",
+      "enabled": false,
+      "implementation_status": "built",
+      "source_config": "ai_service/agent/team/roles/governance/configs/budget_ledger.json",
+      "runtime": {
+        "kind": "deterministic",
+        "model_calls": 0
+      },
+      "catalog_role": "ops",
+      "output_type": "budget_report",
+      "responsibility": "只读汇总任务预扣、日额度与成本口径并标缺口；不写账本、不改任务预算。",
+      "can": [
+        "读取日额度快照",
+        "读取任务预算快照与任务列表",
+        "标注口径未知或缺口"
+      ],
+      "cannot": [
+        "开任务、预扣、结算或放弃任务",
+        "修改任何账本状态",
+        "给出未经核对的金额结论"
+      ],
+      "workflow_bindings": [],
+      "binding_status": null,
+      "input_schema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "day": {
+            "type": "any"
+          },
+          "account_group": {
+            "type": "any"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "daily",
+          "tasks",
+          "gaps",
+          "limits",
+          "publication_allowed"
+        ],
+        "properties": {
+          "daily": {
+            "type": "any",
+            "required": true
+          },
+          "tasks": {
+            "type": "any",
+            "required": true
+          },
+          "gaps": {
+            "type": "array",
+            "required": true
+          },
+          "limits": {
+            "type": "any",
+            "required": true
+          },
+          "publication_allowed": {
+            "type": "boolean",
+            "required": true
+          }
+        }
+      },
+      "adapter": {
+        "module": "agent.team.roles.governance.adapters.budget_ledger",
+        "entry": "run"
+      },
+      "adapter_binding": {
+        "adapter_entry": "agent.team.roles.governance.adapters.budget_ledger.run",
+        "accepts": {
+          "inputs": "object",
+          "ctx": "object"
+        },
+        "envelope": true,
+        "unverifiable_outputs": [
+          "inputs 内部字段由适配器逐项 .get 读取，静态比对见校验器 adapter_field_reads",
+          "outputs 的 dict 键在分支中构造，静态只核对声明集合，不核对运行时必现"
+        ]
+      },
+      "tools": [
+        {
+          "tool_id": "budget_daily_snapshot",
+          "kind": "python",
+          "path": "agent.team.budget_ledger.TaskBudgetLedger.daily_snapshot",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "budget_list_tasks",
+          "kind": "python",
+          "path": "agent.team.budget_ledger.TaskBudgetLedger.list_tasks",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "budget_task_snapshot",
+          "kind": "python",
+          "path": "agent.team.budget_ledger.TaskBudgetLedger.snapshot",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        }
+      ],
+      "blocked_tools": [
+        {
+          "tool_id": "agent.team.budget_ledger.TaskBudgetLedger.open_task",
+          "reason": "写任务预算，属于任务启动方"
+        },
+        {
+          "tool_id": "agent.team.budget_ledger.TaskBudgetLedger.reserve",
+          "reason": "写预扣，属于执行器"
+        },
+        {
+          "tool_id": "agent.team.budget_ledger.TaskBudgetLedger.settle",
+          "reason": "写结算，属于执行器"
+        },
+        {
+          "tool_id": "agent.team.budget_ledger.TaskBudgetLedger.abandon_dead_owners",
+          "reason": "改账本状态，属于运维人工动作"
+        }
+      ],
+      "permissions": {
+        "actions": [
+          "READ"
+        ],
+        "notes": "取各组 config 的 action 原值；governance 只读，content.writing 为 WRITE。"
+      },
+      "budget": {
+        "profile": "deterministic",
+        "max_tokens": 1000,
+        "max_calls": 1,
+        "basis": "确定性只读汇总，不调用模型；上限仅用于账本预扣与失败结算，避免零上限任务被领取"
+      },
+      "failure": {
+        "on_failure": "partial",
+        "retry": 0,
+        "handoff_to": null,
+        "escalate_to": "chief",
+        "notes": "按各组 config 原值；stop 不得伪装成 partial，partial 必须把缺口写进输出。"
+      },
+      "human_gate": {
+        "required": false,
+        "reason": "只读汇总，不产生审批或发布动作；金额口径未知时如实标缺口"
+      }
+    },
+    {
+      "agent_id": "governance.audit_trace",
+      "group": "governance",
+      "role_id_local": "audit_trace",
+      "display_name": "审计与留痕专员",
+      "layer": "professional",
+      "department": "governance",
+      "enabled": false,
+      "implementation_status": "built",
+      "source_config": "ai_service/agent/team/roles/governance/configs/audit_trace.json",
+      "runtime": {
+        "kind": "deterministic",
+        "model_calls": 0
+      },
+      "catalog_role": "ops",
+      "output_type": "audit_report",
+      "responsibility": "只读汇总 trace、代际任务与后台任务的留痕并强制脱敏；不删除日志、不改任务状态。",
+      "can": [
+        "读取 trace 统计与最近记录",
+        "读取任务列表与异常",
+        "按白名单标量输出脱敏审计件"
+      ],
+      "cannot": [
+        "记录或删除 trace",
+        "认领或修改任务状态",
+        "输出未脱敏的用户原文"
+      ],
+      "workflow_bindings": [],
+      "binding_status": null,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "window_hours"
+        ],
+        "properties": {
+          "window_hours": {
+            "type": "integer",
+            "required": true
+          },
+          "limit": {
+            "type": "integer"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "stats",
+          "recent",
+          "generation_tasks",
+          "background_tasks",
+          "anomalies",
+          "redaction",
+          "publication_allowed"
+        ],
+        "properties": {
+          "stats": {
+            "type": "any",
+            "required": true
+          },
+          "recent": {
+            "type": "any",
+            "required": true
+          },
+          "generation_tasks": {
+            "type": "any",
+            "required": true
+          },
+          "background_tasks": {
+            "type": "any",
+            "required": true
+          },
+          "anomalies": {
+            "type": "any",
+            "required": true
+          },
+          "redaction": {
+            "type": "any",
+            "required": true
+          },
+          "publication_allowed": {
+            "type": "boolean",
+            "required": true
+          }
+        }
+      },
+      "adapter": {
+        "module": "agent.team.roles.governance.adapters.audit_trace",
+        "entry": "run"
+      },
+      "adapter_binding": {
+        "adapter_entry": "agent.team.roles.governance.adapters.audit_trace.run",
+        "accepts": {
+          "inputs": "object",
+          "ctx": "object"
+        },
+        "envelope": true,
+        "unverifiable_outputs": [
+          "inputs 内部字段由适配器逐项 .get 读取，静态比对见校验器 adapter_field_reads",
+          "outputs 的 dict 键在分支中构造，静态只核对声明集合，不核对运行时必现"
+        ]
+      },
+      "tools": [
+        {
+          "tool_id": "trace_stats",
+          "kind": "python",
+          "path": "observability.trace.TraceStore.stats",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "trace_recent",
+          "kind": "python",
+          "path": "observability.trace.TraceStore.recent",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "generation_task_list",
+          "kind": "python",
+          "path": "services.generation_tasks.GenerationTaskStore.list_recent",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "background_task_list",
+          "kind": "python",
+          "path": "tasks.background_store.BackgroundTaskStore.list_recent",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        }
+      ],
+      "blocked_tools": [
+        {
+          "tool_id": "observability.trace.TraceStore.record",
+          "reason": "写 trace，属于请求处理路径"
+        },
+        {
+          "tool_id": "services.generation_tasks.GenerationTaskStore.claim",
+          "reason": "抢任务与改状态，属于执行器"
+        }
+      ],
+      "permissions": {
+        "actions": [
+          "READ"
+        ],
+        "notes": "取各组 config 的 action 原值；governance 只读，content.writing 为 WRITE。"
+      },
+      "budget": {
+        "profile": "deterministic",
+        "max_tokens": 1500,
+        "max_calls": 1,
+        "basis": "确定性只读汇总，不调用模型；上限仅用于账本预扣与失败结算"
+      },
+      "failure": {
+        "on_failure": "partial",
+        "retry": 0,
+        "handoff_to": null,
+        "escalate_to": "chief",
+        "notes": "按各组 config 原值；stop 不得伪装成 partial，partial 必须把缺口写进输出。"
+      },
+      "human_gate": {
+        "required": false,
+        "reason": "只读留痕汇总，不删除日志、不改任务状态；异常只报告不处置"
+      }
+    },
+    {
+      "agent_id": "governance.release_gate",
+      "group": "governance",
+      "role_id_local": "release_gate",
+      "display_name": "审核发布闸门核验员",
+      "layer": "professional",
+      "department": "governance",
+      "enabled": false,
+      "implementation_status": "built",
+      "source_config": "ai_service/agent/team/roles/governance/configs/release_gate.json",
+      "runtime": {
+        "kind": "deterministic",
+        "model_calls": 0
+      },
+      "catalog_role": "ops",
+      "output_type": "release_gate_report",
+      "responsibility": "只读核对发布前置条件（哈希、评测证据、人工批准记录）并输出是否可供人工动作；不批准、不发布。",
+      "can": [
+        "读取 prompt 请求、评测证据与人工批准记录",
+        "读取候选预审与评测锁",
+        "核验知识文件审批状态"
+      ],
+      "cannot": [
+        "执行 approve/apply/publish",
+        "调用 kb_approval.decide",
+        "把 ready_for_human_action 当成已发布"
+      ],
+      "workflow_bindings": [],
+      "binding_status": null,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "target_kind"
+        ],
+        "properties": {
+          "target_kind": {
+            "type": "any",
+            "required": true
+          },
+          "request_id": {
+            "type": "any"
+          },
+          "candidate_id": {
+            "type": "any"
+          },
+          "registry": {
+            "type": "any"
+          },
+          "file_name": {
+            "type": "any"
+          },
+          "article_id": {
+            "type": "any"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "target_kind",
+          "target",
+          "blocking",
+          "checks",
+          "ready_for_human_action",
+          "human_action_required",
+          "publication_allowed"
+        ],
+        "properties": {
+          "target_kind": {
+            "type": "any",
+            "required": true
+          },
+          "target": {
+            "type": "any",
+            "required": true
+          },
+          "blocking": {
+            "type": "any",
+            "required": true
+          },
+          "checks": {
+            "type": "any",
+            "required": true
+          },
+          "ready_for_human_action": {
+            "type": "any",
+            "required": true
+          },
+          "human_action_required": {
+            "type": "any",
+            "required": true
+          },
+          "publication_allowed": {
+            "type": "boolean",
+            "required": true
+          }
+        }
+      },
+      "adapter": {
+        "module": "agent.team.roles.governance.adapters.release_gate",
+        "entry": "run"
+      },
+      "adapter_binding": {
+        "adapter_entry": "agent.team.roles.governance.adapters.release_gate.run",
+        "accepts": {
+          "inputs": "object",
+          "ctx": "object"
+        },
+        "envelope": true,
+        "unverifiable_outputs": [
+          "inputs 内部字段由适配器逐项 .get 读取，静态比对见校验器 adapter_field_reads",
+          "outputs 的 dict 键在分支中构造，静态只核对声明集合，不核对运行时必现"
+        ]
+      },
+      "tools": [
+        {
+          "tool_id": "prompt_request_load",
+          "kind": "python",
+          "path": "generations.prompt_control.load_request",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "prompt_eval_evidence",
+          "kind": "python",
+          "path": "generations.prompt_control.eval_evidence_for",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "prompt_human_approval",
+          "kind": "python",
+          "path": "generations.prompt_control.human_approval_for",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "candidate_load",
+          "kind": "python",
+          "path": "optimization.candidates.CandidateStore.load",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "candidate_precheck",
+          "kind": "python",
+          "path": "optimization.approval.latest_precheck",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "candidate_human_approval",
+          "kind": "python",
+          "path": "optimization.approval.human_approval_for",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "ledger_read_json",
+          "kind": "python",
+          "path": "optimization.ledger.Ledger.read_json",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "eval_suite_lock",
+          "kind": "python",
+          "path": "eval.self_optimization.evaluation.verify_lock",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "kb_approval_status",
+          "kind": "python",
+          "path": "scripts.kb_approval.status",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "kb_approval_files",
+          "kind": "python",
+          "path": "scripts.kb_approval.list_files",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        }
+      ],
+      "blocked_tools": [
+        {
+          "tool_id": "generations.prompt_control.approve_override",
+          "reason": "人工批准入口，Agent 不得调用"
+        },
+        {
+          "tool_id": "generations.prompt_control.apply_override",
+          "reason": "唯一写覆盖文件入口，必须人工执行"
+        },
+        {
+          "tool_id": "generations.prompt_control.rollback_override",
+          "reason": "回退覆盖必须人工执行"
+        },
+        {
+          "tool_id": "scripts.kb_approval.decide",
+          "reason": "按文件审批写入，必须由真实审批人执行"
+        },
+        {
+          "tool_id": "optimization.approval.approve",
+          "reason": "人工批准入口（要求 human:<name>）"
+        },
+        {
+          "tool_id": "optimization.apply.apply_approved_candidate",
+          "reason": "生效写操作，必须人工执行"
+        }
+      ],
+      "permissions": {
+        "actions": [
+          "READ"
+        ],
+        "notes": "取各组 config 的 action 原值；governance 只读，content.writing 为 WRITE。"
+      },
+      "budget": {
+        "profile": "deterministic",
+        "max_tokens": 2000,
+        "max_calls": 1,
+        "basis": "确定性核验（哈希、评测证据、人工批准记录），不调用模型；上限仅用于账本预扣与失败结算"
+      },
+      "failure": {
+        "on_failure": "partial",
+        "retry": 0,
+        "handoff_to": null,
+        "escalate_to": "chief",
+        "notes": "按各组 config 原值；stop 不得伪装成 partial，partial 必须把缺口写进输出。"
+      },
+      "human_gate": {
+        "required": true,
+        "agent_may_execute": false,
+        "human_actions": [
+          "审批人核对评测证据与候选哈希后执行批准",
+          "人工执行 prompt override 生效或候选 apply",
+          "文章发布由后端发布门禁与人工确认执行"
+        ],
+        "agent_forbidden": [
+          "approve",
+          "publish",
+          "apply_override",
+          "kb_approval_decide",
+          "apply_candidate"
+        ]
+      },
+      "external_evidence": [
+        {
+          "path": "backend-health/src/main/java/com/health/util/ArticlePublishGate.java",
+          "kind": "java_gate"
+        }
+      ]
+    },
+    {
+      "agent_id": "governance.improvement",
+      "group": "governance",
+      "role_id_local": "improvement",
+      "display_name": "质量改进专员",
+      "layer": "professional",
+      "department": "governance",
+      "enabled": false,
+      "implementation_status": "built",
+      "source_config": "ai_service/agent/team/roles/governance/configs/improvement.json",
+      "runtime": {
+        "kind": "model",
+        "model_calls": null
+      },
+      "catalog_role": "improvement",
+      "output_type": "improvement_report",
+      "responsibility": "对脱敏反馈做归因、登记候选修复并在隔离评测上比较；不自批准提示词或知识、不改 gold 抬分。",
+      "can": [
+        "读取脱敏 badcase 与反馈统计",
+        "读取候选变更与冻结评测",
+        "运行固定评测并给出差异报告"
+      ],
+      "cannot": [
+        "修改评测集、gold 或门禁",
+        "自行批准并生效候选规则",
+        "读取未脱敏的用户健康明细"
+      ],
+      "workflow_bindings": [],
+      "binding_status": null,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "problem_scope"
+        ],
+        "properties": {
+          "problem_scope": {
+            "type": "string",
+            "required": true
+          },
+          "candidate_id": {
+            "type": "any"
+          },
+          "window_days": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "run_eval": {
+            "type": "any"
+          },
+          "cases": {
+            "type": "any"
+          },
+          "threshold": {
+            "type": "number"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "feedback",
+          "findings",
+          "candidates",
+          "candidate_review",
+          "eval",
+          "recommendation",
+          "approval_required",
+          "publication_allowed"
+        ],
+        "properties": {
+          "feedback": {
+            "type": "any",
+            "required": true
+          },
+          "findings": {
+            "type": "array",
+            "required": true
+          },
+          "candidates": {
+            "type": "any",
+            "required": true
+          },
+          "candidate_review": {
+            "type": "any",
+            "required": true
+          },
+          "eval": {
+            "type": "any",
+            "required": true
+          },
+          "recommendation": {
+            "type": "string",
+            "required": true
+          },
+          "approval_required": {
+            "type": "any",
+            "required": true
+          },
+          "publication_allowed": {
+            "type": "boolean",
+            "required": true
+          }
+        }
+      },
+      "adapter": {
+        "module": "agent.team.roles.governance.adapters.improvement",
+        "entry": "run"
+      },
+      "adapter_binding": {
+        "adapter_entry": "agent.team.roles.governance.adapters.improvement.run",
+        "accepts": {
+          "inputs": "object",
+          "ctx": "object"
+        },
+        "envelope": true,
+        "unverifiable_outputs": [
+          "inputs 内部字段由适配器逐项 .get 读取，静态比对见校验器 adapter_field_reads",
+          "outputs 的 dict 键在分支中构造，静态只核对声明集合，不核对运行时必现"
+        ]
+      },
+      "tools": [
+        {
+          "tool_id": "feedback_stats",
+          "kind": "python",
+          "path": "feedback.store.FeedbackStore.stats",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "feedback_badcases",
+          "kind": "python",
+          "path": "feedback.store.FeedbackStore.badcases",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "candidate_list",
+          "kind": "python",
+          "path": "optimization.candidates.CandidateStore.list",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "candidate_load",
+          "kind": "python",
+          "path": "optimization.candidates.CandidateStore.load",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "ledger_read_json",
+          "kind": "python",
+          "path": "optimization.ledger.Ledger.read_json",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "eval_candidate",
+          "kind": "python",
+          "path": "eval.self_optimization.evaluation.evaluate",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "eval_suite_lock",
+          "kind": "python",
+          "path": "eval.self_optimization.evaluation.verify_lock",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "eval_runner",
+          "kind": "python",
+          "path": "eval.runner.run_eval",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        }
+      ],
+      "blocked_tools": [
+        {
+          "tool_id": "optimization.service.SelfOptimizationService.evaluate",
+          "reason": "会写评测报告到台账，主流程/人工执行"
+        },
+        {
+          "tool_id": "optimization.service.SelfOptimizationService.approve",
+          "reason": "人工批准入口"
+        },
+        {
+          "tool_id": "optimization.service.SelfOptimizationService.apply",
+          "reason": "生效写操作，必须人工执行"
+        },
+        {
+          "tool_id": "optimization.approval.record_precheck",
+          "reason": "由官方 CLI 写预审，不由本只读适配器写"
+        },
+        {
+          "tool_id": "optimization.apply.apply_approved_candidate",
+          "reason": "生效写操作，必须人工执行"
+        },
+        {
+          "tool_id": "generations.prompt_control.apply_override",
+          "reason": "改提示词覆盖，必须人工执行"
+        }
+      ],
+      "permissions": {
+        "actions": [
+          "READ"
+        ],
+        "notes": "取各组 config 的 action 原值；governance 只读，content.writing 为 WRITE。"
+      },
+      "budget": {
+        "profile": "extract",
+        "max_tokens": 10000,
+        "max_calls": 2,
+        "basis": "docs/266 §4.15：归因 1 次 + 差异解释 1 次；评测为确定性运行，不计模型调用"
+      },
+      "failure": {
+        "on_failure": "partial",
+        "retry": 0,
+        "handoff_to": null,
+        "escalate_to": "reviewer",
+        "notes": "按各组 config 原值；stop 不得伪装成 partial，partial 必须把缺口写进输出。"
+      },
+      "human_gate": {
+        "required": true,
+        "agent_may_execute": false,
+        "human_actions": [
+          "reviewer 复核候选与评测差异",
+          "人工 approver 以 human:<name> 执行批准",
+          "人工执行候选生效"
+        ],
+        "agent_forbidden": [
+          "approve",
+          "apply",
+          "edit_prompt",
+          "write_candidate"
+        ]
+      }
+    },
+    {
+      "agent_id": "governance.ops",
+      "group": "governance",
+      "role_id_local": "ops",
+      "display_name": "运行保障助理",
+      "layer": "professional",
+      "department": "governance",
+      "enabled": false,
+      "implementation_status": "built",
+      "source_config": "ai_service/agent/team/roles/governance/configs/ops.json",
+      "runtime": {
+        "kind": "model",
+        "model_calls": null
+      },
+      "catalog_role": "ops",
+      "output_type": "readiness_report",
+      "responsibility": "分析就绪、任务异常、成本与备份状态并出演练报告；不执行生产操作、不部署、不读密钥。",
+      "can": [
+        "读取脱敏指标与 trace 聚合",
+        "读取后台任务异常列表",
+        "读取备份版本清单与成本汇总"
+      ],
+      "cannot": [
+        "执行 shell、部署、删库或改配置",
+        "读取密钥、完整请求头或未脱敏健康明细",
+        "代替人工执行恢复动作"
+      ],
+      "workflow_bindings": [],
+      "binding_status": null,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "window_hours"
+        ],
+        "properties": {
+          "window_hours": {
+            "type": "integer",
+            "required": true
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "external_verified": {
+            "type": "any"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "checks",
+          "metrics",
+          "trace",
+          "tasks",
+          "external_checks",
+          "degraded",
+          "readiness",
+          "ready",
+          "publication_allowed"
+        ],
+        "properties": {
+          "checks": {
+            "type": "any",
+            "required": true
+          },
+          "metrics": {
+            "type": "any",
+            "required": true
+          },
+          "trace": {
+            "type": "any",
+            "required": true
+          },
+          "tasks": {
+            "type": "any",
+            "required": true
+          },
+          "external_checks": {
+            "type": "any",
+            "required": true
+          },
+          "degraded": {
+            "type": "any",
+            "required": true
+          },
+          "readiness": {
+            "type": "object",
+            "required": true
+          },
+          "ready": {
+            "type": "any",
+            "required": true
+          },
+          "publication_allowed": {
+            "type": "boolean",
+            "required": true
+          }
+        }
+      },
+      "adapter": {
+        "module": "agent.team.roles.governance.adapters.ops",
+        "entry": "run"
+      },
+      "adapter_binding": {
+        "adapter_entry": "agent.team.roles.governance.adapters.ops.run",
+        "accepts": {
+          "inputs": "object",
+          "ctx": "object"
+        },
+        "envelope": true,
+        "unverifiable_outputs": [
+          "inputs 内部字段由适配器逐项 .get 读取，静态比对见校验器 adapter_field_reads",
+          "outputs 的 dict 键在分支中构造，静态只核对声明集合，不核对运行时必现"
+        ]
+      },
+      "tools": [
+        {
+          "tool_id": "metrics_render",
+          "kind": "python",
+          "path": "observability.metrics.render_all",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "trace_stats",
+          "kind": "python",
+          "path": "observability.trace.TraceStore.stats",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "generation_task_list",
+          "kind": "python",
+          "path": "services.generation_tasks.GenerationTaskStore.list_recent",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "background_task_list",
+          "kind": "python",
+          "path": "tasks.background_store.BackgroundTaskStore.list_recent",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        }
+      ],
+      "blocked_tools": [
+        {
+          "tool_id": "ai_service.scripts.db_backup.list_versions",
+          "reason": "会写 schema_meta，就绪检查只读，不执行"
+        },
+        {
+          "tool_id": "backend-health/db/migration/run_migrations.py",
+          "reason": "目录含连字符，AI 服务无法 import；迁移属于人工运维动作"
+        },
+        {
+          "tool_id": "backend-health/src/main/java/com/health/controller/HealthController.java",
+          "reason": "Java 服务健康端点不在本进程内"
+        },
+        {
+          "tool_id": "backend-health/src/main/java/com/health/config/ProductionStartupGuard.java",
+          "reason": "Java 启动自检不在本进程内"
+        }
+      ],
+      "permissions": {
+        "actions": [
+          "READ"
+        ],
+        "notes": "取各组 config 的 action 原值；governance 只读，content.writing 为 WRITE。"
+      },
+      "budget": {
+        "profile": "extract",
+        "max_tokens": 4000,
+        "max_calls": 1,
+        "basis": "docs/266 §4.16：状态类问题以指标与规则为主，模型只做归纳"
+      },
+      "failure": {
+        "on_failure": "partial",
+        "retry": 0,
+        "handoff_to": null,
+        "escalate_to": "chief",
+        "notes": "按各组 config 原值；stop 不得伪装成 partial，partial 必须把缺口写进输出。"
+      },
+      "human_gate": {
+        "required": false,
+        "reason": "只读就绪检查；备份、迁移、重启与发布仍由运维人工执行，本角色只报告缺口"
+      },
+      "external_evidence": [
+        {
+          "path": "ai_service/scripts/db_backup.py",
+          "kind": "python_not_executed"
+        },
+        {
+          "path": "backend-health/db/migration/run_migrations.py",
+          "kind": "python_not_importable"
+        },
+        {
+          "path": "backend-health/src/main/java/com/health/controller/HealthController.java",
+          "kind": "java_external"
+        },
+        {
+          "path": "backend-health/src/main/java/com/health/config/ProductionStartupGuard.java",
+          "kind": "java_external"
+        }
+      ]
+    },
+    {
+      "agent_id": "personal.diet_plan",
+      "group": "personal",
+      "role_id_local": "diet_plan",
+      "display_name": "食谱与配餐专员",
+      "layer": "professional",
+      "department": "数据与个人",
+      "enabled": true,
+      "implementation_status": "built",
+      "source_config": "ai_service/agent/team/roles/personal/configs/diet_plan.json",
+      "runtime": {
+        "kind": "model",
+        "model_calls": null
+      },
+      "catalog_role": null,
+      "output_type": "diet_plan",
+      "responsibility": "在用户档案的过敏与忌口边界内生成配餐候选；不做疗效承诺、不替代医嘱、不把候选写成已生效计划。",
+      "can": [
+        "按档案过滤过敏与忌口后生成配餐候选",
+        "给出被替换与规避的食物清单",
+        "附免责声明与模型使用说明"
+      ],
+      "cannot": [
+        "给出疾病治疗方案或药物替代",
+        "忽略档案中的过敏与禁忌",
+        "声称已写入用户的饮食记录"
+      ],
+      "workflow_bindings": [
+        "F05"
+      ],
+      "binding_status": null,
+      "input_schema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "goal": {
+            "type": "any"
+          },
+          "usage": {
+            "type": "any"
+          },
+          "model_stub": {
+            "type": "boolean"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "plan",
+          "avoided_foods",
+          "replaced_foods",
+          "disclaimer",
+          "model_usage"
+        ],
+        "properties": {
+          "plan": {
+            "type": "any",
+            "required": true
+          },
+          "candidates": {
+            "type": "array",
+            "required": false
+          },
+          "candidate_count": {
+            "type": "integer",
+            "required": false
+          },
+          "candidate_basis": {
+            "type": "string",
+            "required": false
+          },
+          "avoided_foods": {
+            "type": "any",
+            "required": true
+          },
+          "replaced_foods": {
+            "type": "any",
+            "required": true
+          },
+          "disclaimer": {
+            "type": "any",
+            "required": true
+          },
+          "model_usage": {
+            "type": "any",
+            "required": true
+          }
+        }
+      },
+      "adapter": {
+        "module": "agent.team.roles.personal.adapters.diet_plan",
+        "entry": "run"
+      },
+      "adapter_binding": {
+        "adapter_entry": "agent.team.roles.personal.adapters.diet_plan.run",
+        "accepts": {
+          "inputs": "object",
+          "ctx": "object"
+        },
+        "envelope": true,
+        "unverifiable_outputs": [
+          "候选的营养充分性需 nutrition 角色实算复核",
+          "每日配餐是否可执行取决于用户实际食材库存"
+        ]
+      },
+      "tools": [
+        {
+          "tool_id": "diet_plan_generate",
+          "kind": "python",
+          "path": "agent.diet_plan.DietPlanAgent.generate",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "user_profile",
+          "kind": "python",
+          "path": "agent.data_tools.user_profile",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "add_disclaimer",
+          "kind": "python",
+          "path": "agent.base.BaseAgent.add_disclaimer",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        }
+      ],
+      "blocked_tools": [],
+      "permissions": {
+        "actions": [
+          "READ"
+        ],
+        "notes": "取各组 config 的 action 原值；governance 只读，content.writing 为 WRITE。"
+      },
+      "budget": {
+        "profile": "read",
+        "max_tokens": 20000,
+        "max_calls": 2,
+        "basis": "取各组 config 的 budget 原值（source_config），未二次调整。"
+      },
+      "failure": {
+        "on_failure": "stop",
+        "retry": 0,
+        "handoff_to": null,
+        "escalate_to": null,
+        "notes": "按 config 原值；模型不可用时如实说明，不自行编造配餐。"
+      }
+    },
+    {
+      "agent_id": "personal.exercise",
+      "group": "personal",
+      "role_id_local": "exercise",
+      "display_name": "运动建议专员",
+      "layer": "professional",
+      "department": "数据与个人",
+      "enabled": false,
+      "implementation_status": "built",
+      "source_config": "ai_service/agent/team/roles/personal/configs/exercise.json",
+      "runtime": {
+        "kind": "model",
+        "model_calls": null
+      },
+      "catalog_role": null,
+      "output_type": "exercise_advice",
+      "responsibility": "按目标、偏好与自述慢病给保守运动建议与安全边界；不做诊断、不替代康复处方。",
+      "can": [
+        "生成每周运动安排与强度建议",
+        "标注慢病人群的安全边界与注意事项",
+        "模型不可用时如实说明"
+      ],
+      "cannot": [
+        "做疾病诊断或开康复处方",
+        "超出自述慢病边界给高强度建议",
+        "把建议写成已下发的训练计划"
+      ],
+      "workflow_bindings": [
+        "F05"
+      ],
+      "binding_status": null,
+      "input_schema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "goal": {
+            "type": "any"
+          },
+          "preferences": {
+            "type": "any"
+          },
+          "chronic_diseases": {
+            "type": "any"
+          },
+          "usage": {
+            "type": "any"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "weekly_schedule",
+          "precautions",
+          "model_usage"
+        ],
+        "properties": {
+          "weekly_schedule": {
+            "type": "any",
+            "required": true
+          },
+          "precautions": {
+            "type": "any",
+            "required": true
+          },
+          "model_usage": {
+            "type": "any",
+            "required": true
+          }
+        }
+      },
+      "adapter": {
+        "module": "agent.team.roles.personal.adapters.exercise",
+        "entry": "run"
+      },
+      "adapter_binding": {
+        "adapter_entry": "agent.team.roles.personal.adapters.exercise.run",
+        "accepts": {
+          "inputs": "object",
+          "ctx": "object"
+        },
+        "envelope": true,
+        "unverifiable_outputs": [
+          "实际运动风险取决于用户未提供的体征与用药情况",
+          "依从性无法由本角色验证"
+        ]
+      },
+      "tools": [
+        {
+          "tool_id": "exercise_advise",
+          "kind": "python",
+          "path": "agent.exercise_advice.ExerciseAdviceAgent.advise",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "user_profile",
+          "kind": "python",
+          "path": "agent.data_tools.user_profile",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        }
+      ],
+      "blocked_tools": [],
+      "permissions": {
+        "actions": [
+          "READ"
+        ],
+        "notes": "取各组 config 的 action 原值；governance 只读，content.writing 为 WRITE。"
+      },
+      "budget": {
+        "profile": "read",
+        "max_tokens": 6000,
+        "max_calls": 2,
+        "basis": "取各组 config 的 budget 原值（source_config），未二次调整。"
+      },
+      "failure": {
+        "on_failure": "stop",
+        "retry": 0,
+        "handoff_to": null,
+        "escalate_to": null,
+        "notes": "按 config 原值；安全边界由确定性 precautions 计算，不交给模型自由发挥。"
+      }
+    },
+    {
+      "agent_id": "personal.reminder",
+      "group": "personal",
+      "role_id_local": "reminder",
+      "display_name": "提醒管家",
+      "layer": "professional",
+      "department": "数据与个人",
+      "enabled": false,
+      "implementation_status": "built",
+      "source_config": "ai_service/agent/team/roles/personal/configs/reminder.json",
+      "runtime": {
+        "kind": "model",
+        "model_calls": null
+      },
+      "catalog_role": null,
+      "output_type": "reminder_status",
+      "responsibility": "只读提醒定义、每次触发结果、通道能力与跳过原因；定时触发由服务进程内的调度器执行（复用周报租约/退避/死信），角色不代用户开关提醒、不写库、不声称已发送。",
+      "can": [
+        "读取提醒状态、周报订阅与用户定时提醒定义",
+        "读取每次提醒的触发结果（delivered/not_connected/skipped/missed/dead_letter）与原因",
+        "列出可见通知与到期判定、跳过原因",
+        "报告各通道可用状态与 blocked 原因"
+      ],
+      "cannot": [
+        "代替用户创建、取消或完成提醒",
+        "声称已发送站外提醒",
+        "自行触发站内周报或提醒下发"
+      ],
+      "workflow_bindings": [
+        "F09"
+      ],
+      "binding_status": null,
+      "input_schema": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "notification_limit": {
+            "type": "any"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "subscription",
+          "notifications",
+          "reminders",
+          "due_state",
+          "skip_reasons",
+          "channels",
+          "blocked"
+        ],
+        "properties": {
+          "state": {
+            "type": "any",
+            "required": true
+          },
+          "subscription": {
+            "type": "any",
+            "required": true
+          },
+          "notifications": {
+            "type": "any",
+            "required": true
+          },
+          "reminders": {
+            "type": "any",
+            "required": true
+          },
+          "due_state": {
+            "type": "any",
+            "required": true
+          },
+          "skip_reasons": {
+            "type": "any",
+            "required": true
+          },
+          "channels": {
+            "type": "any",
+            "required": true
+          },
+          "blocked": {
+            "type": "any",
+            "required": true
+          }
+        }
+      },
+      "adapter": {
+        "module": "agent.team.roles.personal.adapters.reminder",
+        "entry": "run"
+      },
+      "adapter_binding": {
+        "adapter_entry": "agent.team.roles.personal.adapters.reminder.run",
+        "accepts": {
+          "inputs": "object",
+          "ctx": "object"
+        },
+        "envelope": true,
+        "unverifiable_outputs": [
+          "通道是否真的送达取决于外部 cron 与渠道侧，不在本角色可观测范围"
+        ]
+      },
+      "tools": [
+        {
+          "tool_id": "proactive_state",
+          "kind": "python",
+          "path": "proactive.store.ProactiveStore.get_state",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "weekly_subscription",
+          "kind": "python",
+          "path": "proactive.store.ProactiveStore.get_weekly_subscription",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "weekly_subscriptions",
+          "kind": "python",
+          "path": "proactive.store.ProactiveStore.list_weekly_subscriptions",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "weekly_deliveries",
+          "kind": "python",
+          "path": "proactive.store.ProactiveStore.latest_weekly_deliveries",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "reminder_schedules",
+          "kind": "python",
+          "path": "proactive.store.ProactiveStore.list_reminders",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "reminder_deliveries",
+          "kind": "python",
+          "path": "proactive.store.ProactiveStore.latest_reminder_deliveries",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "visible_notifications",
+          "kind": "python",
+          "path": "proactive.engine.ProactiveEngine.visible_notifications",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "due_state_check",
+          "kind": "python",
+          "path": "proactive.weekly_dispatch.due_state",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "channel_statuses",
+          "kind": "python",
+          "path": "proactive.channels.all_channel_statuses",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        },
+        {
+          "tool_id": "channel_status",
+          "kind": "python",
+          "path": "proactive.channels.channel_status",
+          "access": "READ",
+          "purpose": null,
+          "read_only": true
+        }
+      ],
+      "blocked_tools": [
+        {
+          "tool_id": "external_channel_send",
+          "category": "not_implemented",
+          "reason": "没有实现：proactive/channels.py 的 CONNECTED_CHANNELS 只有 in_app，站外通道（短信/微信）无发送实现，也不应让 Agent 直接连通。"
+        },
+        {
+          "tool_id": "weekly_dispatch_trigger",
+          "category": "other_process",
+          "reason": "在别的进程里：proactive/weekly_dispatch.py 由外部 cron 调用，Agent 只能读 due_state，不能触发站内周报下发。"
+        }
+      ],
+      "permissions": {
+        "actions": [
+          "READ"
+        ],
+        "notes": "取各组 config 的 action 原值；governance 只读，content.writing 为 WRITE。"
+      },
+      "budget": {
+        "profile": "read",
+        "max_tokens": 3000,
+        "max_calls": 1,
+        "basis": "取各组 config 的 budget 原值（source_config），未二次调整。"
+      },
+      "failure": {
+        "on_failure": "stop",
+        "retry": 0,
+        "handoff_to": null,
+        "escalate_to": null,
+        "notes": "只读部分已建成；发送与下发不归本角色，见 blocked_tools。"
+      },
+      "implementation_notes": "部分建成：订阅/通知/到期判定/通道状态为只读落点；站外发送无实现（not_implemented），站内周报下发在外部 cron 进程（other_process），两条均不进白名单。"
+    }
+  ]
+}

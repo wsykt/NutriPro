@@ -1,0 +1,563 @@
+{
+  "ingested": false,
+  "entries": [
+    {
+      "id": "cnss-salt-022-2023-p1-o0-951bedbab73fc1af",
+      "kind": "source_excerpt",
+      "source_id": "cnss-salt-022-2023",
+      "source_url": "",
+      "title": "家庭减盐行为指南 · PDF第1页",
+      "text": "ICS67.220.20CCSC55团体标准T/CNSS022—2023家庭减盐行为指南Behaviorguidelinesforsaltreductionathome2023-06-12发布2023-06-15实施中国营养学会发布",
+      "content_hash": "951bedbab73fc1afb25170f7eea9880704625d10aecf5a1adfae8ad01a72816e",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:8c915b7775a910d56b67717e72baf78b9d4570ceea14543ee1e3f0e19294f6cd#page=1"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "8c915b7775a910d56b67717e72baf78b9d4570ceea14543ee1e3f0e19294f6cd",
+      "source_page_text_sha256": "ae5978091e167c399641cd19c4a2e1fd47ab6b3df412a95eda885db4ec0a0719",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 116
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2023",
+      "source_section": "PDF物理第1页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            1
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        2
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "家庭减盐行为与标准参考；疾病个体的钠钾调整仍需相应指南。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-salt-022-2023-p3-o0-1e3be6fc86af47b4",
+      "kind": "source_excerpt",
+      "source_id": "cnss-salt-022-2023",
+      "source_url": "",
+      "title": "家庭减盐行为指南 · PDF第3页",
+      "text": "前言本文件按照GB/T1.1—2020《标准化工作导则第1部分:标准化文件的结构和起草规则》的规定起草。请注意本文件的某些内容可能涉及专利。本文件的发布机构不承担识别专利的责任。本文件由全民健康生活方式行动国家行动办公室提出。本文件由中国营养学会归口。本文件起草单位:中国疾病预防控制中心、中国营养学会营养与慢病控制分会、中国疾病预防控制中心营养与健康所、中国疾病预防控制中心慢性非传染性疾病预防控制中心、扬州大学、卫健策略(美国)济南代表处、乔治全球健康研究院(澳大利亚)北京代表处、新探健康发展研究中心、辽宁良农集食安实业有限公司、辽宁华兴实业有限公司。本文件主要起草人:吴静、石文惠、王静雷、杨一兵、张晓畅、高超、刘阳、徐建伟、彭景、章海风、葛增、李园、王海宁、爱娜、张井泉、曹玉鑫。IT/CNSS022—2023T/CNSS",
+      "content_hash": "1e3be6fc86af47b4cad70d09b50141b9ba70b88eb40988bac445b36f44b32153",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:8c915b7775a910d56b67717e72baf78b9d4570ceea14543ee1e3f0e19294f6cd#page=3"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "8c915b7775a910d56b67717e72baf78b9d4570ceea14543ee1e3f0e19294f6cd",
+      "source_page_text_sha256": "75b5e605de65b984ff60880ea08918d5e6f1f7651a7179ab5846e5188cd74135",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 366
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2023",
+      "source_section": "PDF物理第3页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            3
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        2,
+        4
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "家庭减盐行为与标准参考；疾病个体的钠钾调整仍需相应指南。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-salt-022-2023-p5-o0-0edfebe4bb2c3861",
+      "kind": "source_excerpt",
+      "source_id": "cnss-salt-022-2023",
+      "source_url": "",
+      "title": "家庭减盐行为指南 · PDF第5页",
+      "text": "家庭减盐行为指南1范围本文件给出了指导家庭开展减少食盐摄入量(减盐)的基本原则、目标和方法。本文件适用于相关专业机构指导家庭开展减盐活动,也适用于家庭自主开展减盐活动时规范食材选购、烹饪及就餐等过程所涉及的具体行为。2规范性引用文件本文件没有规范性引用文件。3术语和定义下列术语和定义适用于本文件。3.1烹调用盐cookingsalt烹调过程中添加的以氯化钠为主要成分的盐。3.2低钠食品foodswithlow-sodiumcontent预包装食品中钠含量≤120mg/100g(或100mL)的食品。3.3食盐salt烹调用盐和含钠食品(包括调味品、预包装食品、外卖食品等)中盐的总称。4基本原则4.1知晓食盐来源,全面减少摄入食盐来源包括烹调过程中添加的盐,摄入预包装食品、外卖食品中的各类盐。在家庭中,宜减少烹调用盐的使用量;同时,减少钠含量高的调味品和预包装食品的食用,购买外卖食品时主动要求少放盐,控制食盐的摄入总量[1g钠相当于2.54g盐(氯化钠)]。4.2培养清淡口味,逐步分类推进根据家庭成员年龄和健康状况,循序渐进降低食盐摄入量,逐步改善饮食习惯。4.3主厨坚持实践,家庭全员参与家庭主厨在食材选购和烹饪过程中宜坚持践行减盐措施,多措并举。家庭成员共同营造家庭减盐氛围,主动参与提出食材选购及搭配、低钠食品购买的建议。1T/CNSS022—2023T/CNSS",
+      "content_hash": "0edfebe4bb2c386181118ace5c7e903b990e69db979e70a81a2c9805dee320e5",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:8c915b7775a910d56b67717e72baf78b9d4570ceea14543ee1e3f0e19294f6cd#page=5"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "8c915b7775a910d56b67717e72baf78b9d4570ceea14543ee1e3f0e19294f6cd",
+      "source_page_text_sha256": "e89db1ccd5ed5eb5ceab5cd14ce4830d47d0f6b551a3b31b4f214adfe8884e42",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 591
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2023",
+      "source_section": "PDF物理第5页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            5
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        4,
+        6
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "家庭减盐行为与标准参考；疾病个体的钠钾调整仍需相应指南。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-salt-022-2023-p6-o0-3ec0ab0b45678f56",
+      "kind": "source_excerpt",
+      "source_id": "cnss-salt-022-2023",
+      "source_url": "",
+      "title": "家庭减盐行为指南 · PDF第6页",
+      "text": "5家庭减盐目标5.1总目标5.1.1家庭中2岁~3岁幼儿每天摄入食盐不超过2g,4岁~6岁幼儿每天摄入食盐不超过3g,7岁~10岁儿童每天摄入食盐不超过4g,11岁及以上儿童和成年人每天摄入食盐不超过5g。5.1.2培养家庭成员清淡口味,实现家庭成员的每天摄入食盐总量不超过上述推荐量。5.2阶段性目标根据家庭成员当前食盐摄入量,起始目标宜设定减少10%~20%,此后每阶段减少10%~20%,直至实现家庭减盐总目标。6家庭食盐摄入来源家庭食盐摄入的来源如下。a)烹调用盐:家庭烹调过程添加的以氯化钠为主要成分的盐,是居民食盐摄入的主要来源。b)含盐调味品:酱油、蚝油、豆瓣酱、味精、鸡精等各种含有钠的调味品。c)预包装食品:加工鱼类、肉类、蔬菜、豆类等制品,方便食品,焙烤食品,调味包等各类含钠的预包装食品。d)其他来源:1)外卖食品、预制菜等含盐的外购食物;2)营养素补充剂等;3)天然食物(如粮谷、蔬菜、水果、肉、禽、鱼、蛋、豆等),通常含有一定量的钠。7家庭用盐评估7.1做好烹调用盐、含盐调味品用量记录,精确评估和控制用盐量。7.2宜使用附录A和附录B记录家庭一周内烹调用盐和含盐调味品的使用情况,以及家庭成员的就餐习惯,定期评估家庭盐摄入情况,制定阶段性减盐目标,形成针对性减盐策略,践行减盐措施。",
+      "content_hash": "3ec0ab0b45678f569600f4579dc59b1e9eae2d1ca5cfdfeaf187367a16597450",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:8c915b7775a910d56b67717e72baf78b9d4570ceea14543ee1e3f0e19294f6cd#page=6"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "8c915b7775a910d56b67717e72baf78b9d4570ceea14543ee1e3f0e19294f6cd",
+      "source_page_text_sha256": "d7f71e8fcdaa07fd5a16d2d7a3e8f8ffab9496422fe7959f9c55c99f22e68b50",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 555
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2023",
+      "source_section": "PDF物理第6页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            6
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        5,
+        7
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "家庭减盐行为与标准参考；疾病个体的钠钾调整仍需相应指南。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-salt-022-2023-p6-o555-33b33ed02bfc48d4",
+      "kind": "source_excerpt",
+      "source_id": "cnss-salt-022-2023",
+      "source_url": "",
+      "title": "家庭减盐行为指南 · PDF第6页",
+      "text": "8家庭减盐行为指导8.1配备减盐工具家中配备定量盐勺、盐罐等减盐工具,宜配备盐度计、食物秤等工具。8.2提高减盐意识8.2.1家庭成员主动提高使用减盐工具的意识。8.2.2家庭主厨主动学习减盐知识,掌握减盐技能技巧,根据家庭用盐评估结果、家庭成员的饮食习惯和特点,以实现家庭成员盐摄入量符合推荐目标为宗旨,制定家庭减盐目标。8.2.3家庭成员相互提醒和鼓励,有意识采取减盐措施,主动实施减盐行为。8.2.4高血压患者应更加注意减少食盐的摄入。2T/CNSS022—2023T/CNSS",
+      "content_hash": "33b33ed02bfc48d40ff8385b0ed6eec296e9a6b02d7e8c065b5bcc907babd02d",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:8c915b7775a910d56b67717e72baf78b9d4570ceea14543ee1e3f0e19294f6cd#page=6"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "8c915b7775a910d56b67717e72baf78b9d4570ceea14543ee1e3f0e19294f6cd",
+      "source_page_text_sha256": "d7f71e8fcdaa07fd5a16d2d7a3e8f8ffab9496422fe7959f9c55c99f22e68b50",
+      "normalized_page_offsets": {
+        "start": 555,
+        "end": 797
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2023",
+      "source_section": "PDF物理第6页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            6
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        5,
+        7
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "家庭减盐行为与标准参考；疾病个体的钠钾调整仍需相应指南。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-salt-022-2023-p7-o0-468188e738248a2b",
+      "kind": "source_excerpt",
+      "source_id": "cnss-salt-022-2023",
+      "source_url": "",
+      "title": "家庭减盐行为指南 · PDF第7页",
+      "text": "8.3科学选购食材8.3.1宜选择新鲜的肉类、鱼类、蛋类、蔬菜和水果。8.3.2购买预包装食品时,查看配料表和营养标签,根据营养标签选择钠含量低的食品。8.3.3购买含盐调味品注意含盐(钠)量(如酱油、蚝油、豆瓣酱、味精、鸡精、沙拉酱等),根据食品营养标签中“钠”含量,同类产品选择“钠”含量相对较低的调味品或选择含有“减盐(钠)”比较声称的食品。8.3.4减少选购钠含量高的酱腌菜、腌腊肉制品、蜜饯等食品;关注罐头食品、膨化食品、挂面、面包、饼干等食品中钠的含量,减少盐含量过高的零食摄入。8.3.5购买预制菜时,宜结合食材、配料、加工处理方式等因素,选择低盐烹调方式所制菜肴。8.4烹调过程减盐8.4.1使用减盐工具8.4.1.1根据家庭用餐人数和三餐习惯,按家庭减盐目标计算一段时间内(如一周或一个月)用盐总量,将盐放入限盐罐并单独存放,餐餐使用。8.4.1.2烹调时使用定量盐勺量化添加盐的使用量,选择适宜的调味品,避免过度调味。8.4.2合理搭配食材8.4.2.1多选用天然和新鲜的食材,优化搭配,利用食物自然风味,减少盐过多摄入。8.4.2.2处理食材时尽量避免腌制。烹饪天然食物尤其是海产品等富含钠的食物时宜少放食盐。8.4.2.3在烹调预制菜、方便面等食品时,宜减少调料包的使用量,并减少过度调味。8.4.3优化烹饪方式8.4.3.1宜采用蒸煮方式,减少红烧、酱爆等烹饪方式。",
+      "content_hash": "468188e738248a2b334f6af9e9167398d36517c4176b0e371cb9e49634e30142",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:8c915b7775a910d56b67717e72baf78b9d4570ceea14543ee1e3f0e19294f6cd#page=7"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "8c915b7775a910d56b67717e72baf78b9d4570ceea14543ee1e3f0e19294f6cd",
+      "source_page_text_sha256": "a06c63746148186e96e9711a785e04d3ae785b7adbb47e2d290e02a384fc3042",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 596
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2023",
+      "source_section": "PDF物理第7页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            7
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        6,
+        8
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "家庭减盐行为与标准参考；疾病个体的钠钾调整仍需相应指南。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-salt-022-2023-p7-o596-2ecce6f552e9be10",
+      "kind": "source_excerpt",
+      "source_id": "cnss-salt-022-2023",
+      "source_url": "",
+      "title": "家庭减盐行为指南 · PDF第7页",
+      "text": "8.4.3.2菜肴出锅前放盐,控制食盐添加总量。8.4.3.3婴幼儿辅食应单独制作。8.4.4巧用调味方法8.4.4.1善用葱、姜、蒜、辣椒、柠檬、香菇、芹菜、香菜等调味。8.4.4.2减少烹调用盐或其他调味品的使用量,优先使用含有“减钠/低钠”“减盐/低盐”等营养声称的产品。8.4.4.3宜选择低钠盐替代普通食盐(高温作业者、重体力劳动强度工作者、肾功能障碍者及服用降压药物的高血压患者等不适宜高钾摄入人群除外)。8.4.4.4在制作甜味特色的菜肴时,在减盐的同时宜注意减少糖的使用。8.5外卖食品选择8.5.1购买外卖食品时主动要求少放盐。8.5.2外卖食品多选择蒸煮、清炒等烹调方法制作的菜品,多选择菜单上标示“少盐”或“低盐”的菜品。8.6改进就餐方式8.6.1就餐过程中不宜重复调味。不宜再添加食盐。8.6.2不宜食用菜肴剩余的菜汤或汤泡饭。8.6.3减少腌菜和酱菜等腌制品的食用量和频次,食用时宜使用清水清洗浸泡除去部分盐分。3T/CNSS022—2023T/CNSS",
+      "content_hash": "2ecce6f552e9be1091e3bcd74f7db52033cf150d41e674eae129995475d96268",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:8c915b7775a910d56b67717e72baf78b9d4570ceea14543ee1e3f0e19294f6cd#page=7"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "8c915b7775a910d56b67717e72baf78b9d4570ceea14543ee1e3f0e19294f6cd",
+      "source_page_text_sha256": "a06c63746148186e96e9711a785e04d3ae785b7adbb47e2d290e02a384fc3042",
+      "normalized_page_offsets": {
+        "start": 596,
+        "end": 1037
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2023",
+      "source_section": "PDF物理第7页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            7
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        6,
+        8
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "家庭减盐行为与标准参考；疾病个体的钠钾调整仍需相应指南。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-salt-022-2023-p8-o0-d1aae3992f9fab08",
+      "kind": "source_excerpt",
+      "source_id": "cnss-salt-022-2023",
+      "source_url": "",
+      "title": "家庭减盐行为指南 · PDF第8页",
+      "text": "附录A(资料性)家庭一周烹调用盐评估简表家庭一周烹调用盐评估简表见表A.1和表A.2。表A.1家庭一周烹调用盐状况简表(早中晚餐合并记录)家庭日常一周烹调用盐使用量克家庭日常一周就餐总人次数人次家庭人均每日烹调用盐摄入量克/(人·天)注:家庭人均每日烹调用盐摄入量=(一周烹调用盐使用量/一周就餐总人次数)×3。表A.2家庭一周烹调用盐评估简表(早中晚餐分开记录)家庭日常一周烹调用盐使用量克家庭日常一周早餐就餐总人次数人次家庭日常一周午餐就餐总人次数人次家庭日常一周晚餐就餐总人次数人次家庭人均每日烹调用盐摄入量克/(人·天)注:家庭人均每日烹调用盐摄入量=一周烹调用盐使用量/(一周早餐就餐总人次数×0.2+一周午餐就餐总人次数×0.4+一周晚餐就餐总人次数×0.4)。4T/CNSS022—2023T/CNSS",
+      "content_hash": "d1aae3992f9fab08ffa7ea29d9a784b2d54cdb344c80467d15c2ce8cdd446e18",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:8c915b7775a910d56b67717e72baf78b9d4570ceea14543ee1e3f0e19294f6cd#page=8"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "8c915b7775a910d56b67717e72baf78b9d4570ceea14543ee1e3f0e19294f6cd",
+      "source_page_text_sha256": "c94f223192c3ff454e9d9157c04e6c500c0c91d30acb21bd6c19917bcf989c6e",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 358
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2023",
+      "source_section": "PDF物理第8页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            8
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        7,
+        9
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "家庭减盐行为与标准参考；疾病个体的钠钾调整仍需相应指南。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-salt-022-2023-p9-o0-8aa249d344b5818f",
+      "kind": "source_excerpt",
+      "source_id": "cnss-salt-022-2023",
+      "source_url": "",
+      "title": "家庭减盐行为指南 · PDF第9页",
+      "text": "附录B(资料性)家庭一周烹调相关盐摄入及就餐情况记录表家庭一周烹调相关盐摄入及就餐情况记录表见表B.1。表B.1家庭一周烹调相关盐摄入及就餐情况记录表开始记录时间:年月日时结束记录时间:年月日时常用含盐调味品结存量(克)-第1天早饭前称重(克)剩余量(克)-第7天晚餐后称重(克)钠含量(请查阅外包装上的营养成分表)烹调用盐毫克/克低钠盐毫克/克味精/鸡精毫克/克其他调味品毫克/克其他调味品毫克/克家庭就餐人员情况记录表用餐记录每餐家庭成员(成年人)就餐人数每餐家庭成员(儿童)就餐人数非家庭成员就餐人数早中晚早中晚早中晚第1天第2天第3天第4天第5天第6天第7天5T/CNSS022—2023T/CNSS",
+      "content_hash": "8aa249d344b5818fdfeb2ae6a3dcfd6990f63ada709b81aeae3e265bc2d1e62d",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:8c915b7775a910d56b67717e72baf78b9d4570ceea14543ee1e3f0e19294f6cd#page=9"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "8c915b7775a910d56b67717e72baf78b9d4570ceea14543ee1e3f0e19294f6cd",
+      "source_page_text_sha256": "036a4f1a0104e394dba36e99719d4b684d3f6f3c5b779a9cb2f688884e88058a",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 304
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2023",
+      "source_section": "PDF物理第9页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            9
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        8,
+        10
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "家庭减盐行为与标准参考；疾病个体的钠钾调整仍需相应指南。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-salt-022-2023-p12-o0-da6a5d9b010bd93c",
+      "kind": "source_excerpt",
+      "source_id": "cnss-salt-022-2023",
+      "source_url": "",
+      "title": "家庭减盐行为指南 · PDF第12页",
+      "text": "3202—220SSNC/T中国营养学会团体标准家庭减盐行为指南T/CNSS022—2023*中国标准出版社出版发行北京市朝阳区和平里西街甲2号(100029)网址www.spc.net.cn总编室:(010)68533533发行中心:(010)51780238读者服务部:(010)68523946中国标准出版社秦皇岛印刷厂印刷各地新华书店经销*开本880×12301/16印张0.75字数13千字2025年2月第1版2025年2月第1次印刷*书号:155066·5-10402定价00.00元如有印装差错由本社发行中心调换版权专有侵权必究举报电话:(010)68510107T/CNSS",
+      "content_hash": "da6a5d9b010bd93ce755efaf0dc8847974d171bf613674c29b10d651add869da",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:8c915b7775a910d56b67717e72baf78b9d4570ceea14543ee1e3f0e19294f6cd#page=12"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "8c915b7775a910d56b67717e72baf78b9d4570ceea14543ee1e3f0e19294f6cd",
+      "source_page_text_sha256": "c6ba816d123a48247265fe71a4548d3132fb788992d7624646a181b4dad47858",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 295
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2023",
+      "source_section": "PDF物理第12页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            12
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        11
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "家庭减盐行为与标准参考；疾病个体的钠钾调整仍需相应指南。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    }
+  ]
+}

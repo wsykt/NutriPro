@@ -31,7 +31,7 @@ def clean_text(text):
         return ""
     
     text = re.sub(r'\s+', ' ', text)
-    text = re.sub(r'[^\u4e00-\u9fff0-9a-zA-Z，。！？、；：""''（）【】《》—…·]', '', text)
+    text = re.sub(r'[^\u4e00-\u9fff0-9a-zA-Z，。！？、；：~～\-–—/％%．.±≤≥+＋""''（）【】《》—…·]', '', text)
     return text.strip()
 
 

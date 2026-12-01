@@ -5,6 +5,7 @@ import com.health.dto.LoginRequest;
 import com.health.dto.RegisterRequest;
 import com.health.dto.ResetPasswordRequest;
 import com.health.service.AuthService;
+import com.health.util.ErrorResponses;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,7 +27,7 @@ public class AuthController {
             Map<String, Object> result = authService.register(request);
             return ResponseEntity.ok(ApiResponse.success(result));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
+            return ErrorResponses.of("注册", e);
         }
     }
 
@@ -36,7 +37,7 @@ public class AuthController {
             Map<String, Object> result = authService.login(request);
             return ResponseEntity.ok(ApiResponse.success(result));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
+            return ErrorResponses.of("登录", e);
         }
     }
 
@@ -46,7 +47,7 @@ public class AuthController {
             Map<String, Object> result = authService.resetPassword(request);
             return ResponseEntity.ok(ApiResponse.success(result));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
+            return ErrorResponses.of("重置密码", e);
         }
     }
 }

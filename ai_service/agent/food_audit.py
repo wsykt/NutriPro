@@ -1,6 +1,9 @@
 from agent.base import BaseAgent
 from constants.food_units import FOOD_CALORIE_PER_100G, BEVERAGE_CALORIE_PER_100ML
 import re
+import logging
+
+logger = logging.getLogger(__name__)
 
 FOOD_AUDIT_PROMPT = """你是食材信息初审辅助Agent。
 
@@ -181,7 +184,8 @@ class FoodAuditAgent(BaseAgent):
                 {"role": "user", "content": FOOD_AUDIT_PROMPT + f"\n\n待审核食材：{food_data}"},
             ]
             parsed = FoodAuditAgent.chat_json(messages)
-        except Exception:
+        except Exception as e:
+            logger.debug("食材审核 LLM 调用失败，按未通过处理: %s", e)
             parsed = {}
 
         if not parsed:
@@ -251,12 +255,12 @@ class FoodAuditAgent(BaseAgent):
         if "克" in portion:
             try:
                 weight = int(''.join(filter(str.isdigit, portion)))
-            except:
-                pass
+            except (TypeError, ValueError):
+                pass  # 无数字分量（如"适量"）→ 保持默认 100g
         elif "毫升" in portion or "ml" in portion.lower():
             try:
                 weight = int(''.join(filter(str.isdigit, portion)))
-            except:
+            except (TypeError, ValueError):
                 pass
 
         if is_beverage:

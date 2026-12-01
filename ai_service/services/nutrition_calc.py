@@ -33,28 +33,34 @@ NUTRIENT_NAMES: Dict[str, str] = {
 }
 
 # 活动系数（与体力活动水平对应）
-ACTIVITY_FACTORS: Dict[str, float] = {
-    "sedentary": 1.2,    # 久坐
-    "light": 1.375,      # 轻度活动
-    "moderate": 1.55,    # 中度活动
-    "intense": 1.725,    # 高强度活动
-}
+# 活动水平别名 → 规范键。**系数值不在这里定义** —— 统一走
+# context.health.ACTIVITY_FACTORS（唯一事实源，同时含中英文键与 5 档）。
+# 曾经这里自带一份只有 4 档的 ACTIVITY_FACTORS，导致同一输入
+# "极高/very_active" 在本模块直接 ValueError、在 context.health 却按 1.9 计算。
 ACTIVITY_ALIASES: Dict[str, str] = {
     "sedentary": "sedentary", "久坐": "sedentary",
     "light": "light", "轻度": "light",
     "moderate": "moderate", "中度": "moderate",
-    "intense": "intense", "高强度": "intense", "heavy": "intense", "high": "intense",
+    # 规范键沿用 Mifflin 惯例的 active（本模块历史上写作 intense，一并收敛）
+    "active": "active", "intense": "active", "高强度": "active", "高度": "active",
+    "heavy": "active", "high": "active",
+    "very_active": "very_active", "极高": "very_active",
 }
 
 
 def _normalize_gender(gender: str) -> str:
-    """性别归一化：male/female（或 男/女）"""
-    g = str(gender).strip().lower()
-    if g in ("male", "男", "m"):
-        return "male"
-    if g in ("female", "女", "f"):
-        return "female"
-    raise ValueError(f"未知性别: {gender}，请使用 male/female 或 男/女")
+    """性别归一化：male/female（或 男/女）
+
+    判据已**下沉**到 ``context.health.normalize_gender``（全项目唯一事实源）。
+    这里保留薄封装只为守住本模块的既有契约：认不出性别时**抛 ValueError**
+    —— ``calc_bmr`` 的调用方依赖这个错误语义，不能悄悄改成返回 None。
+    """
+    from context.health import normalize_gender
+
+    g = normalize_gender(gender)
+    if g is None:
+        raise ValueError(f"未知性别: {gender}，请使用 male/female 或 男/女")
+    return g
 
 
 def _validate_positive(value: Union[int, float], name: str) -> None:
@@ -71,14 +77,22 @@ def calc_bmr(weight_kg: float, height_cm: float, age: int, gender: str) -> float
 
     男：10×体重 + 6.25×身高 − 5×年龄 + 5
     女：10×体重 + 6.25×身高 − 5×年龄 − 161
+
+    公式实现委托 ``context.health.mifflin_st_jeor``（唯一事实源），
+    这里传 ``raw=True`` 以保留未取整精度（本模块的既有契约：
+    返回的 BMR 不取整，由调用方决定展示精度）。
     """
+    from context.health import mifflin_st_jeor
+
     _validate_positive(weight_kg, "weight_kg")
     _validate_positive(height_cm, "height_cm")
-    if age <= 0:
+    if age is None or age <= 0:
         raise ValueError("age 必须为正数")
-    g = _normalize_gender(gender)
-    base = 10 * weight_kg + 6.25 * height_cm - 5 * age
-    return base + 5 if g == "male" else base - 161
+    bmr = mifflin_st_jeor(gender, age, height_cm, weight_kg, raw=True)
+    if bmr is None:            # 性别认不出 —— 保留本模块"抛错"的契约
+        _normalize_gender(gender)
+        raise ValueError(f"无法计算 BMR：参数不合法（gender={gender!r}）")
+    return bmr
 
 
 def calc_bmi(weight_kg: float, height_cm: float) -> float:
@@ -89,32 +103,33 @@ def calc_bmi(weight_kg: float, height_cm: float) -> float:
 
 
 def bmi_level(bmi: float) -> str:
-    """BMI 五档分级（阈值：<18.5 过低，<20 偏低，<=24 正常，<=28 偏高，>28 超高）"""
-    if bmi < 18.5:
-        return "过低"
-    if bmi < 20:
-        return "偏低"
-    if bmi <= 24:
-        return "正常"
-    if bmi <= 28:
-        return "偏高"
-    return "超高"
+    """BMI 五档分级（阈值：<18.5 过低，<20 偏低，<24 正常，<28 偏高，≥28 超高）
+
+    ⚠️ 本函数曾使用 ``<=24`` / ``<=28`` 的闭区间判据，与知识库入库侧
+    （``mode_router._extract_crowd_and_goal``）的 ``<24`` / ``<28`` 不一致：
+    BMI 恰好为 24.0 / 28.0 的用户，展示的分档与实际入库的档位 id 差一档。
+    现统一委托 ``context.health.bmi_band``（半开区间，与 KB 一致）。
+    """
+    from context.health import bmi_band
+
+    return bmi_band(bmi) or ""
 
 
 def calc_tdee(bmr: float, activity_level: Union[str, float]) -> float:
     """每日总能量消耗 TDEE = BMR × 活动系数
 
     activity_level 接受档位名（sedentary 久坐 1.2 / light 轻度 1.375 /
-    moderate 中度 1.55 / intense 高强度 1.725，支持中文别名），
-    也可直接传入数值系数。
+    moderate 中度 1.55 / intense 高度 1.725 / very_active 极高 1.9，
+    支持中文别名），也可直接传入数值系数。
     """
+    from context.health import ACTIVITY_FACTORS
     if isinstance(activity_level, (int, float)) and not isinstance(activity_level, bool):
         factor = float(activity_level)
     else:
         key = ACTIVITY_ALIASES.get(str(activity_level).strip().lower())
-        if key is None:
+        if key is None or key not in ACTIVITY_FACTORS:
             raise ValueError(
-                f"未知活动水平: {activity_level}，可选: {list(ACTIVITY_FACTORS)}")
+                f"未知活动水平: {activity_level}，可选: {sorted(ACTIVITY_FACTORS)}")
         factor = ACTIVITY_FACTORS[key]
     return bmr * factor
 
@@ -124,10 +139,14 @@ def calc_tdee(bmr: float, activity_level: Union[str, float]) -> float:
 # ============================================================
 
 def sum_nutrients(items: List[Dict]) -> Dict[str, float]:
-    """汇总多食物营养素
+    """汇总多食物营养素（**有损**快捷路径）
 
     items: [{字段名: 数值}, ...]，字段名与 food 表一致；
-    缺失字段按 0 处理，None 值跳过。
+    缺失字段不会出现在结果里，None 值跳过。
+
+    ⚠️ 这个函数只返回"已知值之和"，不告诉你缺了多少项。需要对外说明
+    数据完整度时必须用 :func:`sum_nutrients_with_coverage`，否则调用方
+    ``total.get(key, 0)`` 会把缺失静默当成 0。
     """
     total: Dict[str, float] = {}
     for item in items:
@@ -138,6 +157,57 @@ def sum_nutrients(items: List[Dict]) -> Dict[str, float]:
                 continue
             total[key] = total.get(key, 0.0) + float(value)
     return total
+
+
+def sum_nutrients_with_coverage(items: List[Dict],
+                                keys: List[str] | None = None) -> Dict:
+    """带覆盖率的营养素汇总（缺失项不进总量，也不补 0）
+
+    返回::
+
+        {
+          "totals": {字段: 已知值合计},          # 只含真实存在的数值
+          "coverage": {字段: {"known": n, "missing": n, "coverage": 0.x}},
+          "items_total": n, "items_with_data": n,
+          "complete": bool,
+          "rule": "missing_not_counted_as_zero",
+        }
+
+    ``keys`` 不传时按实际出现过的字段统计；传入固定字段表可以暴露
+    "整批都没有该营养素"的情况（此时 totals 里不会出现该字段，而不是 0）。
+    """
+    rows = [it for it in (items or []) if it]
+    keys = list(keys or [])
+    for item in rows:
+        for key, value in item.items():
+            if value is not None and key not in keys:
+                keys.append(key)
+
+    totals: Dict[str, float] = {}
+    coverage: Dict[str, Dict] = {}
+    for key in keys:
+        known = 0
+        for item in rows:
+            value = item.get(key)
+            if value is None:
+                continue
+            known += 1
+            totals[key] = totals.get(key, 0.0) + float(value)
+        missing = len(rows) - known
+        coverage[key] = {
+            "known": known,
+            "missing": missing,
+            "coverage": round(known / len(rows), 3) if rows else 0.0,
+        }
+
+    return {
+        "totals": totals,
+        "coverage": coverage,
+        "items_total": len(rows),
+        "items_with_data": len(rows),
+        "complete": all(c["missing"] == 0 for c in coverage.values()),
+        "rule": "missing_not_counted_as_zero",
+    }
 
 
 def per_100g(nutrients: Dict, weight_g: float) -> Dict[str, float]:

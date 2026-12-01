@@ -172,11 +172,16 @@ public class AiPreviewAdminController {
             }
             Object qs = pm.get("qualityScore");
             if (qs instanceof Number) art.setQualityScore(((Number) qs).intValue());
-            Article saved = articleService.createArticle(art);
+            // 预览快照落库改为**草稿**（T5 入口统一）。
+            //
+            // 原来这里传 true 直接落成 published —— 等于留了一条绕过审核的捷径：
+            // 预览里看着没问题，点一下就在线上可见，技术检查和专业审核全都没走。
+            // 现在落草稿，要走发布必须经过候选审核流程。
+            Article saved = articleService.createArticle(art, false);
             snap.setTargetId(saved.getId());
             resp.put("targetId", saved.getId());
             resp.put("targetType", "article");
-            resp.put("note", "文章已发布到【文章管理】（status=published，可直接在前端首页查看）");
+            resp.put("note", "已作为**草稿**创建到【文章管理】。需经审核后发布，不再直接上线。");
         } else {
             resp.put("note", "【演示用】快照已打 published=1 标记；暂未写入主业务表（主业务写入留待下一阶段）");
             resp.put("targetType", "snapshot-only");

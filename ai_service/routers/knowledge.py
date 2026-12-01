@@ -10,8 +10,12 @@
 """
 
 from datetime import datetime
+import logging
 
 from fastapi import APIRouter
+from fastapi.responses import JSONResponse
+
+logger = logging.getLogger(__name__)
 
 # 统一检索服务入口（消除对 vector.retriever 的直接依赖）
 from services.retrieval_service import (
@@ -21,7 +25,27 @@ from services.retrieval_service import (
 # 统一响应包装
 from utils.response_utils import success_response, error_response
 
+# 护栏统一出口：知识库是可写内容，入库前需做提示词注入筛查（防投毒）
+from guardrails import guard_input
+
 router = APIRouter()
+
+
+# ============================================================
+# 食物库缓存刷新
+# ============================================================
+
+@router.post("/api/v1/knowledge/refresh-food-cache")
+async def refresh_food_cache():
+    """强制刷新 AI 侧的食物库缓存，返回加载到的条数。
+
+    为什么需要这个端点：食物库缓存有 10 分钟 TTL（``_CACHE_TTL_SEC``），
+    后台修完 ``health.db.food`` 后要么等 TTL，要么重启服务。有了它，
+    修库脚本跑完调一下就能立刻生效。
+    """
+    from agent import nlu_parser
+    count = nlu_parser.refresh_food_cache()
+    return {"refreshed": True, "food_count": count}
 
 
 # ============================================================
@@ -46,20 +70,25 @@ async def knowledge_stats():
     # 检查多个可能的路径
     # 注：本模块位于 routers/ 子目录，文件基准目录为 ai_service/（原 main.py 所在目录），
     # 因此路径基准需用 os.path.dirname(os.path.dirname(__file__)) 保持与原实现指向相同的真实文件。
-    possible_paths = [
-        os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "food.db"),
-        os.path.join(os.path.dirname(os.path.dirname(__file__)), "..", "backend-health", "data", "health.db"),
+    _base = os.path.dirname(os.path.dirname(__file__))
+    # (路径, 是否只读)：health.db 的写权属于 Java 后端（唯一写入方，带审核与审计），
+    # AI 侧只能只读打开——否则一次误写就绕过 Java 直接污染业务库。
+    possible_sources = [
+        (os.path.join(_base, "data", "food.db"), False),
+        (os.path.join(_base, "..", "backend-health", "data", "health.db"), True),
     ]
     db_path = None
-    for p in possible_paths:
+    db_readonly = False
+    for p, ro in possible_sources:
         if os.path.exists(p):
             sz = os.path.getsize(p)
             if sz > 100:  # 非空文件
-                db_path = p
+                db_path, db_readonly = p, ro
                 break
     if db_path:
+        conn = None
         try:
-            conn = get_conn(db_path)
+            conn = get_conn(db_path, readonly=db_readonly)
             cur = conn.cursor()
             # 查表名
             cur.execute("SELECT name FROM sqlite_master WHERE type='table'")
@@ -69,22 +98,23 @@ async def knowledge_stats():
                 # 尝试找 food 表
                 if tname in ("food", "foods", "food_item"):
                     # 检查是 category 还是 food_category
-                    cur.execute(f"PRAGMA table_info([{tname}])")
+                    cur.execute("PRAGMA table_info([{}])".format(tname))
                     col_names = [c[1] for c in cur.fetchall()]
                     cat_col = "food_category" if "food_category" in col_names else "category" if "category" in col_names else None
                     # 总记录数
-                    cur.execute(f"SELECT COUNT(*) FROM [{tname}]")
+                    cur.execute("SELECT COUNT(*) FROM [{}]".format(tname))
                     food_stats["total"] = cur.fetchone()[0]
                     # 分类分布
                     if cat_col:
                         try:
-                            cur.execute(f"SELECT [{cat_col}], COUNT(*) FROM [{tname}] GROUP BY [{cat_col}] ORDER BY COUNT(*) DESC")
+                            cur.execute("SELECT [{}], COUNT(*) FROM [{}] GROUP BY [{}] ORDER BY COUNT(*) DESC".format(
+                                cat_col, tname, cat_col))
                             food_stats["categories"] = {r[0]: r[1] for r in cur.fetchall()}
-                        except Exception:
-                            pass
+                        except Exception as e:
+                            logger.debug("食物库分类分布统计失败 (%s): %s", db_path, e)
                     # 平均营养值
                     try:
-                        cur.execute(f"SELECT AVG(calorie), AVG(protein), AVG(fat), AVG(carb), AVG(diet_fiber) FROM [{tname}]")
+                        cur.execute("SELECT AVG(calorie), AVG(protein), AVG(fat), AVG(carb), AVG(diet_fiber) FROM [{}]".format(tname))
                         avg = cur.fetchone()
                         if avg:
                             food_stats["avg_nutrition"] = {
@@ -94,19 +124,23 @@ async def knowledge_stats():
                                 "carb": round(avg[3], 1) if avg[3] else 0,
                                 "diet_fiber": round(avg[4], 1) if avg[4] else 0,
                             }
-                    except Exception:
-                        pass
+                    except Exception as e:
+                        logger.debug("食物库平均营养统计失败 (%s): %s", db_path, e)
                     # 各类别平均热量
                     if cat_col:
                         try:
-                            cur.execute(f"SELECT [{cat_col}], AVG(calorie) FROM [{tname}] GROUP BY [{cat_col}] ORDER BY AVG(calorie) DESC")
+                            cur.execute("SELECT [{}], AVG(calorie) FROM [{}] GROUP BY [{}] ORDER BY AVG(calorie) DESC".format(
+                                cat_col, tname, cat_col))
                             food_stats["category_avg_calorie"] = {r[0]: round(r[1], 1) for r in cur.fetchall()}
-                        except Exception:
-                            pass
+                        except Exception as e:
+                            logger.debug("食物库分类平均热量统计失败 (%s): %s", db_path, e)
                     break
-            conn.close()
         except Exception as e:
+            logger.warning("食物库统计失败 (%s, readonly=%s): %s", db_path, db_readonly, e)
             food_stats["error"] = str(e)
+        finally:
+            if conn is not None:
+                conn.close()
 
     return success_response(
         vector_db={
@@ -129,57 +163,12 @@ async def knowledge_stats():
 
 @router.post("/api/v1/knowledge/ingest")
 async def knowledge_ingest(data: dict):
-    """向向量知识库写入新文档（仅限原始权威资料）
-
-    v2.2 修正：向量库只存放原始权威资料（膳食指南、科研论文、官方规范），
-    禁止导入 AI 生成的衍生内容（科普文章、模型转述文本），防止幻觉闭环。
-
-    允许入库的 source_type：
-    - official_document：官方指南、卫健委公开资料
-    - research_paper：营养学科研文献
-    - textbook：权威教科书
-
-    禁止入库：
-    - AI 生成的速读卡/深度文/综述文
-    - 模型转述总结文本
-
-    输入:
-    {
-        "content": "文档全文文本",
-        "source": "来源标识（如：中国居民膳食指南2022、PubMed:123456）",
-        "category": "分类（dietary_guideline/nutrition_standard/health_standard/food_knowledge/meal_guidance）",
-        "target_crowd": "适用人群（留空则通用）",
-        "chunk_size": 600,
-        "overlap": 100
-    }
-    """
-    content = data.get("content", "")
-    source = data.get("source", "未知来源")
-    category = data.get("category", "dietary_guideline")
-    target_crowd = data.get("target_crowd", "")
-    chunk_size = data.get("chunk_size", 600)
-    overlap = data.get("overlap", 100)
-
-    if not content or not content.strip():
-        return error_response(message="content 不能为空", code=400, detail="MISSING_CONTENT")
-
-    # v2.2：拦截 AI 衍生内容
-    ai_indicators = ["【#META#】", "【#COMMON_BEGIN#】", "【#DEEP_PLUS", "【#DEBATE_ZONE",
-                     "【#SUMMARY_FAST#】", "【#CONCLUDE_", "【#REF_LIST#】", "【#ALL_INTRO#】"]
-    for indicator in ai_indicators:
-        if indicator in content:
-            return error_response(
-                message="检测到 AI 衍生内容标记，禁止导入向量知识库。仅允许原始权威资料。",
-                code=400, detail="AI_CONTENT_REJECTED"
-            )
-
-    # ---- 通过统一检索服务写入 ----
-    result = ingest_document(content, source, category, target_crowd, chunk_size, overlap)
-    if result.get("success"):
-        return success_response(data=result)
-    else:
-        return error_response(message=result.get("detail", "写入失败"), code=400,
-                              detail=result.get("detail", "INGEST_ERROR"))
+    """Legacy direct writes are retired; source review must precede publication."""
+    return JSONResponse(status_code=410, content={
+        "success": False, "code": "LEGACY_KNOWLEDGE_WRITE_DISABLED",
+        "message": "旧版直接入库入口已停用，请使用来源登记与待审批次流程",
+        "ingested": 0, "candidate_created": False, "publication_allowed": False,
+    })
 
 
 def _chunk_document(text, chunk_size=600, overlap=100):
@@ -352,82 +341,12 @@ _AUTHORITATIVE_DOMAINS = [
 
 @router.post("/api/v1/knowledge/acquire")
 async def knowledge_acquire(data: dict):
-    """知识库自学习：从互联网获取权威资料并入库
-
-    【合规约束说明（重要）】
-    1. 本功能仅用于项目原型、学术竞赛演示；抓取严格遵循目标站点 robots 协议，
-       设置请求限速、随机请求间隔，禁止高频批量爬取。
-    2. 仅存储公开权威科普摘要、规范片段；不完整复刻整篇原文。
-       所有入库素材永久记录原始 URL 来源，生成科普内容时标注资料出处。
-    3. 优先抓取政府官网、卫健委、CDC、WHO、开放获取（OA）学术文献；
-       商业媒体、版权保护严格的资讯站点尽量规避。
-    4. 若后续项目转为商业化运行，需弱化自动抓取能力，
-       主要依靠管理员手动上传获得合法使用权限的文档。
-    5. 【P2 演示性功能标记】功能存在、代码完整实现，原型可演示；
-       正式业务流程不默认启用，仅作为知识库快速扩充的辅助工具。
-
-    两种模式：
-    1. 主题搜索模式：提供 topic，自动搜索权威来源 → 抓取内容 → 分块 → 入库
-    2. URL 模式：提供具体 URL 列表，直接抓取内容 → 分块 → 入库
-
-    输入:
-    {
-        "topic": "糖尿病饮食原则",       // 模式1：主题搜索
-        "urls": ["https://...", ...],   // 模式2：URL 直接抓取
-        "max_results": 3,               // 最大获取数量
-        "target_crowd": "糖尿病"         // 目标人群
-    }
-    """
-    topic = data.get("topic", "")
-    urls = data.get("urls", [])
-    max_results = data.get("max_results", 3)
-    target_crowd = data.get("target_crowd", "")
-
-    if not topic and not urls:
-        return error_response(
-            message="请提供 topic（主题搜索）或 urls（URL直接抓取）",
-            code=400, detail="MISSING_INPUT"
-        )
-
-    acquired_results = []
-
-    # ---- 模式2：URL 直接抓取 ----
-    if urls:
-        for url in urls[:max_results]:
-            result = await _fetch_and_ingest(url, target_crowd)
-            if result.get("success"):
-                acquired_results.append(result)
-            # 合规限速：每次抓取后随机等待 1~3 秒，避免高频请求
-            import random as _rand
-            import time as _time
-            _time.sleep(_rand.uniform(1.0, 3.0))
-
-    # ---- 模式1：主题搜索 ----
-    elif topic:
-        search_results = _web_search_authoritative(topic, max_results)
-        for item in search_results:
-            url = item.get("url", "")
-            if not url:
-                continue
-            result = await _fetch_and_ingest(url, target_crowd, source_title=item.get("title", topic))
-            if result.get("success"):
-                acquired_results.append(result)
-            # 合规限速：每次抓取后随机等待 1~3 秒，避免高频请求
-            import random as _rand
-            import time as _time
-            _time.sleep(_rand.uniform(1.0, 3.0))
-
-    total_chunks = sum(r.get("chunks_added", 0) for r in acquired_results)
-
-    return {
-        "success": len(acquired_results) > 0,
-        "topic": topic,
-        "acquired_count": len(acquired_results),
-        "total_chunks_ingested": total_chunks,
-        "details": acquired_results,
-        "message": f"成功获取 {len(acquired_results)} 篇权威资料，共 {total_chunks} 个知识片段入库"
-        if acquired_results else "未获取到有效内容，请尝试更换关键词或手动提供URL"
-    }
+    """Legacy direct writes are retired; source review must precede publication."""
+    return JSONResponse(status_code=410, content={
+        "success": False, "code": "LEGACY_KNOWLEDGE_WRITE_DISABLED",
+        "message": "旧版直接入库入口已停用，请使用来源登记与待审批次流程",
+        "ingested": 0, "candidate_created": False, "publication_allowed": False,
+    })
 
 
 def _web_search_authoritative(query, max_results=3):
@@ -463,72 +382,9 @@ def _web_search_authoritative(query, max_results=3):
 
 
 async def _fetch_and_ingest(url, target_crowd, source_title=""):
-    """抓取 URL 内容 → 清理 → 分块 → 入库"""
-    try:
-        import requests as req
-        from bs4 import BeautifulSoup
-
-        headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-        }
-        resp = req.get(url, headers=headers, timeout=10, allow_redirects=True)
-        resp.encoding = resp.apparent_encoding or "utf-8"
-
-        if resp.status_code != 200:
-            return {"success": False, "url": url, "error": f"HTTP {resp.status_code}"}
-
-        soup = BeautifulSoup(resp.text, "html.parser")
-
-        # 移除无关标签
-        for tag in soup(["script", "style", "nav", "footer", "header", "aside", "iframe"]):
-            tag.decompose()
-
-        # 提取正文
-        article = soup.find("article") or soup.find("main") or soup.find("body")
-        text = article.get_text(separator="\n", strip=True) if article else ""
-
-        if len(text) < 100:
-            return {"success": False, "url": url, "error": "内容过短"}
-
-        # 截取正文（防止超长页面）
-        if len(text) > 5000:
-            text = text[:5000]
-
-        # 来源标识
-        source = source_title or (soup.title.string.strip() if soup.title and soup.title.string else url)
-
-        # 分块 + 入库
-        chunks = _chunk_document(text, chunk_size=600, overlap=100)
-        if not chunks:
-            return {"success": False, "url": url, "error": "分块后无有效内容"}
-
-        import uuid
-        from vector.retriever import retriever
-
-        documents = []
-        metadatas = []
-        ids = []
-        for i, chunk in enumerate(chunks):
-            documents.append(chunk)
-            metadatas.append({
-                "source": source[:200],
-                "url": url,
-                "category": "web_acquired",
-                "target_crowd": target_crowd,
-                "chunk_index": i,
-                "total_chunks": len(chunks),
-                "ingested_at": datetime.now().isoformat(),
-            })
-            ids.append(f"web_{uuid.uuid4().hex[:12]}_{i}")
-
-        retriever.add(documents=documents, metadatas=metadatas, ids=ids)
-
-        return {
-            "success": True,
-            "url": url,
-            "source": source[:200],
-            "chunks_added": len(chunks),
-            "content_preview": text[:200] + "...",
-        }
-    except Exception as e:
-        return {"success": False, "url": url, "error": str(e)}
+    """Legacy direct writes are retired; source review must precede publication."""
+    return JSONResponse(status_code=410, content={
+        "success": False, "code": "LEGACY_KNOWLEDGE_WRITE_DISABLED",
+        "message": "旧版直接入库入口已停用，请使用来源登记与待审批次流程",
+        "ingested": 0, "candidate_created": False, "publication_allowed": False,
+    })

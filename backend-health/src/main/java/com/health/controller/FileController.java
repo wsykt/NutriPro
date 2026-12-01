@@ -5,10 +5,11 @@ import com.health.entity.User;
 import com.health.service.FileService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import com.health.util.AuthUtil;
 
 /**
  * 文件上传控制器
@@ -37,27 +38,27 @@ public class FileController {
      * @return ApiResponse.data = 头像访问 URL
      */
     @PostMapping("/uploadAvatar")
-    public ApiResponse<String> uploadAvatar(
+    public ResponseEntity<ApiResponse<String>> uploadAvatar(
             @RequestParam("avatar") MultipartFile avatar,
             @RequestParam(value = "userId", required = false) Integer ignoredClientUserId,
             Authentication authentication
     ) {
         User user = extractUser(authentication);
         if (user == null) {
-            return ApiResponse.error(HttpStatus.UNAUTHORIZED.value(), "请先登录");
+            // 未登录必须 HTTP 401：此前返回裸 ApiResponse，body code=401 但 HTTP 200，
+            // 与其它 Controller 口径不一致（前端跳登录只看状态码时会漏判）。
+            return AuthUtil.unauthorized();
         }
         try {
-            return fileService.uploadAvatar(avatar, user.getUserId());
+            return ResponseEntity.ok(fileService.uploadAvatar(avatar, user.getUserId()));
         } catch (Exception e) {
             log.error("头像上传异常: userId={}, error={}", user.getUserId(), e.getMessage(), e);
-            return ApiResponse.error(500, "服务器内部错误：头像上传失败");
+            // 保持原有行为差异：该分支仍返回 HTTP 200 + body code 500（不在本轮范围）
+            return ResponseEntity.ok(ApiResponse.error(500, "服务器内部错误：头像上传失败"));
         }
     }
 
     private User extractUser(Authentication authentication) {
-        if (authentication == null || authentication.getPrincipal() == null) return null;
-        Object principal = authentication.getPrincipal();
-        if (principal instanceof User) return (User) principal;
-        return null;
+        return AuthUtil.currentUser(authentication);
     }
 }

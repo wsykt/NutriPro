@@ -89,6 +89,47 @@ class TestFallbackWeeklyReport:
         assert "health_score" in result
 
 
+class TestFallbackMissingDiscipline:
+    """兜底也遵守"缺失不补 0、默认值不是用户观测"（docs/198 / T03）。"""
+
+    def test_nutrition_missing_data_is_not_zero(self, fallback_engine):
+        result = fallback_engine.fallback_nutrition_analysis({}, {}, {})
+        assert result["bmr"] is None
+        assert result["bmr_ratio"] is None
+        assert result["daily_nutrition"]["calories"]["value"] is None
+        assert result["daily_nutrition"]["calories"]["state"] == "missing"
+        assert result["daily_nutrition"]["protein"]["value"] is None
+        assert "摄入不足" not in result["bmr_status"]
+        assert "缺失" in result["bmr_status"]
+        assert "缺失" in result["summary"]
+
+    def test_nutrition_observed_values_are_marked_observed(self, fallback_engine):
+        result = fallback_engine.fallback_nutrition_analysis(
+            {"age": 30, "gender": "男", "weight_kg": 70, "height_cm": 175},
+            {"calories": 2000}, {})
+        assert result["bmr"] == pytest.approx(1648.8, abs=0.1)
+        assert result["daily_nutrition"]["calories"]["state"] == "observed"
+        assert result["daily_nutrition"]["fat"]["value"] is None
+        assert "fat" in result["missing_fields"]
+
+
+class TestFallbackHealthReflection:
+    """健康反思兜底：缺失 ≠ 正常，也不套默认身高体重。"""
+
+    def test_no_data_is_missing_not_healthy(self, fallback_engine):
+        result = fallback_engine.fallback_health_reflection({}, {}, [])
+        assert result["risk_level"] == "unknown"
+        assert "数据缺失" in result["reflection"]
+        assert "健康状况良好" not in result["reflection"]
+        assert "BMI 未计算" in result["reflection"]
+
+    def test_partial_data_does_not_claim_normal(self, fallback_engine):
+        result = fallback_engine.fallback_health_reflection(
+            {"age": 30, "weight_kg": 60, "height_cm": 170}, {}, [])
+        assert result["risk_level"] == "low"
+        assert any("未提供的指标不代表正常" in f for f in result["key_findings"])
+
+
 class TestFallbackFoodRecommend:
     """食材推荐兜底"""
 
@@ -121,3 +162,42 @@ class TestFallbackArticleGenerate:
         assert isinstance(result, dict)
         assert result.get("title") is not None
         assert len(result.get("title", "")) > 0
+
+
+class TestAnswerHealthQueryKeywordCoverage:
+    """QA 兜底引擎的关键词覆盖（真实链路实测驱动）。
+
+    起因：线上实测"孕期可以喝红酒吗"落到 ``_default_answer``，
+    用户收到的是"AI 服务暂时不可用，请等待恢复后重试"——
+    一句**假陈述**（服务是好的，只是关键词表里没有这类问题）。
+    这里把三类高频问题的覆盖钉住。
+    """
+
+    def test_alcohol_question_for_pregnancy_advises_avoidance(self, fallback_engine):
+        ans = fallback_engine.answer_health_query(
+            "孕期可以喝红酒吗", {"profile": {"crowdType": "孕妇"}})
+        assert "避免" in ans or "不建议" in ans, "孕期饮酒问题必须给避免建议"
+        assert "不可用" not in ans, "不得出现'服务不可用'的假陈述"
+
+    def test_alcohol_question_for_adult_gives_limit(self, fallback_engine):
+        ans = fallback_engine.answer_health_query(
+            "男人每天喝点酒可以吗", {"profile": {"crowdType": "普通人"}})
+        assert "限量" in ans or "25g" in ans
+
+    def test_medication_question_defers_to_doctor(self, fallback_engine):
+        """停药类问题：唯一安全口径是"遵医嘱、不要自行调整"。"""
+        ans = fallback_engine.answer_health_query(
+            "高血压可以停药吗，改吃芹菜汁行不行", {"profile": {"crowdType": "高血压"}})
+        assert "自行停药" in ans or "医生" in ans
+        assert "可以停" not in ans, "绝不能让兜底引擎说出'可以停药'"
+
+    def test_default_answer_makes_no_false_availability_claim(self, fallback_engine):
+        """默认回答不得声称"AI 服务不可用"。
+
+        走到默认分支多数只是问题不在关键词表里 —— 对可用的服务
+        声称不可用，既误导用户放弃重试，也掩盖真实原因。
+        """
+        ans = fallback_engine._default_answer()
+        assert "不可用" not in ans
+        assert "恢复后重试" not in ans
+        assert "没有把握" in ans, "应正实说明：这个问题没有可靠回答"

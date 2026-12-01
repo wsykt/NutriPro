@@ -1,0 +1,241 @@
+{
+  "version": 2,
+  "purpose": "Restore official document provenance for user-provided legacy PDF extracts; a title mapping alone is not a page-text verification.",
+  "sources": [
+    {
+      "id": "cn-nhc-diabetes-2023",
+      "title": "成人糖尿病食养指南（2023年版）",
+      "edition": "2023",
+      "publisher": "国家卫生健康委办公厅",
+      "hosting_agency": "中国疾病预防控制中心营养与健康所",
+      "landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304848.html",
+      "document_url": "https://cdcp.gd.gov.cn/attachment/0/519/519695/4177304.pdf",
+      "supporting_url": "https://cdcp.gd.gov.cn/attachment/0/519/519696/4177304.pdf",
+      "legacy_source_labels": [
+        "《成人糖尿病食养指南（2023 年版）》",
+        "成人糖尿病食养指南（2023年版）"
+      ],
+      "population_tags": [
+        "成人2型糖尿病患者"
+      ],
+      "scope": "主要面向成人2型糖尿病患者；其他类型糖尿病及妊娠期人群须由专业人员个体化指导；不可替代药物治疗。",
+      "landing_checked_at": "2026-10-24",
+      "content_start_anchor": "一、前言",
+      "input_file": "成人糖尿病食养指南（2023年版）.pdf",
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "candidate_version": 2
+    },
+    {
+      "id": "cn-nhc-obesity-2024",
+      "title": "成人肥胖食养指南（2024年版）",
+      "edition": "2024",
+      "publisher": "国家卫生健康委办公厅",
+      "hosting_agency": "中国疾病预防控制中心营养与健康所",
+      "landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304854.html",
+      "legacy_source_labels": [
+        "成人肥胖食养指南（2024年版）"
+      ],
+      "population_tags": [
+        "成人肥胖患者"
+      ],
+      "scope": "成人肥胖食养指导；不直接用于儿童、孕期或需要专科个体化处方的人群。",
+      "landing_checked_at": "2026-10-24",
+      "input_file": "成人肥胖食养指南（2024年版）.pdf",
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ]
+    },
+    {
+      "id": "cn-nhc-child-obesity-2024",
+      "title": "儿童青少年肥胖食养指南（2024年版）",
+      "edition": "2024",
+      "publisher": "国家卫生健康委办公厅",
+      "hosting_agency": "中国疾病预防控制中心营养与健康所",
+      "landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304857.html",
+      "legacy_source_labels": [
+        "儿童青少年肥胖食养指南（2024年版）"
+      ],
+      "population_tags": [
+        "儿童青少年肥胖人群"
+      ],
+      "scope": "儿童青少年肥胖食养指导；保留生长发育阶段，不替换成人判定口径。",
+      "landing_checked_at": "2026-10-24",
+      "input_file": "儿童青少年肥胖食养指南（2024年版）.pdf",
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ]
+    },
+    {
+      "id": "cn-nhc-child-growth-2023",
+      "title": "儿童青少年生长迟缓食养指南（2023年版）",
+      "edition": "2023",
+      "publisher": "国家卫生健康委办公厅",
+      "hosting_agency": "中国疾病预防控制中心营养与健康所",
+      "landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "legacy_source_labels": [
+        "儿童青少年生长迟缓食养指南（2023年版）"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "scope": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。",
+      "landing_checked_at": "2026-10-24",
+      "input_file": "儿童青少年生长迟缓食养指南（2023年版）.pdf",
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ]
+    },
+    {
+      "id": "cnss-canteen-012-2021",
+      "title": "健康食堂建设管理规范",
+      "edition": "2021",
+      "publisher": "中国营养学会",
+      "input_file": "健康食堂建设管理规范（TCNSS+012-2021）.pdf",
+      "document_class": "group_standard",
+      "standard_id": "T/CNSS012—2021",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "legacy_source_labels": [
+        "健康食堂建设管理规范（TCNSS+012-2021）"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "scope": "单位食堂建设与营养管理标准参考，不直接作为患者饮食处方。",
+      "public_document_link_state": "not_yet_verified",
+      "publisher_identity_basis": "user_supplied_pdf_cover"
+    },
+    {
+      "id": "cnss-salt-022-2023",
+      "title": "家庭减盐行为指南",
+      "edition": "2023",
+      "publisher": "中国营养学会",
+      "input_file": "家庭减盐行为指南（TCNSS+022-2023）.pdf",
+      "document_class": "group_standard",
+      "standard_id": "T/CNSS022—2023",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "legacy_source_labels": [
+        "家庭减盐行为指南（TCNSS+022-2023）"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "scope": "家庭减盐行为与标准参考；疾病个体的钠钾调整仍需相应指南。",
+      "public_document_link_state": "not_yet_verified",
+      "publisher_identity_basis": "user_supplied_pdf_cover"
+    },
+    {
+      "id": "cnss-purine-026-2024",
+      "title": "预包装食品嘌呤含量分级和标示",
+      "edition": "2024",
+      "publisher": "中国营养学会",
+      "input_file": "预包装食品嘌呤含量分级和标示（TCNSS+026-2024）.pdf",
+      "document_class": "group_standard",
+      "standard_id": "T/CNSS026—2024",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "legacy_source_labels": [
+        "预包装食品嘌呤含量分级和标示（TCNSS+026-2024）"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "scope": "预包装食品嘌呤检测分级和标示，不把分级数值作为某种食品的实测成分或患者摄入处方。",
+      "public_document_link_state": "not_yet_verified",
+      "publisher_identity_basis": "user_supplied_pdf_cover"
+    },
+    {
+      "id": "cnss-protein-label-046-2026",
+      "title": "预包装食品蛋白质质量标示规范",
+      "edition": "2026",
+      "publisher": "中国营养学会",
+      "input_file": "预包装食品蛋白质质量标示规范（TCNSS+046-2026）.pdf",
+      "document_class": "group_standard",
+      "standard_id": "T/CNSS046—2026",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "legacy_source_labels": [
+        "预包装食品蛋白质质量标示规范（TCNSS+046-2026）"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "scope": "预包装食品蛋白质质量标示规则，不把质量评分等同蛋白质含量或人群每日摄入量。",
+      "public_document_link_state": "not_yet_verified",
+      "publisher_identity_basis": "user_supplied_pdf_cover"
+    },
+    {
+      "id": "cnss-gi-label-018-2023",
+      "title": "预包装食品血糖生成指数标示规范",
+      "edition": "2023",
+      "publisher": "中国营养学会",
+      "input_file": "预包装食品血糖生成指数标示规范（TCNSS+018-2023）.pdf",
+      "document_class": "group_standard",
+      "standard_id": "T/CNSS018—2023",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "legacy_source_labels": [
+        "预包装食品血糖生成指数标示规范（TCNSS+018-2023）"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "scope": "预包装食品GI检测与标示规则，不把标签分级阈值当成某食物实测GI。",
+      "public_document_link_state": "not_yet_verified",
+      "publisher_identity_basis": "user_supplied_pdf_cover"
+    },
+    {
+      "id": "cnss-protein-quality-035-2025",
+      "title": "食物蛋白质质量评价技术规范",
+      "edition": "2025",
+      "publisher": "中国营养学会",
+      "input_file": "食物蛋白质质量评价技术规范（TCNSS+035-2025）.pdf",
+      "document_class": "group_standard",
+      "standard_id": "T/CNSS035—2025",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "legacy_source_labels": [
+        "食物蛋白质质量评价技术规范（TCNSS+035-2025）"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "scope": "食物蛋白质质量评价技术参考，保留检测与计算前提，不自动改写业务食物营养数据。",
+      "public_document_link_state": "not_yet_verified",
+      "publisher_identity_basis": "user_supplied_pdf_cover"
+    },
+    {
+      "id": "cn-nnw-diet-action-report",
+      "title": "科学营养餐桌全民高质量膳食促进行动报告",
+      "edition": "原件未注明版本",
+      "publisher": "全民营养周办公室",
+      "input_file": "科学营养餐桌·全民高质量膳食促进行动报告(1).pdf",
+      "document_class": "action_report",
+      "retrieval_domains": [
+        "education_reference"
+      ],
+      "legacy_source_labels": [
+        "科学营养餐桌·全民高质量膳食促进行动报告(1)"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "scope": "膳食科普与行动报告，保留报告的分析和倡导属性，不替代疾病诊疗指南。",
+      "public_document_link_state": "not_yet_verified",
+      "publisher_identity_basis": "user_supplied_pdf_title_page"
+    }
+  ]
+}

@@ -1,0 +1,1184 @@
+{
+  "schemaVersion": "source-identity-map/v1",
+  "purpose": "跨来源数值比较前的身份层证据：别名 / 学名 / 加工状态 / 官方编号。本文件只做身份证据声明，不含任何营养数值。",
+  "generatedBy": "ai_service/scripts/cross_source_identity_audit.py --build",
+  "selectionBasis": "docs/170 §6 复核挑选、docs/171 §2 诊断集、docs/171 §5 最小数据集；不新增采集，选样只看编号，不看判定结果",
+  "rules": {
+    "sourceDerivedOnly": "字段值必须逐字来自来源自身字段；缺失记 not_provided，不推断、不翻译、不补全",
+    "scientificNameNotGuessed": "学名只在来源提供时记录；TFDA/CN 无学名字段，一律 not_provided",
+    "officialCodeNotGuessed": "CN 捕获页只有页面 id，记 not_provided；不把页面 id 当官方编号",
+    "processingStateFromSourceText": "加工状态只从来源状态字段/名称标记提取，保留原文片段",
+    "productFormIsNotProcessing": "产品形态（油/粉/汁/胚芽…）与加工状态（生熟/干鲜/保存状态）分开记",
+    "noNumericComparison": "本文件不含营养数值，也不作为跨来源数值比较或合并补值的依据"
+  },
+  "sources": {
+    "tw-tfda": {
+      "datasetLabel": "TFDA 台灣食品成分資料庫 · 20_2.csv",
+      "file": "test_results/s2-tfda-20261102/20_2.csv",
+      "idField": "整合編號",
+      "identityFields": {
+        "originalName": "樣品名稱",
+        "aliases": "俗名",
+        "englishName": "樣品英文名稱",
+        "scientificName": "（来源无学名字段）",
+        "processingState": "內容物描述",
+        "officialCode": "整合編號",
+        "dataCategory": "資料類別",
+        "category": "食品分類"
+      }
+    },
+    "us-usda-fdc": {
+      "datasetLabel": "USDA FoodData Central · Foundation Foods (2026-10-29)",
+      "file": "test_results/s2-usda-foundation-20261029/FoodData_Central_foundation_food_json_2026-10-29.json",
+      "idField": "fdcId",
+      "identityFields": {
+        "originalName": "description",
+        "aliases": "（来源无别名/俗名字段）",
+        "englishName": "description",
+        "scientificName": "scientificName",
+        "processingState": "description（状态词只在描述文本里）",
+        "officialCode": "fdcId + ndbNumber",
+        "dataCategory": "dataType",
+        "category": "foodCategory.description"
+      }
+    },
+    "cn-cfcd-nlc": {
+      "datasetLabel": "中国食物成分表（本地已采集页面，非全量原件）",
+      "file": "test_results/official-food-crawl-20261102/tool-batch-1.txt,test_results/official-food-crawl-20261102/tool-batch-2.txt",
+      "idField": "foodinfo 页面 id（非官方编号）",
+      "identityFields": {
+        "originalName": "# 标题行",
+        "aliases": "名称方括号",
+        "englishName": "（来源无英文字段）",
+        "scientificName": "（来源无学名字段）",
+        "processingState": "名称状态词",
+        "officialCode": "（捕获页未保留官方编号）",
+        "dataCategory": "（固定为单条记录）",
+        "category": "食物类/亚类行"
+      }
+    }
+  },
+  "entries": [
+    {
+      "entryId": "tw-tfda:E3100101",
+      "source": "tw-tfda",
+      "declared": {
+        "officialCode": "E3100101",
+        "officialCodeStatus": "provided",
+        "officialCodeField": "整合編號",
+        "ndbNumber": null,
+        "originalName": "甘藷葉",
+        "aliases": [
+          "地瓜葉",
+          "番藷葉",
+          "過溝菜(藷同薯)"
+        ],
+        "aliasStatus": "provided",
+        "englishName": "Sweet potato vine",
+        "scientificName": null,
+        "scientificNameStatus": "not_provided",
+        "productForm": null,
+        "processingState": {
+          "生熟": [
+            "生"
+          ],
+          "干鲜": [],
+          "保存状态": []
+        },
+        "handlingMarks": [],
+        "stateEvidence": {
+          "field": "內容物描述",
+          "raw": "樣品狀態:生; 前處理描述:去粗莖,混合均勻打碎",
+          "sampleState": "生",
+          "preparation": "去粗莖,混合均勻打碎"
+        },
+        "dataCategory": "樣品基本資料",
+        "category": "蔬菜類",
+        "locator": "20_2.csv 整合編號=E3100101"
+      }
+    },
+    {
+      "entryId": "tw-tfda:E0200101",
+      "source": "tw-tfda",
+      "declared": {
+        "officialCode": "E0200101",
+        "officialCodeStatus": "provided",
+        "officialCodeField": "整合編號",
+        "ndbNumber": null,
+        "originalName": "胡蘿蔔",
+        "aliases": [
+          "紅蘿蔔",
+          "紅菜頭",
+          "黃蘿蔔",
+          "丁香蘿蔔",
+          "人參",
+          "金筍"
+        ],
+        "aliasStatus": "provided",
+        "englishName": "Carrot",
+        "scientificName": null,
+        "scientificNameStatus": "not_provided",
+        "productForm": null,
+        "processingState": {
+          "生熟": [
+            "生"
+          ],
+          "干鲜": [],
+          "保存状态": []
+        },
+        "handlingMarks": [],
+        "stateEvidence": {
+          "field": "內容物描述",
+          "raw": "樣品狀態:生; 前處理描述:去蒂及皮,混合均勻打碎",
+          "sampleState": "生",
+          "preparation": "去蒂及皮,混合均勻打碎"
+        },
+        "dataCategory": "樣品基本資料",
+        "category": "蔬菜類",
+        "locator": "20_2.csv 整合編號=E0200101"
+      }
+    },
+    {
+      "entryId": "tw-tfda:E0100101",
+      "source": "tw-tfda",
+      "declared": {
+        "officialCode": "E0100101",
+        "officialCodeStatus": "provided",
+        "officialCodeField": "整合編號",
+        "ndbNumber": null,
+        "originalName": "牛蒡",
+        "aliases": [
+          "吳帽",
+          "吳某",
+          "牛菜",
+          "蒡翁菜",
+          "鼠黏"
+        ],
+        "aliasStatus": "provided",
+        "englishName": "Great burdock, edible burdock",
+        "scientificName": null,
+        "scientificNameStatus": "not_provided",
+        "productForm": null,
+        "processingState": {
+          "生熟": [
+            "生"
+          ],
+          "干鲜": [],
+          "保存状态": []
+        },
+        "handlingMarks": [
+          "去皮"
+        ],
+        "stateEvidence": {
+          "field": "內容物描述",
+          "raw": "樣品狀態:生; 前處理描述:去皮,混合均勻打碎",
+          "sampleState": "生",
+          "preparation": "去皮,混合均勻打碎"
+        },
+        "dataCategory": "樣品基本資料",
+        "category": "蔬菜類",
+        "locator": "20_2.csv 整合編號=E0100101"
+      }
+    },
+    {
+      "entryId": "tw-tfda:E2100201",
+      "source": "tw-tfda",
+      "declared": {
+        "officialCode": "E2100201",
+        "officialCodeStatus": "provided",
+        "officialCodeField": "整合編號",
+        "ndbNumber": null,
+        "originalName": "青蒜",
+        "aliases": [
+          "蒜仔",
+          "葫",
+          "胡蒜",
+          "洋蒜",
+          "韭蔥"
+        ],
+        "aliasStatus": "provided",
+        "englishName": "Garlic",
+        "scientificName": null,
+        "scientificNameStatus": "not_provided",
+        "productForm": null,
+        "processingState": {
+          "生熟": [
+            "生"
+          ],
+          "干鲜": [],
+          "保存状态": []
+        },
+        "handlingMarks": [],
+        "stateEvidence": {
+          "field": "內容物描述",
+          "raw": "樣品狀態:生; 前處理描述:去根部及葉尾與外葉,混合均勻打碎",
+          "sampleState": "生",
+          "preparation": "去根部及葉尾與外葉,混合均勻打碎"
+        },
+        "dataCategory": "樣品基本資料",
+        "category": "蔬菜類",
+        "locator": "20_2.csv 整合編號=E2100201"
+      }
+    },
+    {
+      "entryId": "tw-tfda:E4800201",
+      "source": "tw-tfda",
+      "declared": {
+        "officialCode": "E4800201",
+        "officialCodeStatus": "provided",
+        "officialCodeField": "整合編號",
+        "ndbNumber": null,
+        "originalName": "紅莧菜",
+        "aliases": [
+          "紅莧",
+          "虎菜",
+          "紅虎莧",
+          "赤莧",
+          "紅杏(荇)菜",
+          "赤杏菜",
+          "紫杏(莧)菜"
+        ],
+        "aliasStatus": "provided",
+        "englishName": "Edible amaranth; Chinese amaranth",
+        "scientificName": null,
+        "scientificNameStatus": "not_provided",
+        "productForm": null,
+        "processingState": {
+          "生熟": [
+            "生"
+          ],
+          "干鲜": [],
+          "保存状态": []
+        },
+        "handlingMarks": [],
+        "stateEvidence": {
+          "field": "內容物描述",
+          "raw": "樣品狀態:生; 前處理描述:去根部及粗莖,混合均勻打碎",
+          "sampleState": "生",
+          "preparation": "去根部及粗莖,混合均勻打碎"
+        },
+        "dataCategory": "樣品基本資料",
+        "category": "蔬菜類",
+        "locator": "20_2.csv 整合編號=E4800201"
+      }
+    },
+    {
+      "entryId": "tw-tfda:E5900101",
+      "source": "tw-tfda",
+      "declared": {
+        "officialCode": "E5900101",
+        "officialCodeStatus": "provided",
+        "officialCodeField": "整合編號",
+        "ndbNumber": null,
+        "originalName": "金針菜",
+        "aliases": [
+          "萱草",
+          "金針花",
+          "金針",
+          "黃花(菜)",
+          "萱花"
+        ],
+        "aliasStatus": "provided",
+        "englishName": "Day-lily; Common orange Day-lily",
+        "scientificName": null,
+        "scientificNameStatus": "not_provided",
+        "productForm": null,
+        "processingState": {
+          "生熟": [
+            "生"
+          ],
+          "干鲜": [],
+          "保存状态": []
+        },
+        "handlingMarks": [],
+        "stateEvidence": {
+          "field": "內容物描述",
+          "raw": "樣品狀態:生; 前處理描述:混合均勻打碎",
+          "sampleState": "生",
+          "preparation": "混合均勻打碎"
+        },
+        "dataCategory": "樣品基本資料",
+        "category": "蔬菜類",
+        "locator": "20_2.csv 整合編號=E5900101"
+      }
+    },
+    {
+      "entryId": "tw-tfda:E5000101",
+      "source": "tw-tfda",
+      "declared": {
+        "officialCode": "E5000101",
+        "officialCodeStatus": "provided",
+        "officialCodeField": "整合編號",
+        "ndbNumber": null,
+        "originalName": "菠菜",
+        "aliases": [
+          "菠菱菜",
+          "赤根菜",
+          "飛龍菜",
+          "角菜",
+          "波斯草",
+          "波斯菜",
+          "波菱菜"
+        ],
+        "aliasStatus": "provided",
+        "englishName": "Spinach",
+        "scientificName": null,
+        "scientificNameStatus": "not_provided",
+        "productForm": null,
+        "processingState": {
+          "生熟": [
+            "生"
+          ],
+          "干鲜": [],
+          "保存状态": []
+        },
+        "handlingMarks": [],
+        "stateEvidence": {
+          "field": "內容物描述",
+          "raw": "樣品狀態:生; 前處理描述:去根部,混合均勻打碎",
+          "sampleState": "生",
+          "preparation": "去根部,混合均勻打碎"
+        },
+        "dataCategory": "樣品基本資料",
+        "category": "蔬菜類",
+        "locator": "20_2.csv 整合編號=E5000101"
+      }
+    },
+    {
+      "entryId": "tw-tfda:E5000301",
+      "source": "tw-tfda",
+      "declared": {
+        "officialCode": "E5000301",
+        "officialCodeStatus": "provided",
+        "officialCodeField": "整合編號",
+        "ndbNumber": null,
+        "originalName": "冷凍菠菜",
+        "aliases": [
+          "菠菱菜",
+          "赤根菜",
+          "飛龍菜",
+          "角菜",
+          "波斯草",
+          "波斯菜",
+          "波菱菜"
+        ],
+        "aliasStatus": "provided",
+        "englishName": "Spinach: frozen",
+        "scientificName": null,
+        "scientificNameStatus": "not_provided",
+        "productForm": null,
+        "processingState": {
+          "生熟": [],
+          "干鲜": [],
+          "保存状态": [
+            "冷冻"
+          ]
+        },
+        "handlingMarks": [],
+        "stateEvidence": {
+          "field": "內容物描述",
+          "raw": "樣品狀態:冷凍包裝; 前處理描述:混合均勻打碎",
+          "sampleState": "冷凍包裝",
+          "preparation": "混合均勻打碎"
+        },
+        "dataCategory": "樣品基本資料",
+        "category": "蔬菜類",
+        "locator": "20_2.csv 整合編號=E5000301"
+      }
+    },
+    {
+      "entryId": "tw-tfda:A0400301",
+      "source": "tw-tfda",
+      "declared": {
+        "officialCode": "A0400301",
+        "officialCodeStatus": "provided",
+        "officialCodeField": "整合編號",
+        "ndbNumber": null,
+        "originalName": "甜玉米",
+        "aliases": [
+          "玉米",
+          "黃玉米"
+        ],
+        "aliasStatus": "provided",
+        "englishName": "Corn; Maize; Sweat corn",
+        "scientificName": null,
+        "scientificNameStatus": "not_provided",
+        "productForm": null,
+        "processingState": {
+          "生熟": [
+            "生"
+          ],
+          "干鲜": [],
+          "保存状态": []
+        },
+        "handlingMarks": [],
+        "stateEvidence": {
+          "field": "內容物描述",
+          "raw": "樣品狀態:生; 前處理描述:取玉米粒,混合均勻打碎",
+          "sampleState": "生",
+          "preparation": "取玉米粒,混合均勻打碎"
+        },
+        "dataCategory": "樣品基本資料",
+        "category": "穀物類",
+        "locator": "20_2.csv 整合編號=A0400301"
+      }
+    },
+    {
+      "entryId": "tw-tfda:A0410101",
+      "source": "tw-tfda",
+      "declared": {
+        "officialCode": "A0410101",
+        "officialCodeStatus": "provided",
+        "officialCodeField": "整合編號",
+        "ndbNumber": null,
+        "originalName": "乾玉米粒",
+        "aliases": [],
+        "aliasStatus": "not_provided",
+        "englishName": "Corn kernal; Maize kernal; for popcorn",
+        "scientificName": null,
+        "scientificNameStatus": "not_provided",
+        "productForm": null,
+        "processingState": {
+          "生熟": [],
+          "干鲜": [
+            "干"
+          ],
+          "保存状态": []
+        },
+        "handlingMarks": [],
+        "stateEvidence": {
+          "field": "內容物描述",
+          "raw": "樣品狀態:乾貨; 前處理描述:混合均勻磨碎",
+          "sampleState": "乾貨",
+          "preparation": "混合均勻磨碎"
+        },
+        "dataCategory": "樣品基本資料",
+        "category": "穀物類",
+        "locator": "20_2.csv 整合編號=A0410101"
+      }
+    },
+    {
+      "entryId": "tw-tfda:A0400101",
+      "source": "tw-tfda",
+      "declared": {
+        "officialCode": "A0400101",
+        "officialCodeStatus": "provided",
+        "officialCodeField": "整合編號",
+        "ndbNumber": null,
+        "originalName": "白玉米",
+        "aliases": [],
+        "aliasStatus": "not_provided",
+        "englishName": "White corn",
+        "scientificName": null,
+        "scientificNameStatus": "not_provided",
+        "productForm": null,
+        "processingState": {
+          "生熟": [
+            "生"
+          ],
+          "干鲜": [],
+          "保存状态": []
+        },
+        "handlingMarks": [],
+        "stateEvidence": {
+          "field": "內容物描述",
+          "raw": "樣品狀態:生; 前處理描述:取玉米粒,混合均均打碎",
+          "sampleState": "生",
+          "preparation": "取玉米粒,混合均均打碎"
+        },
+        "dataCategory": "樣品基本資料",
+        "category": "穀物類",
+        "locator": "20_2.csv 整合編號=A0400101"
+      }
+    },
+    {
+      "entryId": "tw-tfda:A0410201",
+      "source": "tw-tfda",
+      "declared": {
+        "officialCode": "A0410201",
+        "officialCodeStatus": "provided",
+        "officialCodeField": "整合編號",
+        "ndbNumber": null,
+        "originalName": "玉米胚芽",
+        "aliases": [
+          "玉米仁",
+          "珍珠米"
+        ],
+        "aliasStatus": "provided",
+        "englishName": "Corn germ",
+        "scientificName": null,
+        "scientificNameStatus": "not_provided",
+        "productForm": [
+          "胚芽"
+        ],
+        "processingState": {
+          "生熟": [
+            "生"
+          ],
+          "干鲜": [],
+          "保存状态": []
+        },
+        "handlingMarks": [],
+        "stateEvidence": {
+          "field": "內容物描述",
+          "raw": "樣品狀態:生; 前處理描述:混合均勻打碎",
+          "sampleState": "生",
+          "preparation": "混合均勻打碎"
+        },
+        "dataCategory": "樣品基本資料",
+        "category": "穀物類",
+        "locator": "20_2.csv 整合編號=A0410201"
+      }
+    },
+    {
+      "entryId": "tw-tfda:D3100301",
+      "source": "tw-tfda",
+      "declared": {
+        "officialCode": "D3100301",
+        "officialCodeStatus": "provided",
+        "officialCodeField": "整合編號",
+        "ndbNumber": null,
+        "originalName": "國產紅棗",
+        "aliases": [
+          "紅棗"
+        ],
+        "aliasStatus": "provided",
+        "englishName": "Chinese jujube",
+        "scientificName": null,
+        "scientificNameStatus": "not_provided",
+        "productForm": null,
+        "processingState": {
+          "生熟": [],
+          "干鲜": [],
+          "保存状态": []
+        },
+        "handlingMarks": [],
+        "stateEvidence": {
+          "field": "內容物描述",
+          "raw": "樣品狀態:紅棗,綠皮帶紅; 前處理描述:去蒂及籽,混合均勻打碎",
+          "sampleState": "紅棗,綠皮帶紅",
+          "preparation": "去蒂及籽,混合均勻打碎"
+        },
+        "dataCategory": "樣品基本資料",
+        "category": "水果類",
+        "locator": "20_2.csv 整合編號=D3100301"
+      }
+    },
+    {
+      "entryId": "tw-tfda:D3100401",
+      "source": "tw-tfda",
+      "declared": {
+        "officialCode": "D3100401",
+        "officialCodeStatus": "provided",
+        "officialCodeField": "整合編號",
+        "ndbNumber": null,
+        "originalName": "紅棗(乾)",
+        "aliases": [
+          "大棗",
+          "棗仔"
+        ],
+        "aliasStatus": "provided",
+        "englishName": "Chinese jujube",
+        "scientificName": null,
+        "scientificNameStatus": "not_provided",
+        "productForm": null,
+        "processingState": {
+          "生熟": [],
+          "干鲜": [
+            "干"
+          ],
+          "保存状态": []
+        },
+        "handlingMarks": [],
+        "stateEvidence": {
+          "field": "內容物描述",
+          "raw": "樣品狀態:乾貨; 前處理描述:去籽,混合均勻打碎",
+          "sampleState": "乾貨",
+          "preparation": "去籽,混合均勻打碎"
+        },
+        "dataCategory": "樣品基本資料",
+        "category": "水果類",
+        "locator": "20_2.csv 整合編號=D3100401"
+      }
+    },
+    {
+      "entryId": "tw-tfda:E6300103",
+      "source": "tw-tfda",
+      "declared": {
+        "officialCode": "E6300103",
+        "officialCodeStatus": "provided",
+        "officialCodeField": "整合編號",
+        "ndbNumber": null,
+        "originalName": "栗子南瓜",
+        "aliases": [
+          "金瓜",
+          "飯瓜",
+          "番(翻)瓜",
+          "倭(窩)瓜",
+          "紅(冬/西洋)南瓜",
+          "南瓜",
+          "北瓜",
+          "玉瓜",
+          "筍瓜"
+        ],
+        "aliasStatus": "provided",
+        "englishName": "Pumpkin",
+        "scientificName": null,
+        "scientificNameStatus": "not_provided",
+        "productForm": null,
+        "processingState": {
+          "生熟": [
+            "生"
+          ],
+          "干鲜": [],
+          "保存状态": []
+        },
+        "handlingMarks": [
+          "去皮"
+        ],
+        "stateEvidence": {
+          "field": "內容物描述",
+          "raw": "樣品狀態:生; 前處理描述:去皮及籽,混合均勻打碎",
+          "sampleState": "生",
+          "preparation": "去皮及籽,混合均勻打碎"
+        },
+        "dataCategory": "樣品基本資料",
+        "category": "蔬菜類",
+        "locator": "20_2.csv 整合編號=E6300103"
+      }
+    },
+    {
+      "entryId": "tw-tfda:E63001",
+      "source": "tw-tfda",
+      "declared": {
+        "officialCode": "E63001",
+        "officialCodeStatus": "provided",
+        "officialCodeField": "整合編號",
+        "ndbNumber": null,
+        "originalName": "南瓜平均值",
+        "aliases": [
+          "金瓜",
+          "飯瓜",
+          "番(翻)瓜",
+          "倭(窩)瓜",
+          "紅(冬/西洋)南瓜",
+          "南瓜",
+          "北瓜",
+          "玉瓜",
+          "筍瓜"
+        ],
+        "aliasStatus": "provided",
+        "englishName": "Pumkin; Chinese squash; Cashaw",
+        "scientificName": null,
+        "scientificNameStatus": "not_provided",
+        "productForm": null,
+        "processingState": {
+          "生熟": [
+            "生"
+          ],
+          "干鲜": [],
+          "保存状态": []
+        },
+        "handlingMarks": [
+          "去皮"
+        ],
+        "stateEvidence": {
+          "field": "內容物描述",
+          "raw": "樣品狀態:生; 前處理描述:去皮及籽,混合均勻打碎",
+          "sampleState": "生",
+          "preparation": "去皮及籽,混合均勻打碎"
+        },
+        "dataCategory": "樣品平均值",
+        "category": "蔬菜類",
+        "locator": "20_2.csv 整合編號=E63001"
+      }
+    },
+    {
+      "entryId": "tw-tfda:E3000501",
+      "source": "tw-tfda",
+      "declared": {
+        "officialCode": "E3000501",
+        "officialCodeStatus": "provided",
+        "officialCodeField": "整合編號",
+        "ndbNumber": null,
+        "originalName": "羽衣甘藍(有機)",
+        "aliases": [],
+        "aliasStatus": "not_provided",
+        "englishName": "Kale",
+        "scientificName": null,
+        "scientificNameStatus": "not_provided",
+        "productForm": null,
+        "processingState": {
+          "生熟": [
+            "生"
+          ],
+          "干鲜": [],
+          "保存状态": [
+            "冷藏"
+          ]
+        },
+        "handlingMarks": [],
+        "stateEvidence": {
+          "field": "內容物描述",
+          "raw": "樣品狀態:生,冷藏袋裝; 前處理描述:混合均勻打碎",
+          "sampleState": "生,冷藏袋裝",
+          "preparation": "混合均勻打碎"
+        },
+        "dataCategory": "樣品基本資料",
+        "category": "蔬菜類",
+        "locator": "20_2.csv 整合編號=E3000501"
+      }
+    },
+    {
+      "entryId": "us-usda-fdc:2710826",
+      "source": "us-usda-fdc",
+      "declared": {
+        "officialCode": "2710826",
+        "officialCodeStatus": "provided",
+        "officialCodeField": "fdcId",
+        "ndbNumber": 100350,
+        "originalName": "Corn, sweet, yellow and white kernels,  fresh, raw",
+        "aliases": [],
+        "aliasStatus": "not_provided",
+        "englishName": "Corn, sweet, yellow and white kernels,  fresh, raw",
+        "scientificName": null,
+        "scientificNameStatus": "not_provided",
+        "productForm": null,
+        "processingState": {
+          "生熟": [
+            "生"
+          ],
+          "干鲜": [
+            "鲜"
+          ],
+          "保存状态": []
+        },
+        "handlingMarks": [],
+        "stateEvidence": {
+          "field": "description（来源无状态字段，状态词只在文本里）",
+          "raw": "Corn, sweet, yellow and white kernels,  fresh, raw",
+          "sampleState": null,
+          "preparation": null
+        },
+        "dataCategory": "Foundation",
+        "category": "Vegetables and Vegetable Products",
+        "locator": "FoundationFoods fdcId=2710826"
+      }
+    },
+    {
+      "entryId": "us-usda-fdc:746764",
+      "source": "us-usda-fdc",
+      "declared": {
+        "officialCode": "746764",
+        "officialCodeStatus": "provided",
+        "officialCodeField": "fdcId",
+        "ndbNumber": 11130,
+        "originalName": "Carrots, frozen, unprepared",
+        "aliases": [],
+        "aliasStatus": "not_provided",
+        "englishName": "Carrots, frozen, unprepared",
+        "scientificName": null,
+        "scientificNameStatus": "not_provided",
+        "productForm": null,
+        "processingState": {
+          "生熟": [],
+          "干鲜": [],
+          "保存状态": [
+            "冷冻"
+          ]
+        },
+        "handlingMarks": [],
+        "stateEvidence": {
+          "field": "description（来源无状态字段，状态词只在文本里）",
+          "raw": "Carrots, frozen, unprepared",
+          "sampleState": null,
+          "preparation": null
+        },
+        "dataCategory": "Foundation",
+        "category": "Vegetables and Vegetable Products",
+        "locator": "FoundationFoods fdcId=746764"
+      }
+    },
+    {
+      "entryId": "us-usda-fdc:1999632",
+      "source": "us-usda-fdc",
+      "declared": {
+        "officialCode": "1999632",
+        "officialCodeStatus": "provided",
+        "officialCodeField": "fdcId",
+        "ndbNumber": 100260,
+        "originalName": "Spinach, baby",
+        "aliases": [],
+        "aliasStatus": "not_provided",
+        "englishName": "Spinach, baby",
+        "scientificName": null,
+        "scientificNameStatus": "not_provided",
+        "productForm": null,
+        "processingState": {
+          "生熟": [],
+          "干鲜": [],
+          "保存状态": []
+        },
+        "handlingMarks": [],
+        "stateEvidence": {
+          "field": "description（来源无状态字段，状态词只在文本里）",
+          "raw": "Spinach, baby",
+          "sampleState": null,
+          "preparation": null
+        },
+        "dataCategory": "Foundation",
+        "category": "Vegetables and Vegetable Products",
+        "locator": "FoundationFoods fdcId=1999632"
+      }
+    },
+    {
+      "entryId": "us-usda-fdc:323505",
+      "source": "us-usda-fdc",
+      "declared": {
+        "officialCode": "323505",
+        "officialCodeStatus": "provided",
+        "officialCodeField": "fdcId",
+        "ndbNumber": 11233,
+        "originalName": "Kale, raw",
+        "aliases": [],
+        "aliasStatus": "not_provided",
+        "englishName": "Kale, raw",
+        "scientificName": "Brassica oleracea (Acephala Group)",
+        "scientificNameStatus": "provided",
+        "productForm": null,
+        "processingState": {
+          "生熟": [
+            "生"
+          ],
+          "干鲜": [],
+          "保存状态": []
+        },
+        "handlingMarks": [],
+        "stateEvidence": {
+          "field": "description（来源无状态字段，状态词只在文本里）",
+          "raw": "Kale, raw",
+          "sampleState": null,
+          "preparation": null
+        },
+        "dataCategory": "Foundation",
+        "category": "Vegetables and Vegetable Products",
+        "locator": "FoundationFoods fdcId=323505"
+      }
+    },
+    {
+      "entryId": "cn-cfcd-nlc:292",
+      "source": "cn-cfcd-nlc",
+      "declared": {
+        "officialCode": null,
+        "officialCodeStatus": "not_provided",
+        "officialCodeField": "foodinfo 页面 id（非官方编号）",
+        "ndbNumber": null,
+        "originalName": "玉米(鲜)",
+        "aliases": [],
+        "aliasStatus": "not_provided",
+        "englishName": null,
+        "scientificName": null,
+        "scientificNameStatus": "not_provided",
+        "productForm": null,
+        "processingState": {
+          "生熟": [],
+          "干鲜": [
+            "鲜"
+          ],
+          "保存状态": []
+        },
+        "handlingMarks": [],
+        "stateEvidence": {
+          "field": "名称 + 食物类/亚类行（捕获页无状态字段）",
+          "raw": "玉米(鲜) 食物类：谷类及制品 亚   类：玉米",
+          "localPageId": "292",
+          "note": "foodinfo 页面 id 不是官方食物编号，不作为官方编号使用"
+        },
+        "dataCategory": "单条记录",
+        "category": "食物类：谷类及制品 亚   类：玉米",
+        "locator": "tool-batch-1.txt foodinfo/292.html"
+      }
+    },
+    {
+      "entryId": "cn-cfcd-nlc:525",
+      "source": "cn-cfcd-nlc",
+      "declared": {
+        "officialCode": null,
+        "officialCodeStatus": "not_provided",
+        "officialCodeField": "foodinfo 页面 id（非官方编号）",
+        "ndbNumber": null,
+        "originalName": "山药[薯蓣，大薯](鲜)",
+        "aliases": [
+          "薯蓣",
+          "大薯"
+        ],
+        "aliasStatus": "provided",
+        "englishName": null,
+        "scientificName": null,
+        "scientificNameStatus": "not_provided",
+        "productForm": null,
+        "processingState": {
+          "生熟": [],
+          "干鲜": [
+            "鲜"
+          ],
+          "保存状态": []
+        },
+        "handlingMarks": [],
+        "stateEvidence": {
+          "field": "名称 + 食物类/亚类行（捕获页无状态字段）",
+          "raw": "山药[薯蓣，大薯](鲜) 食物类：蔬菜类及制品 亚   类：薯芋类",
+          "localPageId": "525",
+          "note": "foodinfo 页面 id 不是官方食物编号，不作为官方编号使用"
+        },
+        "dataCategory": "单条记录",
+        "category": "食物类：蔬菜类及制品 亚   类：薯芋类",
+        "locator": "tool-batch-1.txt foodinfo/525.html"
+      }
+    },
+    {
+      "entryId": "cn-cfcd-nlc:473",
+      "source": "cn-cfcd-nlc",
+      "declared": {
+        "officialCode": null,
+        "officialCodeStatus": "not_provided",
+        "officialCodeField": "foodinfo 页面 id（非官方编号）",
+        "ndbNumber": null,
+        "originalName": "菠菜[赤根菜](鲜)",
+        "aliases": [
+          "赤根菜"
+        ],
+        "aliasStatus": "provided",
+        "englishName": null,
+        "scientificName": null,
+        "scientificNameStatus": "not_provided",
+        "productForm": null,
+        "processingState": {
+          "生熟": [],
+          "干鲜": [
+            "鲜"
+          ],
+          "保存状态": []
+        },
+        "handlingMarks": [],
+        "stateEvidence": {
+          "field": "名称 + 食物类/亚类行（捕获页无状态字段）",
+          "raw": "菠菜[赤根菜](鲜) 食物类：蔬菜类及制品 亚   类：嫩茎、叶、花菜类",
+          "localPageId": "473",
+          "note": "foodinfo 页面 id 不是官方食物编号，不作为官方编号使用"
+        },
+        "dataCategory": "单条记录",
+        "category": "食物类：蔬菜类及制品 亚   类：嫩茎、叶、花菜类",
+        "locator": "tool-batch-1.txt foodinfo/473.html"
+      }
+    },
+    {
+      "entryId": "cn-cfcd-nlc:426",
+      "source": "cn-cfcd-nlc",
+      "declared": {
+        "officialCode": null,
+        "officialCodeStatus": "not_provided",
+        "officialCodeField": "foodinfo 页面 id（非官方编号）",
+        "ndbNumber": null,
+        "originalName": "南瓜[倭瓜，番瓜](鲜)",
+        "aliases": [
+          "倭瓜",
+          "番瓜"
+        ],
+        "aliasStatus": "provided",
+        "englishName": null,
+        "scientificName": null,
+        "scientificNameStatus": "not_provided",
+        "productForm": null,
+        "processingState": {
+          "生熟": [],
+          "干鲜": [
+            "鲜"
+          ],
+          "保存状态": []
+        },
+        "handlingMarks": [],
+        "stateEvidence": {
+          "field": "名称 + 食物类/亚类行（捕获页无状态字段）",
+          "raw": "南瓜[倭瓜，番瓜](鲜) 食物类：蔬菜类及制品 亚   类：茄果、瓜菜类",
+          "localPageId": "426",
+          "note": "foodinfo 页面 id 不是官方食物编号，不作为官方编号使用"
+        },
+        "dataCategory": "单条记录",
+        "category": "食物类：蔬菜类及制品 亚   类：茄果、瓜菜类",
+        "locator": "tool-batch-2.txt foodinfo/426.html"
+      }
+    },
+    {
+      "entryId": "cn-cfcd-nlc:674",
+      "source": "cn-cfcd-nlc",
+      "declared": {
+        "officialCode": null,
+        "officialCodeStatus": "not_provided",
+        "officialCodeField": "foodinfo 页面 id（非官方编号）",
+        "ndbNumber": null,
+        "originalName": "枣(鲜)",
+        "aliases": [],
+        "aliasStatus": "not_provided",
+        "englishName": null,
+        "scientificName": null,
+        "scientificNameStatus": "not_provided",
+        "productForm": null,
+        "processingState": {
+          "生熟": [],
+          "干鲜": [
+            "鲜"
+          ],
+          "保存状态": []
+        },
+        "handlingMarks": [],
+        "stateEvidence": {
+          "field": "名称 + 食物类/亚类行（捕获页无状态字段）",
+          "raw": "枣(鲜) 食物类：水果类及制品 亚   类：核果类",
+          "localPageId": "674",
+          "note": "foodinfo 页面 id 不是官方食物编号，不作为官方编号使用"
+        },
+        "dataCategory": "单条记录",
+        "category": "食物类：水果类及制品 亚   类：核果类",
+        "locator": "tool-batch-2.txt foodinfo/674.html"
+      }
+    },
+    {
+      "entryId": "cn-cfcd-nlc:435",
+      "source": "cn-cfcd-nlc",
+      "declared": {
+        "officialCode": null,
+        "officialCodeStatus": "not_provided",
+        "officialCodeField": "foodinfo 页面 id（非官方编号）",
+        "ndbNumber": null,
+        "originalName": "南瓜(栗面)",
+        "aliases": [],
+        "aliasStatus": "not_provided",
+        "englishName": null,
+        "scientificName": null,
+        "scientificNameStatus": "not_provided",
+        "productForm": null,
+        "processingState": {
+          "生熟": [],
+          "干鲜": [],
+          "保存状态": []
+        },
+        "handlingMarks": [],
+        "stateEvidence": {
+          "field": "名称 + 食物类/亚类行（捕获页无状态字段）",
+          "raw": "南瓜(栗面) 食物类：蔬菜类及制品 亚   类：茄果、瓜菜类",
+          "localPageId": "435",
+          "note": "foodinfo 页面 id 不是官方食物编号，不作为官方编号使用"
+        },
+        "dataCategory": "单条记录",
+        "category": "食物类：蔬菜类及制品 亚   类：茄果、瓜菜类",
+        "locator": "tool-batch-2.txt foodinfo/435.html"
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "pairId": "p01",
+      "left": {
+        "source": "cn-cfcd-nlc",
+        "code": "473"
+      },
+      "right": {
+        "source": "tw-tfda",
+        "code": "E5000101"
+      },
+      "basis": "docs/171 §2 R4：同名但是否只有名称证据"
+    },
+    {
+      "pairId": "p02",
+      "left": {
+        "source": "cn-cfcd-nlc",
+        "code": "473"
+      },
+      "right": {
+        "source": "tw-tfda",
+        "code": "E5000301"
+      },
+      "basis": "docs/170 §1：鲜 vs 冷冻是否应判冲突"
+    },
+    {
+      "pairId": "p03",
+      "left": {
+        "source": "cn-cfcd-nlc",
+        "code": "473"
+      },
+      "right": {
+        "source": "us-usda-fdc",
+        "code": "1999632"
+      },
+      "basis": "docs/170 §1：别名桥召回，成熟度未声明"
+    },
+    {
+      "pairId": "p04",
+      "left": {
+        "source": "cn-cfcd-nlc",
+        "code": "292"
+      },
+      "right": {
+        "source": "tw-tfda",
+        "code": "A0400301"
+      },
+      "basis": "docs/171 §2 R2：上位名 vs 具体品种"
+    },
+    {
+      "pairId": "p05",
+      "left": {
+        "source": "cn-cfcd-nlc",
+        "code": "292"
+      },
+      "right": {
+        "source": "us-usda-fdc",
+        "code": "2710826"
+      },
+      "basis": "docs/171 §6：唯一有判别性一致的候选"
+    },
+    {
+      "pairId": "p06",
+      "left": {
+        "source": "cn-cfcd-nlc",
+        "code": "435"
+      },
+      "right": {
+        "source": "tw-tfda",
+        "code": "E6300103"
+      },
+      "basis": "docs/170 §1：品种线索字面接近"
+    },
+    {
+      "pairId": "p07",
+      "left": {
+        "source": "cn-cfcd-nlc",
+        "code": "426"
+      },
+      "right": {
+        "source": "tw-tfda",
+        "code": "E63001"
+      },
+      "basis": "docs/170 §2：平均记录属统计对象差异"
+    },
+    {
+      "pairId": "p08",
+      "left": {
+        "source": "us-usda-fdc",
+        "code": "323505"
+      },
+      "right": {
+        "source": "tw-tfda",
+        "code": "E3000501"
+      },
+      "basis": "docs/170 §1：一侧有機、一侧未声明"
+    }
+  ],
+  "notProduced": [
+    "跨来源数值比较结论",
+    "哪一来源更准",
+    "同食物合并补值",
+    "营养高低排名",
+    "学名/官方编号的推断填充"
+  ]
+}

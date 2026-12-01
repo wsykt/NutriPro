@@ -1,0 +1,333 @@
+{
+  "ingested": false,
+  "entries": [
+    {
+      "id": "who-diet-fruit-v1",
+      "kind": "source_excerpt",
+      "source_id": "WHO:healthy-diet",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet",
+      "title": "水果和蔬菜合计摄入",
+      "text": "WHO建议10岁以上人群每天至少摄入400克水果和蔬菜；这是两类合计，不是各400克。",
+      "content_hash": "c209d060d5e53a5bd6f397d66459ef0adf3fe67ecb02a930503265a6e9e3cb75",
+      "review_status": "pending_review",
+      "version": 1,
+      "derived_from": [
+        "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"
+      ],
+      "topic_tags": [
+        "蔬果",
+        "饮食指南"
+      ],
+      "population_tags": [
+        "10岁以上"
+      ],
+      "numeric_basis": {
+        "period": "每日",
+        "age_years_min_exclusive": 10,
+        "metric": "水果和蔬菜合计",
+        "operator": ">=",
+        "value": 400,
+        "unit": "g"
+      },
+      "source_published_at": "2026-01-26",
+      "accessed_at": "2026-10-24",
+      "source_section": "Carbohydrates",
+      "source_quote": "400 grams",
+      "representation": "agent_authored_chinese_summary",
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "官方事实说明页的中文概述，不是原文逐句翻译；尚未人工医学审核。数值须保留人群、比较符和计量口径，不能当作疾病个体处方。",
+      "source": "World Health Organization — official fact sheet",
+      "retrieval_domains": [
+        "health_guidance",
+        "education_reference"
+      ],
+      "publisher": "世界卫生组织（WHO）"
+    },
+    {
+      "id": "who-diet-fibre-v1",
+      "kind": "source_excerpt",
+      "source_id": "WHO:healthy-diet",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet",
+      "title": "食物天然膳食纤维摄入",
+      "text": "WHO建议10岁以上人群每天至少摄入25克食物天然膳食纤维；该数值不是每100克食物的成分值。",
+      "content_hash": "79310473ba9d48dd9f99579eb9268bc1ffc45dfdd167e906d11875c2d76bcf10",
+      "review_status": "pending_review",
+      "version": 1,
+      "derived_from": [
+        "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"
+      ],
+      "topic_tags": [
+        "膳食纤维",
+        "饮食指南"
+      ],
+      "population_tags": [
+        "10岁以上"
+      ],
+      "numeric_basis": {
+        "period": "每日",
+        "age_years_min_exclusive": 10,
+        "metric": "食物天然膳食纤维",
+        "operator": ">=",
+        "value": 25,
+        "unit": "g"
+      },
+      "source_published_at": "2026-01-26",
+      "accessed_at": "2026-10-24",
+      "source_section": "Carbohydrates",
+      "source_quote": "naturally-occurring dietary fibre",
+      "representation": "agent_authored_chinese_summary",
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "官方事实说明页的中文概述，不是原文逐句翻译；尚未人工医学审核。数值须保留人群、比较符和计量口径，不能当作疾病个体处方。",
+      "source": "World Health Organization — official fact sheet",
+      "retrieval_domains": [
+        "health_guidance",
+        "education_reference"
+      ],
+      "publisher": "世界卫生组织（WHO）"
+    },
+    {
+      "id": "who-diet-free-sugars-v1",
+      "kind": "source_excerpt",
+      "source_id": "WHO:healthy-diet",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet",
+      "title": "游离糖与每日供能比例",
+      "text": "WHO建议游离糖供能低于每日总能量10%；游离糖也包括蜂蜜、糖浆和果汁中的糖，不等同全部碳水。",
+      "content_hash": "c6a36145584f66aa6e937d585361fb2969c672cfe10a6280760ef26b58752b35",
+      "review_status": "pending_review",
+      "version": 1,
+      "derived_from": [
+        "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"
+      ],
+      "topic_tags": [
+        "游离糖",
+        "果汁"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "numeric_basis": {
+        "period": "每日",
+        "metric": "游离糖供能占总能量",
+        "operator": "<",
+        "value": 10,
+        "unit": "%"
+      },
+      "source_published_at": "2026-01-26",
+      "accessed_at": "2026-10-24",
+      "source_section": "Sugars",
+      "source_quote": "free sugars",
+      "representation": "agent_authored_chinese_summary",
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "官方事实说明页的中文概述，不是原文逐句翻译；尚未人工医学审核。数值须保留人群、比较符和计量口径，不能当作疾病个体处方。",
+      "source": "World Health Organization — official fact sheet",
+      "retrieval_domains": [
+        "health_guidance",
+        "education_reference"
+      ],
+      "publisher": "世界卫生组织（WHO）"
+    },
+    {
+      "id": "who-diet-salt-v1",
+      "kind": "source_excerpt",
+      "source_id": "WHO:healthy-diet",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet",
+      "title": "成人食盐和钠的区别",
+      "text": "WHO建议成人每天食盐少于5克，约合钠2克；不能将5克食盐当作5克钠，也不能直接套用为儿童上限。",
+      "content_hash": "b1b4a84b2939134c67c3b02f53eacce182cb47c3c7b61354a46df1ca063e8233",
+      "review_status": "pending_review",
+      "version": 1,
+      "derived_from": [
+        "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"
+      ],
+      "topic_tags": [
+        "食盐",
+        "钠"
+      ],
+      "population_tags": [
+        "成人"
+      ],
+      "numeric_basis": {
+        "period": "每日",
+        "population": "成人",
+        "metric": "食盐",
+        "operator": "<",
+        "value": 5,
+        "unit": "g",
+        "sodium_equivalent_g": 2
+      },
+      "source_published_at": "2026-01-26",
+      "accessed_at": "2026-10-24",
+      "source_section": "Salt/sodium and potassium",
+      "source_quote": "salt intake should be limited to less than",
+      "representation": "agent_authored_chinese_summary",
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "官方事实说明页的中文概述，不是原文逐句翻译；尚未人工医学审核。数值须保留人群、比较符和计量口径，不能当作疾病个体处方。",
+      "source": "World Health Organization — official fact sheet",
+      "retrieval_domains": [
+        "health_guidance",
+        "education_reference"
+      ],
+      "publisher": "世界卫生组织（WHO）"
+    },
+    {
+      "id": "who-diet-principles-v1",
+      "kind": "source_excerpt",
+      "source_id": "WHO:healthy-diet",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet",
+      "title": "健康膳食四项原则",
+      "text": "WHO将充足、平衡、适度、多样列为健康膳食核心原则；具体构成受年龄、活动和文化等因素影响。",
+      "content_hash": "da6036b184022887d65670def2f626e03aa84ebcd8bd440778ebfc6e60a25abe",
+      "review_status": "pending_review",
+      "version": 1,
+      "derived_from": [
+        "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"
+      ],
+      "topic_tags": [
+        "膳食平衡"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "numeric_basis": {},
+      "source_published_at": "2026-01-26",
+      "accessed_at": "2026-10-24",
+      "source_section": "Overview",
+      "source_quote": "adequacy, balance, moderation and diversity",
+      "representation": "agent_authored_chinese_summary",
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "官方事实说明页的中文概述，不是原文逐句翻译；尚未人工医学审核。数值须保留人群、比较符和计量口径，不能当作疾病个体处方。",
+      "source": "World Health Organization — official fact sheet",
+      "retrieval_domains": [
+        "health_guidance",
+        "education_reference"
+      ],
+      "publisher": "世界卫生组织（WHO）"
+    },
+    {
+      "id": "who-activity-definition-v1",
+      "kind": "source_excerpt",
+      "source_id": "WHO:physical-activity",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/physical-activity",
+      "title": "身体活动包括日常移动",
+      "text": "WHO的身体活动定义涵盖需要消耗能量的骨骼肌运动，包括交通、工作、家务和休闲活动，不只限于运动训练。",
+      "content_hash": "e1ccf7af8ae2eba06c08f3d484f9f4c20efabaae85828b5bd0ce97380501153a",
+      "review_status": "pending_review",
+      "version": 1,
+      "derived_from": [
+        "https://www.who.int/news-room/fact-sheets/detail/physical-activity"
+      ],
+      "topic_tags": [
+        "身体活动",
+        "家务"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "numeric_basis": {},
+      "source_published_at": "2024-06-26",
+      "accessed_at": "2026-10-24",
+      "source_section": "Overview",
+      "source_quote": "any bodily movement",
+      "representation": "agent_authored_chinese_summary",
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "官方事实说明页的中文概述，不是原文逐句翻译；尚未人工医学审核。数值须保留人群、比较符和计量口径，不能当作疾病个体处方。",
+      "source": "World Health Organization — official fact sheet",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "publisher": "世界卫生组织（WHO）"
+    },
+    {
+      "id": "who-activity-sedentary-v1",
+      "kind": "source_excerpt",
+      "source_id": "WHO:physical-activity",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/physical-activity",
+      "title": "久坐行为的含义",
+      "text": "WHO将清醒状态下坐、斜倚或躺卧等低能量消耗行为称为久坐行为；不能将所有躺卧时间都计入久坐。",
+      "content_hash": "ef65d7e7345e501b01039778a90deaffe36fc98b49a9f64f77754b06e1d4fcf8",
+      "review_status": "pending_review",
+      "version": 1,
+      "derived_from": [
+        "https://www.who.int/news-room/fact-sheets/detail/physical-activity"
+      ],
+      "topic_tags": [
+        "久坐",
+        "清醒"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "numeric_basis": {},
+      "source_published_at": "2024-06-26",
+      "accessed_at": "2026-10-24",
+      "source_section": "Benefits of physical activity and risks of sedentary behaviour and inactivity",
+      "source_quote": "while awake",
+      "representation": "agent_authored_chinese_summary",
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "官方事实说明页的中文概述，不是原文逐句翻译；尚未人工医学审核。数值须保留人群、比较符和计量口径，不能当作疾病个体处方。",
+      "source": "World Health Organization — official fact sheet",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "publisher": "世界卫生组织（WHO）"
+    },
+    {
+      "id": "who-activity-small-amount-v1",
+      "kind": "source_excerpt",
+      "source_id": "WHO:physical-activity",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/physical-activity",
+      "title": "少量身体活动也有价值",
+      "text": "WHO指出有身体活动优于完全没有，各类身体活动都应计算；各年龄组应限制久坐时间，具体运动量需按人群查看指南。",
+      "content_hash": "62fa5082c5d9d7e04e3b70ec52b1b964f8f353da24e721c5b706e034789c7d67",
+      "review_status": "pending_review",
+      "version": 1,
+      "derived_from": [
+        "https://www.who.int/news-room/fact-sheets/detail/physical-activity"
+      ],
+      "topic_tags": [
+        "身体活动",
+        "久坐"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "numeric_basis": {},
+      "source_published_at": "2024-06-26",
+      "accessed_at": "2026-10-24",
+      "source_section": "How much physical activity is recommended?",
+      "source_quote": "all physical activity counts",
+      "representation": "agent_authored_chinese_summary",
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "官方事实说明页的中文概述，不是原文逐句翻译；尚未人工医学审核。数值须保留人群、比较符和计量口径，不能当作疾病个体处方。",
+      "source": "World Health Organization — official fact sheet",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "publisher": "世界卫生组织（WHO）"
+    }
+  ]
+}

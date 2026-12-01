@@ -3,21 +3,36 @@ server:
 
 spring:
   datasource:
-    url: jdbc:sqlite:./data/health.db
+    # 生产必须显式指定绝对路径（HEALTH_DB_PATH=/app/data/health.db）。
+    # 保留相对默认是为了本地开发开箱即用 —— 但相对路径依赖进程工作目录，
+    # 换一种启动方式（jar / systemd / docker）就会静默指向不同的库文件。
+    url: jdbc:sqlite:${HEALTH_DB_PATH:./data/health.db}
     driver-class-name: org.sqlite.JDBC
+  servlet:
+    multipart:
+      # 与 upload.max-size-mb: 10 对齐：不配则 Spring Boot 默认 1MB 生效，
+      # 用户传 >1MB 头像会在框架层就被拒，FileService 里的 10MB 校验成为死代码。
+      # max-request-size 留 2MB 余量给表单其他字段（userId 等）。
+      max-file-size: 10MB
+      max-request-size: 12MB
   jpa:
     database-platform: org.sqlite.hibernate.dialect.SQLiteDialect
     hibernate:
-      ddl-auto: update
-    show-sql: true
+      # 生产应设为 none（首次部署可临时用 update 建表后改回）。
+      # update 会在启动时自动 ALTER 表结构，SQLite 下漂移难以回滚，且有并发写风险。
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    # 生产必须 false：逐条打印 SQL 会拖慢吞吐，且 SQL 里含用户数据，落日志即泄漏。
+    show-sql: ${JPA_SHOW_SQL:false}
     properties:
       hibernate:
-        format_sql: true
+        format_sql: ${JPA_FORMAT_SQL:false}
   jackson:
     default-property-inclusion: non_null
 
 upload:
-  path: ./uploads
+  # 生产必须通过 UPLOAD_PATH 指定绝对路径（prod 启动自检会拒绝相对路径），
+  # 否则文件会写到进程 CWD 下，换部署目录就"丢图"。
+  path: ${UPLOAD_PATH:./uploads}
   access-prefix: /uploads
   max-size-mb: 10
 
@@ -35,7 +50,20 @@ health:
     # AI 咨询接口：每用户（或 IP）30 次 / 分钟（防烧 token）
     ai-max: 30
     ai-window-seconds: 60
+    # 团队任务提交（POST /api/ai/team/tasks）：每用户 6 次 / 分钟
+    # 同步执行、单次成本高，单独一桶；GET 状态查询仍走上面的 AI 桶
+    team-max: 6
+    team-window-seconds: 60
+    # 文件上传（头像等）：每用户（或 IP）20 次 / 10 分钟
+    # 单次最大 10MB 且直写磁盘，不限流可被认证用户无限刷满磁盘
+    file-max: 20
+    file-window-seconds: 600
   ai-service:
     # Docker 部署时通过 AI_SERVICE_URL 覆盖为 http://ai_service:8002
     url: ${AI_SERVICE_URL:http://localhost:8002}
     api-prefix: /api/v1
+    # 内部调用令牌：与 ai_service 的 AI_INTERNAL_TOKEN 保持同一个值。
+    # ai_service 在生产环境（ENV_MODE=prod）强制校验该令牌，缺失时启动即失败，
+    # 因此两边必须同时配置。留空表示未启用（仅适用于开发/演示环境）。
+    # 由 TracePropagationInterceptor 自动注入到所有出站请求头。
+    internal-token: ${AI_INTERNAL_TOKEN:}

@@ -10,6 +10,10 @@ import com.health.repository.RecipeRepository;
 import com.health.repository.UserRepository;
 import com.health.entity.SavedRecipe;
 import com.health.repository.SavedRecipeRepository;
+import com.health.util.nutrition.ConversionConfidence;
+import com.health.util.nutrition.FoodState;
+import com.health.util.nutrition.NutritionInput;
+import com.health.util.nutrition.PortionResolution;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -473,7 +477,7 @@ public class RecipeService {
      */
     private List<Map<String, Object>> estimateIngredientNutrition(List<RecipeIngredient> ingredients) {
         List<Map<String, Object>> result = new ArrayList<Map<String, Object>>();
-        List<Food> allFoods = foodRepository.findAll();
+        List<Food> allFoods = foodRepository.findAllApproved();
 
         double totalWeight = 0;
         for (RecipeIngredient ing : ingredients) {
@@ -490,14 +494,25 @@ public class RecipeService {
 
             Food matched = findBestFoodMatch(ing.getIngredientName(), allFoods);
             if (matched != null) {
-                double ratio = 1.0;
-                if (ing.getAmount() != null && ing.getUnit() != null && "g".equals(ing.getUnit())) {
-                    ratio = ing.getAmount().doubleValue() / 100.0;
-                }
-                item.put("calories", matched.getCalorie() != null ? matched.getCalorie().doubleValue() * ratio : 0);
-                item.put("protein", matched.getProtein() != null ? matched.getProtein().doubleValue() * ratio : 0);
-                item.put("fat", matched.getFat() != null ? matched.getFat().doubleValue() * ratio : 0);
-                item.put("carbs", matched.getCarb() != null ? matched.getCarb().doubleValue() * ratio : 0);
+                // 单位换算统一走营养口径表：g/kg 精确，ml 按密度（无密度则显式 1:1 近似），
+                // 个/份等按份量表估算；认不出的单位不给默认克重，也不退回"整份=100g"。
+                NutritionInput portionInput = NutritionInput.ofAmount(matched, ing.getAmount(), ing.getUnit());
+                PortionResolution portion = portionInput.resolve();
+                Double ratio = portion.isUsable()
+                        ? portion.getGrams().doubleValue() / portionInput.effectiveBasisMass().doubleValue()
+                        : null;
+
+                item.put("resolvedGrams", portion.getGrams());
+                item.put("basisConfidence", portion.getConfidence().name());
+                item.put("assumptions", portion.getAssumptions());
+                item.put("foodState", FoodState.fromCode(matched.getFoodState()).getCode());
+                item.put("nutritionStatus", ratio == null ? "UNRESOLVED"
+                        : (portion.getConfidence() == ConversionConfidence.APPROXIMATE ? "APPROXIMATE" : "EXACT"));
+
+                item.put("calories", scaled(matched.getCalorie(), ratio));
+                item.put("protein", scaled(matched.getProtein(), ratio));
+                item.put("fat", scaled(matched.getFat(), ratio));
+                item.put("carbs", scaled(matched.getCarb(), ratio));
                 item.put("foodCategory", matched.getFoodCategory());
 
                 boolean showGi = matched.getShowGi() != null && matched.getShowGi() == 1;
@@ -509,16 +524,23 @@ public class RecipeService {
                             ? ing.getAmount().doubleValue() / totalWeight : 0;
                     item.put("giContribution", matched.getGiValue().doubleValue() * weightRatio);
                 }
-                if (showFolicAcid && matched.getFolicAcid() != null) {
+                if (showFolicAcid && matched.getFolicAcid() != null && ratio != null) {
                     item.put("folicAcid", matched.getFolicAcid().doubleValue() * ratio);
                 }
-                if (showDha && matched.getDha() != null) {
+                if (showDha && matched.getDha() != null && ratio != null) {
                     item.put("dha", matched.getDha().doubleValue() * ratio);
                 }
             }
             result.add(item);
         }
         return result;
+    }
+
+    /** 按折算比例缩放每 100g 营养值；比例不可用或原值缺失时返回 null，不补 0。 */
+    private Double scaled(BigDecimal perBasis, Double ratio) {
+        if (perBasis == null || ratio == null) return null;
+        return BigDecimal.valueOf(perBasis.doubleValue() * ratio)
+                .setScale(2, java.math.RoundingMode.HALF_UP).doubleValue();
     }
 
     /**
@@ -1138,7 +1160,7 @@ public class RecipeService {
      */
     private List<Map<String, Object>> analyzeIngredientsWithFoodDB(List<RecipeIngredient> ingredients) {
         List<Map<String, Object>> result = new ArrayList<Map<String, Object>>();
-        List<Food> allFoods = foodRepository.findAll();
+        List<Food> allFoods = foodRepository.findAllApproved();
 
         for (RecipeIngredient ingredient : ingredients) {
             String name = ingredient.getIngredientName();

@@ -9,7 +9,11 @@ import uuid
 from datetime import datetime as dt
 from typing import Any, Dict, List, Optional, Tuple
 from vector.retriever import retriever
+from services import retrieval_contract as rc
 from services.knowledge_router import knowledge_router
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 # ============================================================
@@ -69,12 +73,13 @@ def _chunk_text(text: str, chunk_size: int = 600, overlap: int = 100) -> List[st
 # Agent 使用的上下文构建（已有）
 # ============================================================
 
-def build_kb_context(query: str, top_k: int = 3) -> str:
+def build_kb_context(query: str, top_k: int = 3, usage: str = "assist_explanation") -> str:
     """构建知识库上下文字符串
 
     参数:
         query: 检索查询
         top_k: 返回条数
+        usage: 用途授权，默认对外辅助解释
 
     返回:
         格式化的知识库上下文文本，无结果时返回空字符串
@@ -82,7 +87,7 @@ def build_kb_context(query: str, top_k: int = 3) -> str:
     if retriever.count() == 0:
         return ""
 
-    results = retriever.search(query, top_k=top_k)
+    results = retriever.search(query, top_k=top_k, usage=usage)
     if not results:
         return ""
 
@@ -93,15 +98,22 @@ def build_kb_context(query: str, top_k: int = 3) -> str:
 
 
 def hybrid_kb_context(query: str, top_k: int = 5, target_crowd: str = "",
-                      agent: str = "qa") -> Tuple[str, List[dict]]:
+                      agent: str = "qa", usage: str = "assist_explanation",
+                      diagnostics: Optional[Dict[str, Any]] = None) -> Tuple[str, List[dict]]:
     """混合检索构建知识库上下文（含 judge 判定，接入 KnowledgeRouter 多库并行）
 
-    用于 orchestrator.chat() 的完整检索流程。
+    用于 orchestrator.chat() 的完整检索流程。``usage`` 默认对外辅助解释：
+    C 级可按解释使用，D/U 级不会进入对外回答。
 
     返回:
         (context_str, raw_results)
     """
     if retriever.count() == 0:
+        logger.info("[检索] 状态=empty_corpus：知识库为空，按无相关知识处理")
+        if diagnostics is not None:
+            diagnostics["status"] = rc.STATUS_EMPTY_CORPUS
+            diagnostics["status_message"] = rc.status_message(rc.STATUS_EMPTY_CORPUS)
+            diagnostics["degraded"] = rc.is_degraded(rc.STATUS_EMPTY_CORPUS)
         return "", []
 
     try:
@@ -109,6 +121,11 @@ def hybrid_kb_context(query: str, top_k: int = 5, target_crowd: str = "",
         judge_result = judge.judge(query)
 
         if not judge_result.get("need_retrieve"):
+            if diagnostics is not None:
+                diagnostics["status"] = rc.STATUS_NOT_ROUTED
+                diagnostics["status_message"] = rc.status_message(rc.STATUS_NOT_ROUTED)
+                diagnostics["route_reason"] = "judge_no_retrieve"
+                diagnostics["degraded"] = rc.is_degraded(rc.STATUS_NOT_ROUTED)
             return "", []
 
         # 多库并行检索：按意图路由到多集合，ACL 限制 agent 可访问集合
@@ -116,6 +133,8 @@ def hybrid_kb_context(query: str, top_k: int = 5, target_crowd: str = "",
             query, top_k=top_k,
             target_crowd=target_crowd if judge_result.get("need_retrieve") else None,
             agent=agent,
+            usage=usage,
+            diagnostics=diagnostics,
         )
 
         if results:
@@ -125,8 +144,16 @@ def hybrid_kb_context(query: str, top_k: int = 5, target_crowd: str = "",
                 tag = " [权威]" if r.get("is_authority") else ""
                 context += f"- {r['content']}{tag}\n"
             return context, results
-    except Exception:
-        pass
+    except Exception as exc:
+        info = rc.classify_exception(exc)
+        if diagnostics is not None:
+            diagnostics.update(info)
+            diagnostics["status_message"] = rc.status_message(info["status"])
+            diagnostics["degraded"] = rc.is_degraded(info["status"])
+        logger.warning(
+            f"[检索] 状态={info['status']}（{info['error_type']}）："
+            f"与'没有相关知识'不同，检索链路异常：{info['error']}"
+        )
 
     return "", []
 
@@ -136,7 +163,9 @@ def hybrid_kb_context(query: str, top_k: int = 5, target_crowd: str = "",
 # ============================================================
 
 def retrieve_knowledge(query: str, persona: str = "", top_k: int = 5,
-                       doc_level: str = "") -> List[dict]:
+                       doc_level: str = "",
+                       usage: str = "assist_explanation",
+                       diagnostics: Optional[Dict[str, Any]] = None) -> List[dict]:
     """混合检索知识（BM25 + 向量双路融合，多库并行路由）
 
     参数:
@@ -144,16 +173,23 @@ def retrieve_knowledge(query: str, persona: str = "", top_k: int = 5,
         persona: 目标人群（如"糖尿病患者"、"孕妇"等）
         top_k: 返回条数
         doc_level: 三级检索粒度（document/paragraph/fact，空则不限制）
+        usage: 用途授权，默认对外辅助解释
+        diagnostics: 可选诊断字典；用于区分"没有相关知识"与"检索失败/未路由"
 
     返回:
         检索结果列表，知识库为空时返回空列表
     """
     if retriever.count() == 0:
+        if diagnostics is not None:
+            diagnostics["status"] = rc.STATUS_EMPTY_CORPUS
+            diagnostics["status_message"] = rc.status_message(rc.STATUS_EMPTY_CORPUS)
+            diagnostics["degraded"] = rc.is_degraded(rc.STATUS_EMPTY_CORPUS)
         return []
     # API 端统一走 KnowledgeRouter：意图路由 + 多库并行 + 默认 qa ACL
     return knowledge_router.parallel_retrieve(
         query, top_k=top_k, target_crowd=persona or None,
-        agent="qa", doc_level=doc_level or None,
+        agent="qa", doc_level=doc_level or None, usage=usage,
+        diagnostics=diagnostics,
     )
 
 

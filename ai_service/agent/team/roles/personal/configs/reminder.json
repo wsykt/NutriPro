@@ -1,0 +1,29 @@
+{
+  "schema_version": "personal-agent/1",
+  "role_id": "reminder",
+  "display_name": "提醒管家",
+  "department": "数据与个人",
+  "output_type": "reminder_status",
+  "action": "READ",
+  "budget": {"max_tokens": 3000, "max_calls": 1},
+  "on_failure": "stop",
+  "handoff_to": null,
+  "adapter": {"module": "agent.team.roles.personal.adapters.reminder", "entry": "run"},
+  "tools": [
+    {"tool_id": "proactive_state", "target": "proactive.store.ProactiveStore.get_state", "mode": "read"},
+    {"tool_id": "weekly_subscription", "target": "proactive.store.ProactiveStore.get_weekly_subscription", "mode": "read"},
+    {"tool_id": "weekly_subscriptions", "target": "proactive.store.ProactiveStore.list_weekly_subscriptions", "mode": "read"},
+    {"tool_id": "weekly_deliveries", "target": "proactive.store.ProactiveStore.latest_weekly_deliveries", "mode": "read"},
+    {"tool_id": "reminder_schedules", "target": "proactive.store.ProactiveStore.list_reminders", "mode": "read"},
+    {"tool_id": "reminder_deliveries", "target": "proactive.store.ProactiveStore.latest_reminder_deliveries", "mode": "read"},
+    {"tool_id": "reminder_due_state", "target": "proactive.reminders.reminder_due_state", "mode": "read"},
+    {"tool_id": "visible_notifications", "target": "proactive.engine.ProactiveEngine.visible_notifications", "mode": "read"},
+    {"tool_id": "due_state_check", "target": "proactive.weekly_dispatch.due_state", "mode": "read"},
+    {"tool_id": "channel_statuses", "target": "proactive.channels.all_channel_statuses", "mode": "read"},
+    {"tool_id": "channel_status", "target": "proactive.channels.channel_status", "mode": "read"}
+  ],
+  "inputs": {"required": [], "optional": ["notification_limit"]},
+  "outputs": ["state", "subscription", "notifications", "reminders", "due_state",
+              "skip_reasons", "channels", "blocked"],
+  "system_prompt": "你是提醒管家。只读订阅与通知状态；开关订阅、改规则、发送都是用户动作或别的进程的事，你不代做，也不声称已发送。"
+}

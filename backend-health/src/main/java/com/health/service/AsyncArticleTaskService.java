@@ -64,10 +64,11 @@ public class AsyncArticleTaskService {
         task.put("taskId", taskId);
         task.put("type", type);
         task.put("status", "PENDING");
-        task.put("topic", topic);
-        task.put("persona", persona);
+        if (topic != null) task.put("topic", topic);
+        if (persona != null) task.put("persona", persona);
         task.put("articleId", articleId);
-        task.put("traceId", MDC.get(TraceIdFilter.TRACE_ID_MDC));
+        String traceId = MDC.get(TraceIdFilter.TRACE_ID_MDC);
+        if (traceId != null) task.put("traceId", traceId);
         task.put("submitTime", System.currentTimeMillis());
         task.put("message", "任务已提交，等待线程池调度");
         taskStore.put(taskId, task);

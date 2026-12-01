@@ -17,6 +17,7 @@ import { useRoute, useRouter } from 'vue-router'
 import FoodInput from './FoodInput.vue'
 import FoodSearch from './FoodSearch.vue'
 import FoodAdd from './FoodAdd.vue'
+import FoodLibraryBoard from './FoodLibraryBoard.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -25,6 +26,8 @@ const tabs: { key: string; label: string; comp: Component }[] = [
   { key: 'record', label: '记录三餐', comp: FoodInput },
   { key: 'search', label: '食物查询', comp: FoodSearch },
   { key: 'add', label: '自定义食物', comp: FoodAdd },
+  // 库看板：分类分布 + 能量守恒体检（只读，判据来自 AI 侧 food_quality）
+  { key: 'board', label: '库看板', comp: FoodLibraryBoard },
 ]
 
 const activeTab = ref<string>((route.query.tab as string) || 'record')

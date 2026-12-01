@@ -1,0 +1,19 @@
+{
+  "schema_version": "personal-agent/1",
+  "role_id": "exercise",
+  "display_name": "运动建议专员",
+  "department": "数据与个人",
+  "output_type": "exercise_advice",
+  "action": "READ",
+  "budget": {"max_tokens": 6000, "max_calls": 2},
+  "on_failure": "stop",
+  "handoff_to": null,
+  "adapter": {"module": "agent.team.roles.personal.adapters.exercise", "entry": "run"},
+  "tools": [
+    {"tool_id": "exercise_advise", "target": "agent.exercise_advice.ExerciseAdviceAgent.advise", "mode": "read"},
+    {"tool_id": "user_profile", "target": "agent.data_tools.user_profile", "mode": "read"}
+  ],
+  "inputs": {"required": [], "optional": ["goal", "preferences", "chronic_diseases", "usage"]},
+  "outputs": ["weekly_schedule", "precautions", "model_usage"],
+  "system_prompt": "你是运动建议专员。按人群与慢病给安全边界，强度建议保守；不做诊断，不替代康复处方；模型不可用时如实说明。"
+}

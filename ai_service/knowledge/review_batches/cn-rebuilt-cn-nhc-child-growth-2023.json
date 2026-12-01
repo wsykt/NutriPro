@@ -1,0 +1,2468 @@
+{
+  "ingested": false,
+  "entries": [
+    {
+      "id": "cn-nhc-child-growth-2023-p3-o0-92543d6b8d801b62",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第3页",
+      "text": "1儿童青少年生长迟缓食养指南(2023年版)一、前言生长迟缓是指身高低于同年龄、同性别正常身高标准参照值,反映了长期膳食营养失衡,是营养不良的一种类型。根据《中国居民营养与慢性病状况报告(2020年)》,6岁以下儿童生长迟缓率为4.8%,6~17岁儿童青少年生长迟缓率为1.7%。儿童青少年生长迟缓率城乡差异一直较为明显,农村约为城市的2~3倍。生长迟缓影响儿童青少年期的体格和智力发育,出现体能下降、学习表现不佳等,严重时容易导致罹患腹泻、肺炎等疾病,增加感染性疾病发病率和死亡率。此外,还可能影响其成年后的身高,增加肥胖、心血管疾病、糖尿病等慢性病的发病风险,降低劳动生产能力。因此,儿童青少年生长迟缓仍是我国当前面临的重要公共卫生问题之一。儿童青少年膳食结构不合理、不良饮食行为或家长喂养不当,可导致儿童青少年生长迟缓的发生发展。中医理论认为,儿童青少年长期食欲不振、厌食、饮食积滞、节食等,造成脾胃运化失调,影响儿童青少年生长发育。为促进儿童青少年营养状况改善,进一步降低生长迟缓率,帮助儿童青少年培养健康饮食习惯,充分发挥生长潜力,根据《健康中国行动(2019—2030年)》和《国民营养计划(2017—2030年)》相关要求,制定本指南。本指南以食养",
+      "content_hash": "92543d6b8d801b627de15c97953d0e7169bcecbdb4ea4988f4fdbc05d15c6276",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=3"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "2b89661d9bdc914ab4ce019b18f8f5b77c8168a449794ac35c9a438ea53c0b3c",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 531
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第3页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            3
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        2,
+        4
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p4-o0-9d8e76265c1d0838",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第4页",
+      "text": "2为基础,依据现代营养学理论和相关证据,以及我国传统中医的理念和调养方案,提出具有多学科优势互补的儿童青少年生长迟缓食养基本原则和食谱示例。本指南主要面向基层卫生工作者(包括营养指导人员)、2~17岁儿童青少年的家长和校医等,为儿童青少年生长迟缓的辅助预防与改善提供食养指导。本指南主要针对膳食营养相关的生长迟缓(如蛋白质—能量营养不良,维生素、矿物质缺乏等),而不是食物过敏、特发性矮小症、生长激素缺乏或功能缺陷、慢性系统性疾病等病理性原因造成的生长迟缓。有其他合并症的生长迟缓儿童青少年,可参考(但不拘泥于)本指南制定食养方案,同时使用者应在医师或营养指导人员等专业人员的指导下,根据儿童青少年具体情况设计个性化食养方案。二、疾病特点与分型(一)生长迟缓定义与判定。生长迟缓定义为:由于膳食的蛋白质或能量、维生素、矿物质摄入不足等原因,导致身高低于筛查标准的年龄别身高界值范围,属长期性营养不良。儿童青少年生长迟缓依据《7岁以下儿童生长标准》(WS/T423)、《学龄儿童青少年营养不良筛查》(WS/T456)判断,详见附录。(二)中医对生长迟缓的认识及分型。中医认为儿童“脾常不足”,脾胃功能全而未壮,因喂养不当、饮食失节、食欲不振、厌食、饮食积滞、挑食、偏食、节食等问题,易出现受纳、腐熟、精微化生转输等方面的异常。脾胃为后天之本,气血生化之源,儿童青少年处于快速",
+      "content_hash": "9d8e76265c1d08389f19b7758bbe353032636e62008a07532bbb4938ea054d3d",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=4"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "f49246a012516f03706fdd7283dafdeca1fcea76625447802c372d5273f7e679",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 586
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第4页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            4
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        3,
+        5
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p5-o0-a2731313ceefef38",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第5页",
+      "text": "3生长发育阶段,需为儿童青少年生长发育提供保障;肾藏精,主骨,生髓,为先天之本,肾主骨的功能,直接关乎儿童青少年生长发育,肾有赖后天脾胃运化的水谷精微的充养。因此脾胃和肾功能强弱与儿童青少年生长发育密切相关。常见辨证分型及临床表现如下。脾胃气虚证:乏力,食欲不振,食后易腹胀,头晕,易困倦,精神不振,面色萎黄,舌淡,舌苔白,脉弱。脾虚肺弱证:面色苍白,手足不温,食少,大便不成形,短气,易出汗,易感冒,舌淡,舌苔白,脉细弱。脾虚湿困证:食少,胃部胀满不适,大便不成形,嘴里发黏,身体沉重感,懒言少动,舌淡红,舌苔厚,脉濡。脾胃虚寒证:胃部经常感觉凉、有痛感,吃寒凉东西后更加明显,腹胀,呕吐,食少,大便不成形,或经常拉肚子,乏力,易出现身体消瘦,舌淡,舌苔白,脉虚缓。脾胃阴虚证:唇燥口干,易口渴,嘴里感觉没滋味,食欲差,饭量逐渐减少,大便干不容易排出,舌红,舌苔少,或没有舌苔,脉细数。肾阳虚证:身材瘦小,体寒,怕冷,手脚凉,夜尿频多,白天易没有精神,后背感觉凉,大便稀或经常拉肚子,舌淡,舌苔薄白,脉沉迟无力。肾阴虚证:身材瘦小,易疲乏无力,耳鸣,易口舌干燥,咽干,手足心热,午后潮热,舌红,舌苔少,脉细数。",
+      "content_hash": "a2731313ceefef38d775d961df286b5bf1cce0709620a9d171cff15cfa338dd8",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=5"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "0d6ce0120352a244ebc0111366ed8c18ba78039ad8dc4db7cda23bc10f284dc2",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 506
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第5页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            5
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        4,
+        6
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p6-o0-d0cce43d15889b3d",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第6页",
+      "text": "4三、食养原则和建议根据营养科学理论、中医理论和儿童青少年生长发育相关科学研究文献证据,在专家组共同讨论、建立共识的基础上,对儿童青少年生长迟缓的日常食养提出6条原则和建议。包括:1.食物多样,满足生长发育需要。2.因人因地因时食养,调理脾胃。3.合理烹调,培养健康饮食行为。4.开展营养教育,营造健康食物环境。5.保持适宜的身体活动,关注睡眠和心理健康。6.定期监测体格发育,强化膳食评估和指导。(一)食物多样,满足生长发育需要。儿童青少年正处于生长发育的重要阶段,应保证一日三餐、定时定量、饮食规律,能量和营养素摄入充足。做到食物多样,每餐的膳食应包括谷薯类、蔬菜水果、畜禽鱼蛋、",
+      "content_hash": "d0cce43d15889b3d9b4355e321993e3651a956620ff79c877f66e00b0fc72919",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=6"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "799df5742f2160830750a189f473bf811bd3761e5fc0bd8d28eccb03f00fcc2c",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 292
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第6页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            6
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        5,
+        7
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p7-o0-f91a365e8f78c526",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第7页",
+      "text": "5奶和大豆等食物中的3类及以上;每天食物种类达到12种以上,每周达到25种以上。2~5岁儿童做到每天3次正餐和2次加餐;选择营养素密度高的食物或者加餐,如奶类、水果、蛋类和坚果,配以少量松软面点;每天饮奶350~500ml,饮水600~800ml。6~17岁儿童青少年要合理安排三餐,吃好早餐;每天应摄入300ml以上液态奶或者相当量的奶制品。不同年龄段儿童青少年各类食物建议摄入量见附录1。非疾病原因导致的儿童青少年生长迟缓,常涉及挑食、偏食等原因,日常配餐过程中要注重同类食物互换,丰富食物品种,如可用杂粮或薯类部分替代米或面,避免长期食用1种主食,畜肉与禽肉互换,鱼与虾互换,各种蛋类互换等;并注重蔬菜的颜色和品种搭配。对于生长迟缓儿童青少年,在平衡膳食基础上,适当增加瘦肉、水产品、禽类、蛋类、大豆等富含优质蛋白质的食物。每天食用奶及奶制品等富含钙的食物,同时注意补充富含维生素D的食物,可在医师或营养指导人员的指导下补充维生素D。吃足量的新鲜蔬菜和水果。同时增加动物肝脏、动物血等富含铁的食物,可在医师或营养指导人员的指导下补充铁剂来预防和纠正缺铁性贫血。此外,日常膳食也要满足机体对锌、碘、维生素A、维生素B12、叶酸、维生素C等微量营养素的需求。",
+      "content_hash": "f91a365e8f78c52620afa56642aa253de5cf30a1a13d999a91ef010bf4da9af2",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=7"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "f75ab48ae82c0b70e3b4e092078e007e2a16073c741254be83846d51747a6c84",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 530
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第7页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            7
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        6,
+        8
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p8-o0-efd9db934ad648d2",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第8页",
+      "text": "6(二)因人因地因时食养,调理脾胃。在上述平衡膳食原则的基础上,遵循中医食养原则。合理搭配食物,体现五谷为养、五菜为充、五果为助、五畜为益的传统膳食结构特点。以健脾增食为食养总则,根据不同症状,采取不同食养方法。注意食补不能太过,以防阻滞脾胃。出现兼证时,要在调理脾胃基础上兼顾他脏。要因人制宜进行食养,针对不同证型,膳食中加入适宜的食药物质,丰富儿童青少年食谱,改善消化吸收功能,常见证型的食药物质推荐见附录1。要因地制宜进行食养,根据各地地理环境特点、饮食习惯和食物供应特点,选择适宜的食物。中医既重视人体自身的整体性,又重视人与自然的相互关系,如季节气候对人体的影响。儿童青少年也应遵循春夏养阳、秋冬养阴的因时调养原则。春天寒气渐退,阳气生发,应适当摄入辛温之物助阳气之生发,如葱、蒜、韭菜等。夏季阳气外越而体内阳虚,应少食生冷。秋季干燥,应选择甘润养肺类食物,如雪梨、银耳。冬季寒冷,在温补之余,应不忘养阴,可适当食用鸭肉、猪肉等。(三)合理烹调,培养健康饮食行为。为儿童青少年提供的食物应新鲜、卫生,宜选择性质平和、易于消化、健脾开胃的食物。合理烹调,宜采用蒸、煮、炖、煨等烹饪方式,少用油炸、烧烤、腌渍等方式。儿童脾胃功能薄弱,不健康的饮食行为,如偏食、过食、贪凉等,易导致儿童脾胃运化失调,气血不足,不能满足生长发育需要,出现消化不良、食积等情况。养成健康的饮食行为习惯,",
+      "content_hash": "efd9db934ad648d26ad5f7833d04914dfc001980e1dfca7cd43e994ae91c2b2c",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=8"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "28f0270040884152da3f58e298b664b0a84f2f301c4f39fbc6252d12c1ef053e",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 593
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第8页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            8
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        7,
+        9
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p9-o0-8689a1a9528bdf34",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第9页",
+      "text": "7是脾胃运化功能良好的重要因素。儿童青少年要做到不挑食偏食、不饥饱无常,合理选择零食,足量饮水,不喝含糖饮料。避免生冷、油腻、坚硬、不洁的食物,少吃高盐、高糖、高脂及含反式脂肪酸的食物。2~5岁儿童膳食少用调料,经常变换食物形状或质地、食物份量、烹调方式等,提高儿童食欲。对于2~3岁幼儿,食物制作要适当细碎软烂,食用坚果类、整粒豆类食物时应避免呛入气管,不建议提供带碎骨、带刺、带核和带壳食物,避免进食意外。鼓励儿童尝试新食物并给予表扬,提高其对食物的接受度。引导儿童自主、专心进食,保证进食时不看电视、玩玩具或做游戏,尽量固定进餐时间,营造温馨进餐环境。6~17岁儿童青少年要做到不盲目节食、不暴饮暴食。禁止饮用含酒精饮品,少吃腌菜、辣条、糖果、蜜饯、人造奶油蛋糕、冰淇淋、肥肉等食物。尽量在家就餐,建立进食兴趣,在外就餐也要注重食物多样、合理搭配,尤其要注意食物的新鲜卫生。(四)开展营养教育,营造健康食物环境。营养教育是改善儿童青少年营养健康状况的有效措施,是营养改善的基础和核心。通过多种传播途径将营养健康和传统食养的知识及技能传授给儿童青少年及其家长,包括生长迟缓的原因、干预手段、不良影响等,逐步提高儿童青少年和家长的营养素养。家长和孩子一起设定营养目标,通过参与、言传身教等方式鼓励儿童青少年做到平衡膳食,不采用强制方式增加其食物摄入。",
+      "content_hash": "8689a1a9528bdf349435e11e89673458c322276bf84f11d7ce8d13619dc0b56b",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=9"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "c3f435743d0a72446f4d49a91ea5da0452ba7644c242ca573f9c7ac215da397a",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 576
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第9页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            9
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        8,
+        10
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p10-o0-c5f2a8a3501d0321",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第10页",
+      "text": "8学校和托幼机构是营养教育的关键场所,应设置营养课程,每学期不少于2课时。传授食物营养、合理膳食、食品安全等知识,掌握食品标签、传统食养技能。倡导以儿童青少年为中心的自主学习和同伴互助教育的健康教育模式,组织设计营养均衡的食谱,提高知食、选食、品食和食养能力。鼓励社区提供营养支持性环境。通过讲座、入户示范、壁报、微信群等形式,宣传合理膳食和传统食养知识。鼓励食品生产企业研制营养健康食品。(五)保持适宜的身体活动,关注睡眠和心理健康。适宜的身体活动可增强食欲,促进胃肠蠕动,改善消化功能;对于生长发育关键期的儿童青少年,可促进骨骼和肌肉的生长发育,有助于身高增长。建议生长迟缓儿童青少年通过中等强度的身体活动(如跳绳、篮球、游泳等),结合传统健身方式(如八段锦、五禽戏、武术等),促进生长发育。建议2~5岁儿童每天身体活动总时间应达到3小时,每天户外活动至少2小时,其中中等及以上强度身体活动时间累计不少于1小时。6~17岁儿童青少年每天累计进行不少于1小时的中高强度身体活动,对于生长迟缓的儿童青少年,每周还应有3天强化肌肉力量和/或骨健康的运动(如拔河、跳远等)。随着年龄的增长,每天身体活动时间可适当延长。学校应结合儿童青少年认知特点,用游戏形式吸引其参加跳绳、拍皮球、跳皮筋、各种球类运动等集体运动,还可组织学生进行多种形式的户外运动,培养其具备至少1项运动技能。",
+      "content_hash": "c5f2a8a3501d0321ff2850a3860fea0482c10bc4f644317974751570548f4724",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=10"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "224522dbee89e70fe5136b4e3641cb03626787ab53b5eb36ef6ceddaa4109bd3",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 587
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第10页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            10
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        9,
+        11
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p10-o587-799f9710b429467d",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第10页",
+      "text": "减少静坐时间,2~5岁儿童每天视屏(看电视、手机等",
+      "content_hash": "799f9710b429467d31ceab9832ca12938b94c80ef41bfeee61b42c9b38282b0b",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=10"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "224522dbee89e70fe5136b4e3641cb03626787ab53b5eb36ef6ceddaa4109bd3",
+      "normalized_page_offsets": {
+        "start": 587,
+        "end": 612
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第10页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            10
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        9,
+        11
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p11-o0-5eae6a79fccd0809",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第11页",
+      "text": "9电子屏幕)时间不超过1小时,6~17岁儿童青少年不超过2小时,越少越好。同时,应倡导规律运动和食养相结合,促进儿童青少年体格发育。充足的睡眠是儿童青少年身体活动和生长发育的重要保证。“胃不和则卧不安”,消化功能不良会影响睡眠,进而影响生长激素的分泌,出现身材矮小。应培养儿童青少年养成良好睡眠习惯,保证睡眠时间和质量。2~5岁儿童每天睡眠时长应为10~13小时,其中包括1~2小时午睡时间;6~12岁儿童每天睡眠时长应为9~12小时,13~17岁儿童青少年应为8~10小时。重视儿童青少年情绪和行为管理,指导其正确认识体型,保持健康体重,促进身心健康发展。关注情绪性少食、限制性进食等危害身体健康的行为,以合理膳食为基础,结合心理疏导、沟通交流等心理和情绪干预措施,改善儿童青少年生长迟缓。(六)定期监测体格发育,强化膳食评估和指导。定期监测儿童青少年体格发育,有助于及时了解儿童青少年生长发育指标的动态变化。依据儿童青少年性别、年龄和营养状况,至少动态纵向追踪观察6个月(最好12个月)以上,根据儿童青少年的生长速率或生长曲线的偏离情况,评估其生长状况,及时调整指导方案。详细了解儿童青少年的饮食、运动、睡眠、心理状况,科学评估个体膳食营养状况,根据评估结果制定个性化指导方案,指导家长和儿童青少年制定适宜的膳食计划,避免强",
+      "content_hash": "5eae6a79fccd0809321c53909009694831d9730e335b2231a1c2cb3684484090",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=11"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "c9382269cdbc3e0682e9baa07cfcd12f64bf153eba3d995127e9947f69e7e68f",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 564
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第11页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            11
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        10,
+        12
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p12-o0-9034308d5ec8ae2b",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第12页",
+      "text": "10制进食。在数量、种类和质地方面选择适合儿童青少年生长发育阶段的食物,优化食物的营养密度。对于微量营养素缺乏的儿童青少年,必要时在医师或营养指导人员的指导下合理使用营养素补充剂。长期生长发育不理想、改善效果不明显或疾病原因导致生长迟缓的儿童青少年,应到医院就诊。",
+      "content_hash": "9034308d5ec8ae2b362c2cae229271169ca86c4f2ef52321e397a6751e4f954a",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=12"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "18d4849cfc7c123bace162d9208181f4826d66a4caa4624824e2b8c034a36c1a",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 132
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第12页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            12
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        11,
+        13
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p13-o0-c29b96043aac00ef",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第13页",
+      "text": "11附录1生长迟缓儿童青少年的食物选择一、食物选择生长迟缓儿童青少年要在保证能量摄入充足的基础上,适当增加鱼、禽、蛋、瘦肉、豆制品等富含优质蛋白质食物的摄入,每天食用奶及奶制品,每天吃新鲜的蔬菜和水果。表1.12~17岁儿童青少年各类食物建议摄入量(克/天)食物类别2~3岁4~5岁6~10岁11~13岁14~17岁谷类75~125100~150150~200225~250250~300薯类适量适量25~5025~5050~100蔬菜100~200150~300300400~450450~500水果100~200150~250150~200200~300300~350畜禽肉50~7550~75405050~75水产品50~7550~75405050~75蛋类505025~4040~5050奶类350~500350~500300300300大豆5~1515~20151515~25坚果—适量50/周50~70/周50~70/周烹调油10~2020~2520~2525~3025~30食盐<2<3<4<5<5饮水量(ml)600~700700~800800~10001100~13001200~1400引自:中国营养学会.中国居民膳食指南(2022)二、不同证型食药物质推荐表1.2生长迟缓不同证型食药物质推荐中医证型食药物质备注脾胃气虚证茯苓、山药、莲子、芡实、薏苡仁、大枣、白扁豆。",
+      "content_hash": "c29b96043aac00efe7b6fe764c0884642417ad6576c7629d36b836063964e499",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=13"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "4f8df7037ca1232bd5fae747bf4e0c512aa6c26c08560ddc756c97e08fba00e2",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 595
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第13页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            13
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        12,
+        14
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p13-o595-3c9e742a9b4978b9",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第13页",
+      "text": "1.在限定使用范围和用量内作为食药物质;2.食用方法及用量请咨询医师。脾虚肺弱证山药、大枣、生姜、黄精。脾虚湿困证薏苡仁、橘皮、茯苓、白扁豆。脾胃虚寒证干姜、丁香、小茴香、花椒。脾胃阴虚证百合、山药、黄精。肾阳虚证益智仁、刀豆。肾阴虚证桑椹、枸杞子、黄精、黑芝麻、山药。",
+      "content_hash": "3c9e742a9b4978b90d971a616d27ab0c0648a140141f60061dfd706efe2d8a6b",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=13"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "4f8df7037ca1232bd5fae747bf4e0c512aa6c26c08560ddc756c97e08fba00e2",
+      "normalized_page_offsets": {
+        "start": 595,
+        "end": 730
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第13页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            13
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        12,
+        14
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p14-o0-ce038422c082e9c1",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第14页",
+      "text": "12附录2常见食物交换表表2.1~2.7根据不同类别食物的营养特点,列举了7类食物的换算量,使用者可参考食物交换表和食谱示例,相互交换、合理搭配。表2.1谷、薯类食物等量交换表(90kcal)类别主要食物每份质量(g)质量估算谷物大米、面粉、玉米面、杂粮等(干、生、非加工类制品)23~27大米1把主食制品馒头、花卷、大饼、烧饼、米饭、面包、面条等(不包括干面条)34~38馒头约半个米饭半碗面包1片全谷物玉米粒(干)、高粱米、小米、荞麦、黄米、燕麦、藜麦、青稞等23~27小米1把杂豆类绿豆、赤小豆、芸豆、蚕豆、豌豆、眉豆等23~27绿豆1把粉条(丝)及淀粉粉条、粉丝、团粉、玉米淀粉等23~27粉丝1把糕点和油炸类蛋糕、江米条、油条、油饼等20~23油条1/4根江米条5根薯芋类马铃薯、甘薯、木薯、山药、芋头、豆薯等90~110马铃薯半个",
+      "content_hash": "ce038422c082e9c17bd823ccbabe695887790bbd12ed5a9d90ae7db32af7253f",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=14"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "3453b165557a57caf43b7f119a8d4e00378851bec22f93a1d0b020cd4b51b96b",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 371
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第14页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            14
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        13,
+        15
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p15-o0-4ca72cf939c566e0",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第15页",
+      "text": "13表2.2蔬菜类等量交换表(90kcal)类别主要食物每份质量(g)质量估算蔬菜(综合)常见蔬菜(不包含腌制、罐头等制品,干制蔬菜需换算)240~260——茄果类茄子、西红柿、柿子椒、辣椒、西葫芦、黄瓜、丝瓜、南瓜、冬瓜等360~400西红柿约2个黄瓜1根白色叶花茎类菜大白菜、奶白菜、圆白菜、娃娃菜、菜花、白笋、竹笋、百合、鱼腥草等300~350奶白菜3把圆白菜半棵深色叶花茎类菜油菜、菠菜、鸡毛菜、香菜、萝卜缨、茴香、苋菜、油麦菜、乌菜等(特指胡萝卜素含量≥300μg的蔬菜)270~300油菜3把菠菜3把根茎类白萝卜、胡萝卜、水萝卜、山药等(不包括马铃薯、芋头等薯芋)280~320胡萝卜1根白萝卜半根鲜豆类豇豆、扁豆、四季豆、刀豆、豌豆等(新鲜,带荚)150~170扁豆2把蘑菇类(鲜)香菇、草菇、平菇、白蘑、金针菇等鲜蘑菇270~300平菇2把蘑菇类(干)香菇、木耳、茶树菇、榛蘑等干制品25~30香菇1把注:如混食多种蔬菜时,选择蔬菜(综合)的份量;如果单选某类蔬菜,按类确定份量。",
+      "content_hash": "4ca72cf939c566e0a8fa6c3b0b667ec3d05ad80b136984ee5924eb5862f83c7c",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=15"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "8057dd8488d6afcb94f557a92dcbcbf3e895876ebb98d58e87a02ad24d32a729",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 448
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第15页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            15
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        14,
+        16
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p16-o0-dc5fa8de0e01fc6d",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第16页",
+      "text": "14表2.3水果类等量交换表(90kcal)类别主要食物每份质量(g)质量估算水果(综合)常见水果(不包括糖渍、罐头类制品,干制水果需换算)140~160——柑橘类橘子、橙子、柚子、柠檬等180~220橘子2个橙子1个仁果、核果、瓜果类苹果、梨、桃、李子、杏、樱桃、甜瓜、西瓜、黄金瓜、哈密瓜等160~180苹果1个浆果类葡萄、石榴、柿子、桑椹、草莓、无花果、猕猴桃等140~160草莓7颗猕猴桃2个枣和热带水果各类鲜枣、芒果、荔枝、桂圆、菠萝、香蕉、榴莲、火龙果等70~90鲜枣7个香蕉1根荔枝4颗干果葡萄干、杏干、苹果干等24~28葡萄干1把注:如混食多种水果时,选择水果(综合)的份量;如果单选某类水果,按类确定份量。",
+      "content_hash": "dc5fa8de0e01fc6d421b1ce5b697814f7670aff1a85fc72bdfcd41c874ebd60b",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=16"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "c3ceb73efa9f2288ab6b2daf270599479104f6c3ccd519edcb868c7d3c8dc759",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 312
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第16页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            16
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        15,
+        17
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p17-o0-923d4562e874e401",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第17页",
+      "text": "15表2.4肉类等量交换表(90kcal)类别主要食物每份质量(g)质量估算畜肉类(综合)常见禽畜肉类40~60——畜肉类(纯瘦,脂肪≤5%)牛里脊、羊里脊等70~90瘦肉约手掌大畜肉类(瘦,脂肪6%~15%)猪里脊、牛腱子、羊腿肉等50~70牛腱子1块畜肉类(肥瘦,脂肪16%~35%)前臀尖、猪大排等25~35猪大排1块畜肉类(较肥,脂肪36%~50%)五花肉、肋条肉等15~25五花肉1块畜肉类(肥,脂肪≥85%)肥肉、板油等10~13肥肉1粒禽肉类鸡、鸭、鹅、火鸡等40~60鸡肉1块畜禽内脏类猪肝、猪肚、牛舌、羊肾、鸡肝、鸡心、鸭肫等60~80猪肝1块蛋类鸡蛋、鸭蛋、鹅蛋、鹌鹑蛋等50~70鸡蛋1个鱼类鲤鱼、草鱼、鲢鱼、鳙鱼、黄花鱼、带鱼、鲳鱼、鲈鱼等60~90鲤鱼1块虾蟹贝类河虾、海虾、河蟹、海蟹、河蚌、蛤蜊、蛏子等100~130海虾5只河蟹2只注:如不便判断脂肪含量,选择畜肉(综合)的份量,否则按类确定份量。五花肉、肥肉宜减少食用频次或摄入总量。",
+      "content_hash": "923d4562e874e4013bdef0a8247cb6b67d66f354793348f0b08152b85e5f561b",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=17"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "93dabfd671720ac76af435c9ba1578938f7c35d929689a7ff53d8813d4d0a0e3",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 433
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第17页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            17
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        16,
+        18
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p17-o433-3945f591acfc6c55",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第17页",
+      "text": "表2.5坚果类等量交换表(90kcal)类别主要食物每份质量(g)质量估算淀粉类坚果(碳水化合物≥40%)板栗、白果、芡实、莲子等24~26板栗4颗莲子1把高脂类坚果(脂肪≥40%)松子、核桃、葵花子、南瓜子、杏仁、榛子、开心果、芝麻等12~16葵花子1把杏仁1把核桃2颗中脂类坚果(脂肪20%~40%)腰果、胡麻子、核桃(鲜)、白芝麻等18~22腰果1把芝麻1把",
+      "content_hash": "3945f591acfc6c552df4e3f9b5e169cfb22c97d3e7df1c453dd7aaf7ccf6f98a",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=17"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "93dabfd671720ac76af435c9ba1578938f7c35d929689a7ff53d8813d4d0a0e3",
+      "normalized_page_offsets": {
+        "start": 433,
+        "end": 615
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第17页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            17
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        16,
+        18
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p18-o0-a1003a5f05729654",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第18页",
+      "text": "16表2.6大豆、乳及其制品等量交换表(90kcal)类别主要食物每份质量(g)质量估算大豆类黄豆、黑豆、青豆18~22黄豆1把豆粉黄豆粉18~222汤勺豆腐北豆腐80~1001/3盒南豆腐140~160半盒豆皮(干)豆腐干、豆腐丝、素鸡、素什锦等40~60豆腐丝1把豆浆豆浆320~3501杯半液态乳纯牛乳(全脂)、鲜牛乳130~1502/3杯发酵乳酸奶(全脂)90~110半杯乳酪乳酪、干酪23~251块乳粉全脂乳粉18~202瓷勺表2.7调味料类的盐含量等量交换表(2000mg钠或5g盐)类别每份质量(g)钠含量(mg)盐含量(g)主要食物食用盐520005精盐、海盐等鸡精1020005鸡精味精2420005味精豆瓣酱类3020005豆瓣酱、辣椒酱、辣酱等酱油3220005生抽、老抽等咸菜类6320005榨菜、酱八宝菜、腌雪里蕻、腌萝卜干等黄酱类7820005黄酱、花生酱、甜面酱、海鲜酱等腐乳8420005红腐乳、白腐乳、臭腐乳等",
+      "content_hash": "a1003a5f057296540ebf7f6bcbcb318f432e896ce096822e63b6b93563587225",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=18"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "354696a2bb0a50af675a5721bd4d60e3317c64cd915889683971daeaca09eb28",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 422
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第18页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            18
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        17,
+        19
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p19-o0-c857d5dde5ed7e0d",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第19页",
+      "text": "17附录3不同地区食谱示例以下以8岁学龄儿童为例,列举具有地方特色的食谱以供参考。其他年龄段儿童青少年根据表1.1建议的不同年龄段食物摄入量进行适当调整。使用者可参照食养原则和建议,结合食物交换表,根据儿童青少年具体情况进行合理搭配。一、西北地区我国西北地区幅员广阔,四季分明,是少数民族聚居地区之一。主要粮食作物为小麦和玉米,居民喜食面食,做法多种多样。肉类以牛羊肉为主,水产类较少。夏秋季蔬菜水果品种丰富,蔬菜类以土豆、胡萝卜等根茎类蔬菜为主,绿叶蔬菜较少;特色瓜果丰富。畜牧业较为发达,奶及奶制品供给充足。西北地区食谱见表3.1。表3.1西北地区食谱示例冬春季食谱1早餐牛肉面(面粉40g,牛肉20g,白萝卜20g)煎鸡蛋(鸡蛋40g)凉拌圆白菜(圆白菜80g)加餐苹果(200g)中餐二米饭(粳米60g,小米20g)土豆烧牛肉(牛肉40g,土豆20g,胡萝卜20g)素炒油麦菜(油麦菜80g)西红柿鸡蛋汤(西红柿20g,鸡蛋10g)加餐牛奶(300ml)晚餐饼(面粉60g)白菜粉条炖豆腐(白菜80g,豆腐40g,粉条10g)羊肉汤(羊肉20g,小葱5g,生姜*2g,花椒*1g)油、盐全天总用量:植物油12g,盐4g冬春季食谱2早餐红薯山药粥(红薯50g,山药*20g,粳米20g)",
+      "content_hash": "c857d5dde5ed7e0dfe0555d0b668a5b9a0355ac4bb0a7eeeb5c378e713738676",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=19"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "7cbcbc01b3d47009d88bb7104dd02d706cd23ba91ff17c008ff4e5801c202075",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 546
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第19页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            19
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        18,
+        20
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p20-o0-db2222e1fd51d04e",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第20页",
+      "text": "18羊肉包子(面粉40g,羊肉20g,洋葱10g)凉拌黄瓜(黄瓜80g)加餐梨(200g),酸奶(150g)中餐拉面(面粉80g)蘑菇炒肉(平菇50g,羊肉30g,柿子椒10g)西红柿炒鸡蛋(西红柿50g,鸡蛋40g)萝卜丝虾皮汤(白萝卜10g,虾皮3g)加餐酸奶(150g),葵花子(10g)晚餐杂粮饭(粳米40g,玉米糁20g)宫保鸡丁(鸡肉30g,胡萝卜10g,黄瓜20g,花生5g)芹菜炒香干(芹菜60g,豆腐干20g)紫菜蛋花汤(紫菜5g,鸡蛋10g)油、盐全天总用量:植物油14g,盐4g冬春季食谱3早餐杂粮馒头(面粉40g,玉米面20g)银耳莲子羹(银耳5g,莲子*10g)鸡蛋羹(鸡蛋40g)凉拌三丝(胡萝卜40g,海带丝30g,豆腐皮20g)加餐橘子(200g),牛奶(200ml)中餐米饭(粳米80g)红烧鱼(鲩鱼60g)醋熘白菜(白菜80g)菠菜蛋花汤(菠菜10g,鸡蛋10g)加餐酸奶(150g),花生(10g)晚餐汤面(面粉60g,羊肉20g,土豆30g,胡萝卜20g,西红柿20g,小白菜20g)凉拌蒸茄子(茄子80g)油、盐全天总用量:植物油16g,盐4g夏秋季食谱1早餐馒头(面粉60g)蒸山药(山药*50g)煮鸡蛋(鸡蛋40g)牛奶(250ml)大拌菜(紫甘蓝60g,胡萝卜20g,黄瓜20g)加餐甜瓜(200g)中餐二米饭(粳米60g,小米20g)清蒸鱼(鲩鱼60",
+      "content_hash": "db2222e1fd51d04ee8055614417c725e45c97a0f194cf4834d74aa7bb27922cc",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=20"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "c88caae34d458316a65c7a4e034862a49f09afbce2e893ce979994f604567907",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 600
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第20页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            20
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        19,
+        21
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p20-o600-ceed9b393616e112",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第20页",
+      "text": "g)素炒西兰花(西兰花100g)紫菜蛋花虾皮汤(鸡蛋10g,紫菜5g,虾皮2g)加餐酸奶(150g),花生(10g)晚餐臊子面(面粉60g,羊肉20g,香菇20g,豆腐50g,木耳5g,油菜10g)清炒莴笋(莴笋80g)",
+      "content_hash": "ceed9b393616e11286b8ebc10292a57334c3d8447a12ee2d594f472e05f79bb9",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=20"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "c88caae34d458316a65c7a4e034862a49f09afbce2e893ce979994f604567907",
+      "normalized_page_offsets": {
+        "start": 600,
+        "end": 710
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第20页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            20
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        19,
+        21
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p21-o0-46ad8c908d0fe275",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第21页",
+      "text": "19油、盐全天总用量:植物油16g,盐4g夏秋季食谱2早餐花卷(面粉60g)赤小豆薏苡仁粥(粳米5g,赤小豆*5g,薏苡仁*5g)葱花炒蛋(鸡蛋40g,小葱10g)加餐桃(200g),牛奶(200ml)中餐饺子(面粉80g,羊肉40g,胡萝卜20g,洋葱20g)炒茼蒿(茼蒿80g)白菜豆腐汤(白菜20g,豆腐40g)加餐酸奶(150g),葵花子(10g)晚餐米饭(粳米60g)羊肉木耳炒芹菜(芹菜60g,木耳10g,羊肉20g)素炒菜花(菜花80g)香菇炖鸡汤(香菇20g,鸡肉20g)油、盐全天总用量:植物油16g,盐4g夏秋季食谱3早餐鸡蛋饼(面粉60g,鸡蛋40g,葱花10g)大枣芝麻豆浆(黄豆15g,大枣*5g,芝麻5g)素炒西葫芦(西葫芦80g)加餐西瓜(200g)中餐米饭(粳米80g)红烧鸡块(鸡腿肉50g,胡萝卜20g,土豆20g)香菇油菜(油菜70g,香菇20g)丝瓜蛋花汤(丝瓜20g,鸡蛋10g)加餐牛奶(250ml),花生(10g)晚餐馒头(面粉60g)爆炒羊肝(羊肝30g,洋葱10g,青椒10g)豆角烧茄子(豇豆30g,土豆30g,茄子50g)冬瓜虾米汤(冬瓜20g,虾米2g)油、盐全天总用量:植物油16g,盐4g注:1.本食谱可提供能量1536~1602kcal,蛋白质61~73g,脂肪占总能量比为25%~30%。",
+      "content_hash": "46ad8c908d0fe275b9db2a244e26da79a9890f65800c29164362dbc45ef2b516",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=21"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "dbdc8d78da0ac08d1ccc268c46aefda9f8b699e04e12bf4bbb659e5b3dd2e178",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 576
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第21页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            21
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        20,
+        22
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p21-o576-730db9ce7c3adb5e",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第21页",
+      "text": "2.*为食谱中用到的食药物质,如生姜、花椒、山药等。",
+      "content_hash": "730db9ce7c3adb5e3dd88a013533a16655e492a59a1cd332caa394b618180fd4",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=21"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "dbdc8d78da0ac08d1ccc268c46aefda9f8b699e04e12bf4bbb659e5b3dd2e178",
+      "normalized_page_offsets": {
+        "start": 576,
+        "end": 602
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第21页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            21
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        20,
+        22
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p22-o0-7c5ae02129402cca",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第22页",
+      "text": "20二、西南地区我国西南地区虽有四季,但一年四季分配并不均匀,通常冬季和夏季占据大部分时间,春季和秋季相对较短。主食以大米为主,兼食小麦、玉米、红薯、蚕豆、青稞、荞麦、高粱等,且普遍嗜辣,大多喜酸,常备泡菜。西南因远离海岸线,海产品相对食用较少,日常肉类以畜禽肉为主。饮食常油多、盐多、重口味。但总体来说,四季食材丰富。西南地区食谱见表3.2。表3.2西南地区食谱示例示例1早餐平菇肉末粥(粳米15g,平菇10g,猪肉5g)炒绿豆芽(绿豆芽60g)煮鸡蛋(鸡蛋40g)韭菜猪肉包(面粉40g,韭菜12g,猪肉8g)加餐核桃仁(10g),纯牛奶(250ml)中餐赤小豆米饭(粳米60g,赤小豆*10g)粉蒸牛肉(牛肉40g,土豆50g,蒸肉粉5g)柿子椒炒茄子(柿子椒40g,茄子60g)西红柿黄瓜汤(西红柿10g,黄瓜10g)加餐蜜桔(150g),酸奶(150g)晚餐南瓜米饭(南瓜20g,粳米50g)宫保鱼丁(鱼肉25g,青笋50g,花生4g,生姜*3g)腐竹炒小白菜(小白菜80g,腐竹10g)棒骨白扁豆海带汤(海带20g,猪棒骨肉10g,白扁豆*6g)油、盐全天总用量:植物油16g,盐3g示例2早餐山药肉末粥(山药*20g,猪肉5g,粳米15g)炒胡萝卜丝(胡萝卜50g)鸡蛋羹(鸡蛋40g)芹菜猪肉蒸饺(面粉25g,猪肉10g,芹菜20g)加餐开心果(10g),纯牛奶(250ml)中餐红薯",
+      "content_hash": "7c5ae02129402cca0c7922ebff55d7bdafd6591d946a67f77a1c2556dabbf29f",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=22"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "232ebbeabd97a470ddce953d0cfbcf9bc0736c8a44e3de1e4d59662ee3e679f5",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 600
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第22页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            22
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        21,
+        23
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p22-o600-1a40913c70d8877c",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第22页",
+      "text": "米饭(红薯30g,粳米70g)蒜苗豆干回锅肉(猪肉30g,蒜苗50g,豆腐干30g,豆豉5g)口蘑炒白菜(白菜60g,口蘑20g)酸菜粉丝汤(酸菜15g,粉丝5g)加餐苹果(200g),酸奶(150g)晚餐扬州炒饭(粳米60g,豌豆30g,胡萝卜10g,鸡蛋30g,火腿肠",
+      "content_hash": "1a40913c70d8877c6ace6f13ebe10d7c72d1ce0916d38effb3b17fed68c12871",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=22"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "232ebbeabd97a470ddce953d0cfbcf9bc0736c8a44e3de1e4d59662ee3e679f5",
+      "normalized_page_offsets": {
+        "start": 600,
+        "end": 736
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第22页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            22
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        21,
+        23
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p23-o0-0c4c60a10b51e991",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第23页",
+      "text": "2120g)炝炒空心菜(空心菜80g)香菇鸡汤(香菇15g,鸡肉10g)油、盐全天总用量:植物油13g,盐3g示例3早餐西红柿煎蛋面(面粉50g,西红柿50g,鸡蛋40g)酸奶(150g)加餐香蕉(100g)中餐山药米饭(粳米60g,山药*50g)蘑菇板栗烧鸡(口蘑20g,鸡肉30g,板栗20g)虎皮青椒(青椒80g)排骨莲藕汤(莲藕50g,猪排骨10g)加餐梨(100g),纯牛奶(250ml)晚餐紫薯米饭(紫薯40g,粳米60g)鱼香肝片(猪肝20g,青笋40g,木耳10g,泡椒2g,生姜*5g)丝瓜烧豆腐(南豆腐60g,丝瓜40g)萝卜肉片汤(白萝卜20g,猪肉10g)油、盐全天总用量:植物油15g,盐2g注:1.本食谱可提供能量1479~1600kcal,蛋白质65~73g,脂肪占总能量比为24%~25%。2.*为食谱中用到的食药物质,如赤小豆、生姜、白扁豆等。",
+      "content_hash": "0c4c60a10b51e9917194c488b7a48c2b97d4ac4034b0322b10c23f7f58859159",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=23"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "f7c80d508ac247b748c713abdcb0100c4d2569ed570ec85095a0f898f34c7d43",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 389
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第23页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            23
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        22,
+        24
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p24-o0-bdb800bb0e42bf35",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第24页",
+      "text": "22三、东南地区我国东南地区有丰富的动植物和海洋资源。居民整体饮食偏清淡,菜肴注重色、香、味、形,口味以清、鲜、嫩、爽为主。新鲜蔬菜品种多,喜食海鲜、河鲜等水产品。当地的膳食模式也称为“东方健康膳食模式”,是《中国居民膳食指南(2022)》推荐的更适合我国居民的膳食模式。其中,部分地区居民有喝早茶和吃宵夜的习惯,一日3~4餐,常年有喝汤的习惯,饮用老火靓汤是广东人传统食疗养生的方式之一。东南地区食谱见表3.3。表3.3东南地区食谱示例示例1早餐菜心肉丝面(面粉50g,菜心50g,猪瘦肉15g)煮鸡蛋(鸡蛋40g)纯牛奶(250ml)紫薯(50g)加餐苹果(200g)中餐扁豆米饭(粳米50g,白扁豆*10g)柿子椒炒鸡腿肉(柿子椒50g,鸡腿肉25g)蒸丝瓜(丝瓜60g)鲜菌豆腐汤(豆腐50g,香菇5g,油菜10g)加餐酸奶(120g)晚餐干炒牛河(湿河粉100g,牛肉10g,洋葱15g,韭黄15g)西兰花炒虾球(虾仁20g,西兰花50g)素炒油麦菜(油麦菜60g)无花果银耳黄精炖雪梨(无花果5g,银耳5g,黄精*5g,雪梨15g)油、盐全天总用量:植物油16g,盐4g示例2早餐鸡蛋肠粉(粘米粉、红薯粉共30g,鸡蛋40g)姜丝炒生菜(生菜50g,生姜*3g)菜肉包(面粉25g,猪瘦肉10g,白菜10g)薏苡仁豆浆(黄豆15g,薏苡仁*5g)加餐葡萄(200g),酸奶(150g)中餐",
+      "content_hash": "bdb800bb0e42bf3569b7f781274ec5c04ed2071d6f4b90a70d9abf4c078ddf86",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=24"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "94c6a3838d45f51eedb05e42e37bf50ca024709bd76a7091939359bed7b601ae",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 600
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第24页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            24
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        23,
+        25
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p24-o600-a5345d2e47d019f2",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第24页",
+      "text": "米饭(粳米70g)土豆焖排骨(土豆50g,猪排骨20g)上汤蒜苗(蒜苗80g)",
+      "content_hash": "a5345d2e47d019f22d84719e6801c933cf478931440cb259a3727775820ec2ed",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=24"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "94c6a3838d45f51eedb05e42e37bf50ca024709bd76a7091939359bed7b601ae",
+      "normalized_page_offsets": {
+        "start": 600,
+        "end": 639
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第24页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            24
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        23,
+        25
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p25-o0-ce7e7e4309572a09",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第25页",
+      "text": "23冬瓜鱼丸汤(冬瓜25g,鱼丸20g)加餐纯牛奶(150ml),夏威夷果(10g)晚餐西红柿肉酱拌面(西红柿50g,猪瘦肉10g,面粉60g)橘皮焖鸭(鸭腿肉20g,橘皮*3g)香菇炒油菜(油菜80g,香菇20g)茯苓芡实莲藕汤(茯苓*10g,莲藕20g,芡实*10g,大枣*5g)油、盐全天总用量:植物油16g,盐4g示例3早餐莲子山药肉末粥(莲子*5g,山药*50g,粳米30g,猪后腿肉10g)鹌鹑蛋(30g)酸奶(100g)拌芹菜胡萝卜丝(芹菜60g,胡萝卜30g)加餐橙子(200g)中餐紫米饭(紫米75g)清蒸鲈鱼(鲈鱼50g)百合木耳炒荷兰豆(鲜百合*15g,木耳15g,荷兰豆50g)双杞猪肝汤(枸杞子*1g,枸杞叶50g,猪肝10g)加餐豆奶(黄豆4g,牛奶250ml),开心果(10g)晚餐二合饭(藜麦30g,粳米45g)莴笋炒肉片(莴笋50g,猪瘦肉20g)炒小塘菜(小塘菜80g)紫菜虾皮蛋花汤(紫菜3g,鸡蛋10g,虾皮3g)油、盐全天总用量:植物油20g,盐4g注:1.本食谱可提供能量1502~1606kcal,蛋白质57~64g,脂肪占总能量比为23%~29%。2.*为食谱中用到的食药物质,如白扁豆、黄精、生姜等。",
+      "content_hash": "ce7e7e4309572a09043f24140bca02011c9fde34f45d1d8f8897d91cac23e564",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=25"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "7cff9748ecf5e2af4a2818cb5056aa79168b08a94f4a9fe54c1393d96d94d301",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 525
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第25页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            25
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        24,
+        26
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p26-o0-a629024760440160",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第26页",
+      "text": "24四、东北地区我国东北地区四季分明,夏天温暖多雨,冬天寒冷干燥。东北平原土壤肥沃,适合粮食作物的种植,主要种植大豆、玉米、粳米、高粱、土豆等。东北地区菜肴以咸鲜为主,味重色浓,肥厚实在。东北居民米、面均食用,炖为常用烹饪方式。由于冬季寒冷漫长,蔬菜品种较少,过去东北居民经常在秋季制作腌菜、干菜备用,但随着近年我国种植技术改进,运输系统日益发达,目前四季食材丰富,差异不明显。东北地区食谱见表3.4。表3.4东北地区食谱示例冬春季食谱1早餐皮蛋瘦肉粥(松花蛋10g,胡萝卜10g,猪瘦肉10g,香米25g)大枣馒头(面粉40g,大枣*10g)洋葱炒鸡蛋(洋葱50g,鸡蛋40g)加餐纯牛奶(250ml),核桃(10g)中餐赤小豆米饭(粳米40g,赤小豆*20g)煎带鱼(带鱼50g)爆炒甘蓝(紫甘蓝80g,猪肉10g)紫菜冬瓜汤(紫菜3g,冬瓜50g)加餐苹果(200g)晚餐黑米饭(粳米40g,黑米20g)鸡胸肉炒西兰花(鸡胸肉30g,西兰花20g,白芝麻5g)白菜猪肉炖粉条(白菜70g,北豆腐30g,粉条20g,猪肉10g)西红柿鸡蛋汤(西红柿30g,鸡蛋10g)油、盐全天总用量:植物油16g,盐4g冬春季食谱2早餐玉米杂粮粥(玉米粒5g,赤小豆*3g,燕麦片3g,绿豆3g,糯米15g)煮鸡蛋(鸡蛋40g)蒜苔炒肉(蒜苔50g,猪里脊肉15g)加餐纯牛奶(250ml),榛子仁(10g)中",
+      "content_hash": "a62902476044016075e599645d4a59817bfe8e1495f162dfa73d64597222f29b",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=26"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "431458c0e055f1f36e59bc47c9042692b9cc693b0e70f9ba5cc5aa9a47c23c96",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 600
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第26页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            26
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        25,
+        27
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p26-o600-ddd1e354411f9047",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第26页",
+      "text": "餐黑芝麻米饭(大米80g,黑芝麻*5g)卤牛肉(牛肉35g)冬瓜鱼丸汤(冬瓜50g,鱼丸25g)大虾炒白菜(白菜100g,虾15g)加餐橘子(200g)",
+      "content_hash": "ddd1e354411f904762d8164bf6013c5b8a0398d748ce1805d213f40b0c535987",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=26"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "431458c0e055f1f36e59bc47c9042692b9cc693b0e70f9ba5cc5aa9a47c23c96",
+      "normalized_page_offsets": {
+        "start": 600,
+        "end": 676
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第26页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            26
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        25,
+        27
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p27-o0-373cbdfadf952a8c",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第27页",
+      "text": "25晚餐玉米红豆饼(红豆馅15g,面粉40g,玉米面25g)清炒西兰花(西兰花50g)豆芽海带汤(绿豆芽50g,海带10g,虾皮5g)排骨炖豆角腐竹(猪排骨25g,豆角50g,腐竹10g)油、盐全天总用量:植物油16g,盐4g冬春季食谱3早餐松仁黑米粥(松子5g,黑米25g)豆沙包(面粉50g,豆沙馅15g)韭菜炒鸡蛋(韭菜50g,鸡蛋40g)加餐纯牛奶(250ml),腰果(15g)中餐燕麦米饭(粳米40g,燕麦20g)小鸡炖蘑菇(鸡肉40g,干榛蘑5g)清炒小白菜(小白菜80g)紫菜虾皮汤(紫菜3g,虾皮3g)加餐梨(200g),酸奶(150g)晚餐山药米饭(粳米50g,山药*25g)肉片炒菜花(猪肉25g,菜花50g,胡萝卜10g)清炒豆角(扁豆角60g)冬瓜排骨玉米汤(猪排骨25g,冬瓜40g,玉米30g)油、盐全天总用量:植物油16g,盐4g夏秋季食谱1早餐山药肉末粥(山药*30g,胡萝卜10g,猪后腿肉10g,粳米25g)馒头(面粉50g,红薯50g)苦瓜煎蛋(苦瓜50g,鸡蛋30g)加餐纯牛奶(250ml),核桃(10g)中餐赤小豆米饭(粳米50g,赤小豆*10g)红烧鲅鱼(鲅鱼50g)香菇炒油菜(香菇30g,油菜60g)虾皮冬瓜汤(冬瓜50g,虾皮5g)加餐桃(200g)晚餐二米饭(粳米50g,小米10g)红烧鸡翅(鸡翅30g,土豆30g,胡萝卜20g,白芝麻10g)",
+      "content_hash": "373cbdfadf952a8c933d3785d98c4709bf9f994f3e63cbb5867b73f475575736",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=27"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "edd4be05be380966f0e7001d3bc61aa798bd2088b213c89cf418c4158c87f965",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 600
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第27页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            27
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        26,
+        28
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p27-o600-f9c9a5ec66fd5f12",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第27页",
+      "text": "白菜炖豆腐(白菜80g,北豆腐40g)紫菜蛋花汤(紫菜3g,鸡蛋10g)油、盐全天总用量:植物油16g,盐4g夏秋季食谱2早餐小米粥(小米25g)玉米面馒头(面粉30g,玉米面20g)煮鸡蛋(鸡蛋40g)海带炝芹菜胡萝卜(芹菜50g,海带10g,胡萝卜20g)加餐酸奶(150g),葡萄(10g)中餐杂粮饭(粳米20g,燕麦片10g,赤小豆*10g,绿豆10g,黑豆10g,黑芝麻*5g)",
+      "content_hash": "f9c9a5ec66fd5f122a58359903ea36287093eae8fa7df99cf080af5cc483ee89",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=27"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "edd4be05be380966f0e7001d3bc61aa798bd2088b213c89cf418c4158c87f965",
+      "normalized_page_offsets": {
+        "start": 600,
+        "end": 794
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第27页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            27
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        26,
+        28
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p28-o0-254dc051389cb29f",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第28页",
+      "text": "26五彩肉丁(猪肉30g,柿子椒10g,山药*20g,玉米20g,黄瓜10g)茄子炖土豆(土豆30g,茄子100g)虾皮小白菜豆腐汤(小白菜80g,虾皮3g,豆腐30g)加餐香蕉(150g),酸奶(150g)晚餐黑米饭(粳米45g,黑米15g)西红柿炖牛肉(牛肉30g,西红柿50g)粉丝炒甘蓝(细粉丝10g,紫甘蓝80g,白芝麻5g)白萝卜牡蛎汤(白萝卜10g,牡蛎*10g)油、盐全天总用量:植物油16g,盐4g夏秋季食谱3早餐谷物豆浆(薏苡仁*10g,小米10g,黄豆15g)麻酱卷(面粉50g,麻酱5g)炝三丝(土豆50g,胡萝卜15g,青椒15g)煮鸡蛋(鸡蛋40g)加餐纯牛奶(250ml),扁桃仁(5g)中餐绿豆米饭(粳米50g,绿豆20g)宫保鸡丁(鸡肉40g,花生10g,胡萝卜25g,黄瓜15g)西红柿烧菜花(菜花75g,西红柿15g)紫菜虾皮汤(紫菜3g,虾皮3g)加餐葡萄(200g),酸奶(150g)晚餐二米饭(粳米30g,小米10g)熘肉段(猪里脊肉40g,青椒15g,洋葱10g,胡萝卜10g)蒜茄子(茄子80g,蒜20g)虾皮菠菜汤(虾皮3g,菠菜30g)油、盐全天总用量:植物油14g,盐4g注:1.本食谱可提供能量1476~1600kcal,蛋白质63~72g,脂肪占总能量比为24%~30%。2.*为食谱中用到的食药物质,如大枣、赤小豆、黑芝麻等。",
+      "content_hash": "254dc051389cb29f96f32c83897519720e14f4be12e2ebc45c67f7697d44040e",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=28"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "de4e0b2a3c211efc1abd8f3150d1ffadb220ae1e1b1f1fe96b2cb7f0513a70b3",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 593
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第28页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            28
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        27,
+        29
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p29-o0-9343555864b27ba7",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第29页",
+      "text": "27五、中部地区我国中部地区的江、河、湖较多,气候多雨湿润,盛产各种淡水鱼虾,蔬菜种类多样,水果丰富。主食以米、面为主,精于烹制淡水鱼鲜,擅长蒸、煨、腊等烹饪方式。喜煨汤,汤品繁多,普遍嗜辣,易伴随高油、高盐摄入。中部地区食谱见表3.5。表3.5中部地区食谱示例示例1早餐菜肉小馄饨(白菜20g,猪后腿肉20g,面粉40g)胡萝卜青椒海带丝(胡萝卜10g,海带10g,青椒10g)肉丝年糕汤(年糕10g,猪里脊肉20g,油菜10g)加餐西瓜(150g),酸奶(150g)中餐二米饭(小米20g,粳米80g)红烧鸡翅(鸡翅40g,土豆30g)炒油麦菜(油麦菜80g)鱼圆豆腐汤(鱼肉10g,豆腐10g,苋菜10g,大枣*3g)加餐酸奶(150g),草莓(50g)晚餐白米饭(粳米30g)鸡蛋平菇炒油菜(平菇20g,鸡蛋40g,油菜50g)烧二冬(冬笋50g,冬菇30g,木耳10g,淀粉5g)莲藕排骨汤(猪排骨50g,莲藕50g)油、盐全天总用量:植物油13g,盐4g示例2早餐香菇肉包(面粉50g,鸡腿肉15g,香菇10g)菠菜炒鸡蛋(菠菜30g,鸡蛋40g)红薯燕麦粥(红薯50g,燕麦10g,粳米10g,莲子*5g)加餐黄桃(100g),酸奶(150g)中餐豆面小窝头(豆面20g,荞麦面粉40g)清蒸鲈鱼(鲈鱼50g,杏鲍菇40g)清炒丝瓜(丝瓜80g)小白菜蛤蜊豆腐汤(蛤蜊肉10g,北豆腐3",
+      "content_hash": "9343555864b27ba75ced9e3d23da1676b7868b28c9b3672526e8f9c683c76fbe",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=29"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "c47d944f4b396e7ba92c0b109f4c50332f8440d65e2b1701fbf69e384ea256a0",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 600
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第29页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            29
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        28,
+        30
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p29-o600-ee5f2e2fadc36e16",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第29页",
+      "text": "0g,小白菜10g,淀粉5g)加餐苹果(100g),牛奶(250ml)晚餐什锦炒饭(粳米40g,胡萝卜10g,黄瓜10g)牛肉炒西兰花(西兰花50g,牛里脊肉15g)醋熘圆白菜丝(圆白菜50g,柿子椒10g)绿豆粥(绿豆10g,粳米15g)油、盐全天总用量:植物油17g,盐4g",
+      "content_hash": "ee5f2e2fadc36e1642fada53686b0d1a8f6da72b3693638eae606944d1338da6",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=29"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "c47d944f4b396e7ba92c0b109f4c50332f8440d65e2b1701fbf69e384ea256a0",
+      "normalized_page_offsets": {
+        "start": 600,
+        "end": 739
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第29页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            29
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        28,
+        30
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p30-o0-ca839962520cb957",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第30页",
+      "text": "28示例3早餐青菜鸡蛋饼(面粉30g,油菜20g,鸡蛋40g)木耳洋葱拌青笋(木耳10g,洋葱20g,青笋20g)果仁豆浆(粳米10g,黄豆10g,核桃5g,葡萄干5g,薏苡仁*5g)加餐香蕉(80g),酸奶(150g)中餐南瓜米饭(粳米50g,南瓜20g)肉片香干炒芹菜(猪里脊肉30g,香干20g,芹菜50g)蚝油生菜(生菜80g)玉米糁粥(玉米糁20g)加餐牛奶(250ml),猕猴桃(120g)晚餐杂粮饭(粳米30g,白薯20g,赤小豆*5g)龙虾酱鸡排(鸡胸肉50g,龙虾酱5g)虾皮炒小白菜(小白菜80g)山药瘦肉粥(粳米20g,山药*50g,猪里脊肉10g)油、盐全天总用量:植物油16g,盐4g注:1.本食谱可提供能量1580~1603kcal,蛋白质65~69g,脂肪占总能量比为25%~27%。2.*为食谱中用到的食药物质,如大枣、莲子、薏苡仁等。",
+      "content_hash": "ca839962520cb9575084ae9d72645ae5e5f5091996f4bf9b31275f03edb5597e",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=30"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "ac88a6409404fd523e321d4b74ab68ba7b025a4bfb96318bbbcb10ffb09b67ca",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 384
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第30页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            30
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        29,
+        31
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p31-o0-78b0afae0bff37cf",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第31页",
+      "text": "29附录4生长迟缓儿童青少年食养方举例儿童生机蓬勃、生长发育迅速,一旦患病,则正气易虚而邪气易实。可在医师或营养指导人员的建议下,根据儿童青少年具体情况选择具有健脾、开胃、消滞、益肾等作用的食药物质,如麦芽、山楂、莲子、芡实、山药等,以及相应的食养方。以下以8岁的学龄儿童为例,结合临床常见的问题列举食养方以供参考。一、山楂麦芽消食汤主要材料:山楂5g,麦芽15g,干山药15g,橘皮2g,猪瘦肉100g。制作方法:将山楂、麦芽、干山药和橘皮清洗去浮尘,浸泡30分钟,猪瘦肉洗净后切块,将所有食材放入锅内,加适量清水,大火滚沸后改成中小火再煮30分钟,调味即可食用。用法用量:可先在餐前30~60分钟喝1小碗汤,每周2~3次。二、莲子芡薏健脾粥主要材料:干莲子15g,干芡实15g,薏苡仁15g,粳米25g。制作方法:干莲子去芯备用,薏苡仁可稍加炒制或直接购买炒薏苡仁,将干莲子、干芡实、炒薏苡仁浸泡30分钟,粳米淘洗干净,将所有材料放入锅内,加入适量清水,煮熟即可食用。",
+      "content_hash": "78b0afae0bff37cf7b249f1fb70ebd566026a2a77a57ff00b92e9541954dc9a2",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=31"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "26a36eb5da8d6986573edb96b748235117293a41ce542017381cc6f10e885ee7",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 436
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第31页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            31
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        30,
+        32
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p32-o0-39d980d7449762ce",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第32页",
+      "text": "30用法用量:可代替部分主食食用,每周2~4次。三、核桃桂圆益智粥主要材料:核桃仁5个,干桂圆5g,益智仁5g,粳米50g。制作方法:核桃去壳留核桃仁备用。将干桂圆、益智仁冲洗。粳米淘洗后,加入适量清水,将所有材料放入,煮熟即可食用。用法用量:可代替部分主食食用,每周2~3次。四、枣仁百合排骨汤主要材料:酸枣仁5g,干百合10g,大枣2颗,猪排骨100g。制作方法:酸枣仁轻敲砸碎,可装入小汤袋中。猪排骨洗净、斩小段、焯水、冲洗。干百合洗净,大枣去核,对半切开备用;所有材料放入锅内,加水适量,炖煮约1小时,调味即可食用。用法用量:晚餐佐餐或睡前喝1碗汤,每周2~3次。五、山楂鸡内金茯苓饼主要材料:山楂10g,鸡内金20g,茯苓30g,山药粉30g,黑白芝麻各20g,面粉500g。制作方法:将山楂、鸡内金、茯苓研磨成粉,与山药粉、面粉混合均匀,加水和面,擀成小薄面饼,撒上芝麻,放入烤箱烤熟。用法用量:作为零食,餐后加餐,每次2~3块。六、麻仁杏仁猪肉汤",
+      "content_hash": "39d980d7449762cedf98a33b6359401530b13e13f876b5918aa577e13cf2cff4",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=32"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "1927c1fcad1e0eadeeb8f99853fe1e1b4431d6ee11cf9631900c973a67e2e0a0",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 430
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第32页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            32
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        31,
+        33
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p33-o0-bcda9bb74284739f",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第33页",
+      "text": "31主要材料:火麻仁5g,甜杏仁10g,干无花果2个,猪肉100g。制作方法:将火麻仁、甜杏仁、干无花果清洗后备用,猪肉切块、焯水、洗净,所有食材放入锅内,加入适量清水,大火煮沸后改用中小火再煮40分钟,调味即可食用。用法用量:餐后1碗,连用2~3天。七、板栗山药粥主要材料:鲜山药100g,板栗5颗,大枣3颗,粳米50g。制作方法:板栗煮熟,大枣去核洗净,对半切开,鲜山药去皮洗净切块。将粳米煮开后,倒入板栗、大枣,小火煮30分钟。再加入鲜山药,小火煮30分钟即可食用。用法用量:可代替部分主食食用,每次1碗,每周2~3次。八、牛奶山药麦片粥主要材料:牛奶100ml,干山药20g,薏苡仁15g,麦片25g,大枣2颗。制作方法:薏苡仁可稍加炒制或直接购买炒薏苡仁,大枣去核,对半切开。干山药洗净后切成小丁。锅中加适量水,放麦片和炒薏苡仁,大火煮开。加入干山药、大枣同煮至浓稠状,再倒入牛奶煮5分钟即可食用。用法用量:可代替部分主食食用,每周2~3次。九、枸杞核桃炖羊肉主要材料:羊肉100g,核桃仁5个,枸杞子3g,生姜5",
+      "content_hash": "bcda9bb74284739fb1166efbf6f7f041af683f73a8ca6cf1ba0e2910eaace0d4",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=33"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "935b7ef766ccd341c1a85d2778ed91ab5af28ec772a21841883f3cc431a787db",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 462
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第33页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            33
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        32,
+        34
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p34-o0-a562bc0d27d27669",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第34页",
+      "text": "32片,胡椒粉适量。制作方法:羊肉切小块,焯水、洗净。枸杞子、核桃仁洗净备用。砂锅中放入羊肉、枸杞子、核桃仁,加入适量的水,再加入胡椒粉、葱姜片,烧开去浮沫,转小火,炖至肉烂,调味即可食用。用法用量:佐餐食用,每周1~2次。",
+      "content_hash": "a562bc0d27d276699a920ba358f9cb47c799b3b0a2b053a945640a6bfda6ab13",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=34"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "68debeb79d09a38f57b8f7be653ed444ce048fbc361f3b1c0b1dbb6970c0e736",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 112
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第34页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            34
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        33,
+        35
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p35-o0-789fdf563ef6e757",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第35页",
+      "text": "33附录5不同年龄段儿童青少年生长迟缓判定2~5岁儿童身高低于同年龄、同性别儿童身高2个标准差,6~17岁儿童青少年身高小于或等于相应年龄组、性别生长迟缓界值范围则判定为生长迟缓,详见表5.1~5.2。表5.12~5岁儿童年龄别身高的低于2个标准差数值(cm)年龄男生女生2岁82.080.82岁3月84.483.22岁6月86.685.32岁9月88.687.33岁90.589.33岁3月92.291.13岁6月93.992.83岁9月95.694.44岁97.296.04岁3月98.897.64岁6月100.399.24岁9月102.0100.85岁103.6102.55岁3月105.2104.15岁6月106.7105.65岁9月108.2107.1引自:《7岁以下儿童生长标准》(WS/T423)",
+      "content_hash": "789fdf563ef6e757ab43adb79ea90a8435f3a62f71127dd64a84474c20b08121",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=35"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "210dd695eeb16be4a3e7e5b283a29bd5f17ccb97a39a812ed6198868000dff39",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 355
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第35页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            35
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        34,
+        36
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cn-nhc-child-growth-2023-p36-o0-6a5592dd251b4bb5",
+      "kind": "guideline_excerpt",
+      "source_id": "cn-nhc-child-growth-2023",
+      "source_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "title": "儿童青少年生长迟缓食养指南（2023年版） · PDF第36页",
+      "text": "34表5.26~17岁儿童青少年年龄别身高筛查生长迟缓界值范围(cm)年龄(岁)男生女生6.0~≤106.3≤105.76.5~≤109.5≤108.07.0~≤111.3≤110.27.5~≤112.8≤111.88.0~≤115.4≤114.58.5~≤117.6≤116.89.0~≤120.6≤119.59.5~≤123.0≤121.710.0~≤125.2≤123.910.5~≤127.0≤125.711.0~≤129.1≤128.611.5~≤130.8≤131.012.0~≤133.1≤133.612.5~≤134.9≤135.713.0~≤136.9≤138.813.5~≤138.6≤141.414.0~≤141.9≤142.914.5~≤144.7≤144.115.0~≤149.6≤145.415.5~≤153.6≤146.516.0~≤155.1≤146.816.5~≤156.4≤147.017.0~≤156.8≤147.317.5~18.0≤157.1≤147.5引自:《学龄儿童青少年营养不良筛查》(WS/T456)",
+      "content_hash": "6a5592dd251b4bb5dee454b6a0e2fc4375376f49ac6e5093081bb94f4dc26e67",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "national_food_guidance",
+      "retrieval_domains": [
+        "health_guidance"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57#page=36"
+      ],
+      "population_tags": [
+        "儿童青少年生长迟缓人群"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "national_food_guidance"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "74d67776a6f130e4e7965cc91e1b49761f0c6591eae2c21c3baf9c63fcdb0d57",
+      "source_page_text_sha256": "5e294a0b39073cf1085bfc7d70b2259ea33a4ec0fb3152c6df644b650e645640",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 475
+      },
+      "source_landing_url": "https://www.chinanutri.cn/fgbz/fgbzjszn/202503/t20250312_304849.html",
+      "publisher": "国家卫生健康委办公厅",
+      "edition": "2023",
+      "source_section": "PDF物理第36页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            36
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        35
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": true,
+        "clinical_review_complete": false
+      },
+      "limitations": "儿童青少年生长迟缓食养指导，不与肥胖减重目标混合。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    }
+  ]
+}

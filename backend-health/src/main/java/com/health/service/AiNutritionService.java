@@ -74,13 +74,46 @@ public class AiNutritionService {
 
         Map<String, Object> requestBody = new LinkedHashMap<>();
         requestBody.put("user_profile", snapshot.get("profile"));
-        requestBody.put("daily_nutrition", snapshot.get("today_diet_total"));
+        requestBody.put("daily_nutrition", toDietPromptInput(snapshot.get("today_diet_total")));
         // 近 7 日运动数据（v2.0：营养分析必须参考运动消耗）
         requestBody.put("daily_exercise", snapshot.get("recent_exercise"));
         requestBody.put("body_metrics_trend", snapshot.get("body_metrics_trend"));
         requestBody.put("today_body_metrics", snapshot.get("today_body_metrics"));
 
         return aiChatClient.postForMap("/nutrition/analyze", requestBody, "营养分析");
+    }
+
+    /**
+     * 把全天汇总映射成营养分析 Prompt 约定的字段名（calories/protein/fat/carb/fiber）。
+     * 只放有值的字段：缺失项保持不出现，由 Prompt 明确标注“缺失”，不交给模型补数（docs/198）。
+     */
+    private Map<String, Object> toDietPromptInput(Object rawTotal) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        if (!(rawTotal instanceof Map)) {
+            return out;
+        }
+        Map<?, ?> total = (Map<?, ?>) rawTotal;
+        putAlias(out, "calories", total.get("total_calories_kcal"));
+        putAlias(out, "protein", total.get("total_protein_g"));
+        putAlias(out, "fat", total.get("total_fat_g"));
+        putAlias(out, "carb", total.get("total_carb_g"));
+        putAlias(out, "fiber", total.get("total_fiber_g"));
+        if (total.get("coverage") != null) {
+            out.put("coverage", total.get("coverage"));
+        }
+        if (total.get("calculation") != null) {
+            out.put("calculation", total.get("calculation"));
+        }
+        if (total.get("assumptions") != null) {
+            out.put("assumptions", total.get("assumptions"));
+        }
+        return out;
+    }
+
+    private void putAlias(Map<String, Object> out, String key, Object value) {
+        if (value != null) {
+            out.put(key, value);
+        }
     }
 
     /** 食物健康审核：对录入的食物数据进行合规/健康度检查 */

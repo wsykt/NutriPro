@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "kind": "example_not_installed",
+  "enabled": false,
+  "provider": "deepseek",
+  "account_group": "deepseek_primary",
+  "credentials": {
+    "primary_key_env": "DEEPSEEK_API_KEY"
+  },
+  "profiles": {
+    "route": {
+      "model_env": "DEEPSEEK_ROUTE_MODEL",
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "thinking_mode": "capability_checked_config_required",
+      "read_timeout_seconds": 120,
+      "wait_deadline_seconds": 300,
+      "underlying_cancellation_guaranteed": false,
+      "enabled": false
+    },
+    "extract": {
+      "model_env": "DEEPSEEK_EXTRACT_MODEL",
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "thinking_mode": "capability_checked_config_required",
+      "read_timeout_seconds": 120,
+      "wait_deadline_seconds": 300,
+      "underlying_cancellation_guaranteed": false,
+      "enabled": false
+    },
+    "write": {
+      "model_env": "DEEPSEEK_WRITE_MODEL",
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "thinking_mode": "capability_checked_config_required",
+      "read_timeout_seconds": 120,
+      "wait_deadline_seconds": 300,
+      "underlying_cancellation_guaranteed": false,
+      "enabled": false
+    },
+    "verify": {
+      "model_env": "DEEPSEEK_VERIFY_MODEL",
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "thinking_mode": "capability_checked_config_required",
+      "read_timeout_seconds": 120,
+      "wait_deadline_seconds": 300,
+      "underlying_cancellation_guaranteed": false,
+      "enabled": false
+    },
+    "fallback": {
+      "model_env": "DEEPSEEK_FALLBACK_MODEL",
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "thinking_mode": "capability_checked_config_required",
+      "read_timeout_seconds": 120,
+      "wait_deadline_seconds": 300,
+      "underlying_cancellation_guaranteed": false,
+      "enabled": false
+    }
+  },
+  "limits": {
+    "max_parallel_runs": 2,
+    "max_delegation_depth": 1,
+    "max_plan_steps": 8,
+    "max_replans": 1,
+    "max_revision_rounds": 1,
+    "workflow_model_call_caps": {
+      "simple_read": 1,
+      "meal_record": 2,
+      "weekly_report": 3,
+      "article_candidate_team": 6,
+      "article_candidate_compact_263": 4,
+      "knowledge_candidate": 4
+    },
+    "money_budget": null,
+    "money_budget_status": "requires_explicit_configuration",
+    "max_retries": 0
+  },
+  "note": "角色共享或分别引用key均可；同账号共享并发与余额，不轮换key绕过限额。null金额预算不是无限额度；真实调用前必须有可执行的金额/令牌/次数策略与授权。"
+}

@@ -53,14 +53,21 @@ class TestUnitConversion:
         assert grams == 75.0
 
     def test_slice_unit(self):
-        """片单位"""
+        """片单位：没有登记口径就不折算（原先 3*15=45g 属静默猜值，docs/330）"""
         grams, desc = _convert_amount("3片", "全麦面包")
-        assert grams == 45.0  # 3 * 15g
+        assert grams is None
+        assert "需确认" in desc
+
+    def test_slice_unit_unregistered_food(self):
+        """未登记"片"口径的食物同样不猜（不退回 15g）。"""
+        grams, desc = _convert_amount("1片", "神秘食材")
+        assert grams is None
+        assert "需确认" in desc
 
     def test_bottle_unit(self):
-        """瓶单位"""
+        """瓶单位：市售 PET 饮料瓶标准 500ml（2026-10-16 由 330 校准为 500）"""
         grams, desc = _convert_amount("1瓶", "")
-        assert grams == 330.0
+        assert grams == 500.0
 
     def test_unknown_unit(self):
         """无法识别的单位应返回默认值"""

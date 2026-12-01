@@ -7,10 +7,21 @@ from config.settings import settings
 from utils.retry_utils import chromadb_retry
 from utils.retrieval_utils import BM25Retriever, hybrid_search
 from utils.log_config import get_logger
+from services import retrieval_contract as rc
+from services.knowledge_policy import filter_hits, resolve_review_state
+from services.index_readiness import index_readiness
 import numpy as np
 import uuid
 
 _logger = get_logger("retriever")
+
+# 种子条目（GI 表、指南要点）为转述整理，本地无原件：
+# 按“没有原件就不能声明可引用”统一标记，禁止对外引用。
+_UNBACKED_SEED_DECLARATION = {
+    "provenance_type": "secondary_transcription",
+    "public_citation_eligible": False,
+    "verification_status": "unverifiable",
+}
 
 
 class BGEEmbeddingFunction(EmbeddingFunction):
@@ -70,11 +81,20 @@ class ChromaRetriever:
             settings=ChromaSettings(anonymized_telemetry=False)
         )
         # 多集合：按配置创建 5 个物理集合（同实例，共用 BGE embedder 保证语义可比）
+        #
+        # **hnsw:space 必须显式设为 cosine**（本行修的是一个既有缺陷）：
+        # Chroma 默认 L2 距离，而 search() 按 cosine 语义解释
+        # （similarity = 1 - distance）。L2 下相关文档的 distance 常在
+        # 0.9~1.2，1-distance 全落在 0.15 阈值之下被过滤 ——
+        # 检索结果长期接近空，且不报错（"看起来在工作"）。
+        # 注：集合 space 创建时确定、不可改，已有集合需用
+        # scripts/migrate_cosine_space.py 迁移。
         self.collections = {}
         for col_def in self.COLLECTION_DEFS:
             self.collections[col_def["name"]] = self.client.get_or_create_collection(
                 col_def["name"],
-                embedding_function=BGEEmbeddingFunction()
+                embedding_function=BGEEmbeddingFunction(),
+                metadata={"hnsw:space": "cosine"},
             )
         # 兼容旧单集合引用（仅用于 count 汇总 / 只读，不写入）
         self.collection = self.collections["kb_guide"]
@@ -104,8 +124,18 @@ class ChromaRetriever:
                     all_data = collection.get(include=["documents", "metadatas"])
                     documents = all_data.get("documents", []) or []
                     metadatas = all_data.get("metadatas", []) or []
+                    ids = all_data.get("ids", []) or []
                     if documents:
-                        state["bm25"].index(documents, metadatas)
+                        # 把记录 id / 集合名写进 BM25 元数据，保证融合后仍能做
+                        # 记录级撤回与来源分级（RRF 只保留 metadata）。
+                        index_metas = []
+                        for i, meta in enumerate(metadatas):
+                            item = dict(meta or {})
+                            item["_collection"] = col_name
+                            if i < len(ids):
+                                item["_document_id"] = ids[i]
+                            index_metas.append(item)
+                        state["bm25"].index(documents, index_metas)
                         _logger.info(f"BM25 索引已建立 [{col_name}]，共 {len(documents)} 条记录")
             except Exception as e:
                 _logger.warning(f"BM25 索引建立失败 [{col_name}]（非关键错误）: {e}")
@@ -125,23 +155,48 @@ class ChromaRetriever:
         return [c["name"] for c in self.COLLECTION_DEFS]
 
     @chromadb_retry
-    def search(self, query, top_k=3, target_crowd=None, collections=None, doc_level=None):
+    def search(self, query, top_k=3, target_crowd=None, collections=None, doc_level=None,
+               usage=None, diagnostics=None):
         """多集合并行向量检索（collections=None → 全库并行，跨库按相似度合并）
 
         五库物理隔离后的统一入口：
         - 可指定 collections（如 ["kb_food", "kb_crowd"]）实现"多库并行检索"
         - 不指定则全部 5 个库并行检索后合并去重（行为与旧单集合一致，但检索隔离）
         - doc_level 限定检索粒度：document（整篇）/ paragraph（段落）/ fact（事实卡片）
+        - usage：用途授权（public_citation / assist_explanation ...），None 时只做撤回过滤
+        - diagnostics：可选诊断字典，写入状态、失败集合数与拦截统计
         """
-        query_vec = embedder.encode_query(query).tolist()
+        diag = diagnostics if diagnostics is not None else {}
+        diag.setdefault("collections_attempted", 0)
+        diag.setdefault("collections_failed", 0)
+        diag.setdefault("collections_empty", 0)
+        diag.setdefault("errors", [])
+
+        try:
+            query_vec = embedder.encode_query(query).tolist()
+        except Exception as exc:
+            diag.update(rc.classify_exception(exc))
+            diag["returned"] = 0
+            raise
 
         col_names = collections if collections else self._all_collection_names()
         all_raw = []
 
         for col_name in col_names:
-            collection = self.collections[col_name]
-            if collection.count() == 0:
+            try:
+                collection = self.collections[col_name]
+                collection_count = collection.count()
+            except Exception as e:
+                diag["collections_failed"] += 1
+                diag["errors"].append(f"{col_name}: {type(e).__name__}: {e}")
+                _logger.warning(f"集合不可用 [{col_name}]: {e}")
+                # 运行时失败立即反映到 /ready（docs/282）：不能等运维翻日志才发现
+                index_readiness.record_runtime_error(col_name, f"{type(e).__name__}: {e}")
                 continue
+            if collection_count == 0:
+                diag["collections_empty"] += 1
+                continue
+            diag["collections_attempted"] += 1
             where = None
             conditions = []
             if target_crowd and target_crowd != "普通人":
@@ -155,6 +210,17 @@ class ChromaRetriever:
                 conditions.append({"doc_level": doc_level})
             if conditions:
                 where = conditions[0] if len(conditions) == 1 else {"$and": conditions}
+            # 治理过滤（2026-11-01）：撤回与待审内容**不能进入正式回答**。
+            #
+            # 为什么放在结果后过滤而不是塞进 where：
+            #   Chroma 对"字段不存在"的 $ne 行为不稳定，写成 where 条件可能把
+            #   没有 status 字段的老文档整批排除，等于检索直接空掉。
+            #   后过滤的代价只是召回数略降，但不会误伤。
+            #
+            # 现状（核对代码得到）：kb_staging 靠"不在 collection 列表里"物理隔离，
+            # 但正式集合内**没有任何 status 过滤** —— 一旦 pending 内容误入正式集合，
+            # 就会被召回；撤回（retract_source.py）也只 append JSONL，Chroma 没改，
+            # 运行时零过滤，撤回的知识照常被召回。这里补上这两道。
             try:
                 results = collection.query(
                     query_embeddings=[query_vec],
@@ -162,25 +228,77 @@ class ChromaRetriever:
                     where=where,
                     include=["documents", "metadatas", "distances"],
                 )
+                ids = (results.get("ids") or [[]])[0]
                 for i in range(len(results["documents"][0])):
+                    _meta = dict(results["metadatas"][0][i] or {})
+                    # 撤回 / 待审 / 被拒 → 不进入候选。
+                    # 与 filter_hits 共用同一状态解析，避免这里只认 status、
+                    # 漏掉 review_status 的别名形态。
+                    _state = resolve_review_state(_meta)
+                    if _meta.get("retracted") in (True, "true", 1, "1"):
+                        continue
+                    if _state["block_all_usages"] or (
+                        _state["block_public_usages"] and usage != "internal_reference"
+                    ):
+                        continue
+                    doc_id = ids[i] if i < len(ids) else ""
+                    if doc_id:
+                        _meta["_document_id"] = doc_id
+                    _meta["_collection"] = col_name
                     all_raw.append({
                         "content": results["documents"][0][i],
                         "similarity": 1 - results["distances"][0][i],
-                        "metadata": results["metadatas"][0][i] if results["metadatas"] else {},
+                        "metadata": _meta,
+                        "_id": doc_id,
                         "_collection": col_name,
                     })
             except Exception as e:
+                diag["collections_failed"] += 1
+                diag["errors"].append(f"{col_name}: {type(e).__name__}: {e}")
                 _logger.warning(f"集合检索失败 [{col_name}]: {e}")
+                index_readiness.record_runtime_error(col_name, f"{type(e).__name__}: {e}")
+            else:
+                # 本次查询成功 → 撤销历史失败登记，/ready 反映当前状态而非最大故障
+                index_readiness.clear_runtime_error(col_name)
 
         all_raw = sorted(all_raw, key=lambda x: x["similarity"], reverse=True)
         # 过滤极低相似度结果
         all_raw = [r for r in all_raw if r["similarity"] >= self.MIN_SIMILARITY_THRESHOLD]
+        raw_count = len(all_raw)
         filtered_results = self._deduplicate_results(all_raw)
 
         for r in filtered_results:
+            # 完整摘要单独带出：content 仍是展示用短文本，绑定/核对读 abstract_full。
+            abstract_full = (r.get("metadata") or {}).get("abstract_full") or ""
+            if abstract_full:
+                r["abstract_full"] = abstract_full
             r["content"] = self._truncate_content(r["content"])
 
-        return filtered_results[:top_k]
+        # 撤回 + 来源分级/用途授权（即使 usage=None 也会过滤撤回并标注等级）
+        filtered_results, governance = filter_hits(filtered_results, usage=usage)
+        diag["governance"] = governance
+
+        final_results = filtered_results[:top_k]
+        attempted = diag["collections_attempted"]
+        failed = diag["collections_failed"]
+        if attempted > 0 and failed >= attempted:
+            # 所有有数据的集合都失败：不能伪装成"没有相关知识"
+            diag["status"] = rc.STATUS_FAILED
+            diag["returned"] = 0
+            raise RuntimeError(
+                "所有知识集合检索失败: " + "; ".join(diag["errors"][:3])
+            )
+
+        diag["status"] = rc.decide_status(
+            raw_hits=raw_count,
+            kept_hits=len(final_results),
+            attempted_collections=attempted,
+            failed_collections=failed,
+            empty_collections=diag["collections_empty"],
+        )
+        diag["raw_hits"] = raw_count
+        diag["returned"] = len(final_results)
+        return final_results
 
     def _deduplicate_results(self, results):
         """对候选结果去重（避免 O(n²) BGE 本地编码）：
@@ -273,7 +391,7 @@ class ChromaRetriever:
             return len(common) / len(all_chars) if all_chars else 0.0
 
     def hybrid_retrieve(self, query, top_k=5, target_crowd=None, collections=None, doc_level=None,
-                        use_rerank=True):
+                        use_rerank=True, usage=None, diagnostics=None):
         """BM25 + 向量双路融合检索（五库隔离：可指定 collections 并行多库检索）
 
         doc_level: document/paragraph/fact 三级检索粒度过滤（None → 不限）
@@ -281,7 +399,12 @@ class ChromaRetriever:
         模型缺失 / 推理失败自动降级为融合原排序）。
         use_rerank=False 时跳过本次交叉编码精排（用于多库并行场景：各库先不重排，
         由调用方合并后统一精排一次，避免 CPU 交叉编码器被反复调用）。
+        usage: 用途授权；None 时仍执行撤回过滤并标注来源等级。
+        diagnostics: 可选诊断字典，输出状态/失败集合/治理拦截统计。
         """
+        diag = diagnostics if diagnostics is not None else {}
+        vec_diag = {}
+
         # 检索前合并重建各集合 BM25 索引（批量摄入后仅在此处重建一次）
         self._rebuild_bm25_if_dirty()
 
@@ -289,7 +412,8 @@ class ChromaRetriever:
 
         def vector_search_fn(q, top_k=top_k):
             return self.search(q, top_k=top_k, target_crowd=target_crowd,
-                               collections=collections, doc_level=doc_level)
+                               collections=collections, doc_level=doc_level,
+                               usage=usage, diagnostics=vec_diag)
 
         try:
             from utils.retrieval_utils import hybrid_search_multi as _hybrid_search_multi
@@ -307,10 +431,29 @@ class ChromaRetriever:
             _logger.warning(f"混合检索降级为纯向量检索: {e}")
             results = vector_search_fn(query, candidate_k)
 
+        # 融合结果里可能含 BM25-only 命中，必须在精排前统一过治理规则，
+        # 否则未授权的低等级知识会占用候选位、把合规结果挤掉。
+        raw_count = len(results)
+        results, governance = filter_hits(results, usage=usage)
+
         # 本地 reranker 精排（不可用时原样返回，此处统一截断到 top_k）
-        if use_rerank:
-            results = reranker.rerank(query, results, top_k=top_k)
-        return results[:top_k]
+        if use_rerank and results:
+            results = reranker.rerank(query, results, top_k=top_k, usage=usage)
+        final_results = results[:top_k]
+
+        diag.update(vec_diag)
+        diag["governance"] = governance
+        diag["raw_hits"] = raw_count
+        diag["returned"] = len(final_results)
+        diag["status"] = rc.decide_status(
+            raw_hits=raw_count,
+            kept_hits=len(final_results),
+            attempted_collections=int(vec_diag.get("collections_attempted", 0) or 0),
+            failed_collections=int(vec_diag.get("collections_failed", 0) or 0),
+            empty_collections=int(vec_diag.get("collections_empty", 0) or 0),
+            upstream_status=vec_diag.get("status"),
+        )
+        return final_results
 
     def dynamic_retrieve(self, query, target_crowd=None, default_top_k=5):
         """动态 top_k 融合检索：按相似度分布分段决定返回条数
@@ -682,11 +825,39 @@ class ChromaRetriever:
         ]
 
         documents = [item["content"] for item in health_knowledge]
-        metadatas = [item["metadata"] for item in health_knowledge]
+        # 种子条目（GI 表、指南要点）都是转述整理，本地没有原件：
+        # 不能声明可公开引用，统一标记为转述 + 原件未核（与食物卡同一标准）。
+        metadatas = [dict(item["metadata"], **_UNBACKED_SEED_DECLARATION)
+                     for item in health_knowledge]
         ids = [f"health_{i}" for i in range(len(health_knowledge))]
 
         self.add(documents, metadatas, ids)
         _logger.info(f"已初始化健康知识库，共 {len(documents)} 条记录")
 
 
-retriever = ChromaRetriever()
+class _LazyChromaRetriever:
+    """惰性单例代理：把 ``ChromaRetriever`` 的实例化推迟到首次属性访问。
+
+    原来 ``retriever = ChromaRetriever()`` 在模块导入时就执行 —— 该构造会打开
+    chroma 持久化客户端 + 构建全部 BM25 索引（加载整库文档），导致任何 import 链
+    触达本模块的请求都被拖慢启动（向量链惰性化，2026-10-16）。
+
+    改为惰性后，import 不再触发重活；首次 ``.search``/``.add``/``.count`` 等访问
+    才真正实例化，行为与之前完全一致（调用点零改动，``from vector.retriever
+    import retriever`` 照常工作）。
+    """
+
+    def __init__(self):
+        self._instance = None
+
+    def _ensure(self):
+        if self._instance is None:
+            self._instance = ChromaRetriever()
+        return self._instance
+
+    def __getattr__(self, name):
+        # __getattr__ 仅在常规查找失败时触发；_instance/_ensure 是真实属性/方法，不会递归
+        return getattr(self._ensure(), name)
+
+
+retriever = _LazyChromaRetriever()

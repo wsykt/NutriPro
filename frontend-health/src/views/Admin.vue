@@ -21,11 +21,12 @@
       </header>
 
       <!-- ===== 模块星站导航 ===== -->
-      <nav class="ad-tabs">
+      <nav class="ad-tabs" aria-label="管理模块">
         <button
           v-for="t in tabs"
           :key="t.key"
           :class="['ad-tab', tab === t.key && 'hot']"
+          :aria-current="tab === t.key ? 'page' : undefined"
           @click="switchTab(t.key)"
         >
           <component :is="t.icon" :size="15" :stroke-width="1.8" />
@@ -38,6 +39,7 @@
         <AdminUserManager v-if="tab === 'users'" />
         <AdminFoodManager v-else-if="tab === 'food-management'" />
         <AdminArticleManager v-else-if="tab === 'articles'" />
+        <AdminKnowledgeManager v-else-if="tab === 'knowledge'" />
         <AdminStats v-else-if="tab === 'stats'" />
         <AdminFlowDemo v-else-if="tab === 'ai-preview'" />
       </main>
@@ -46,8 +48,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, provide, type Ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, provide, watch, defineAsyncComponent, type Ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { Shield, LogOut, Users, UtensilsCrossed, BookOpen, BarChart3, GitBranch } from 'lucide-vue-next'
 import AdminUserManager from './admin/AdminUserManager.vue'
@@ -58,17 +60,22 @@ import AdminFlowDemo from './admin/AdminFlowDemo.vue'
 import './admin/admin-theme.css'
 
 const router = useRouter()
+const route = useRoute()
+const AdminKnowledgeManager = defineAsyncComponent(() => import('./admin/AdminKnowledgeManager.vue'))
 const userStore = useUserStore()
 
 const tabs = [
   { key: 'users', label: '用户管理', icon: Users },
   { key: 'food-management', label: '食物管理', icon: UtensilsCrossed },
   { key: 'articles', label: '文章管理', icon: BookOpen },
+  { key: 'knowledge', label: '知识库', icon: BookOpen },
   { key: 'stats', label: '数据统计', icon: BarChart3 },
   { key: 'ai-preview', label: 'AI 流程展示', icon: GitBranch }
 ]
 
-const tab = ref<string>('users')
+const validTab = (value: unknown) => tabs.some(item => item.key === value) ? String(value) : 'users'
+const tab = ref<string>(validTab(route.query.tab))
+watch(() => route.query.tab, value => { tab.value = validTab(value) })
 
 // ===== 昼夜双阙换肤（方案F） =====
 const MODE_KEY = 'admin-theme-mode'
@@ -84,6 +91,7 @@ const toggleMode = () => {
 
 const switchTab = (key: string) => {
   tab.value = key
+  router.replace({ query: { ...route.query, tab: key } })
 }
 
 const handleLogout = () => {
@@ -132,9 +140,9 @@ const handleLogout = () => {
 .ad-toggle:hover .ad-toggle-txt { color: var(--ad-accent); }
 
 /* ===== 模块星站导航 ===== */
-.ad-tabs { display: flex; gap: 10px; margin: 26px 0 20px; }
+.ad-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 20px; }
 .ad-tab {
-  flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+  flex: 1 1 130px; display: flex; align-items: center; justify-content: center; gap: 8px;
   padding: 13px; border-radius: 14px;
   border: 1px solid var(--ad-line); background: var(--ad-card);
   color: var(--ad-sub); font-size: 13.5px; letter-spacing: 0.15em;
@@ -159,5 +167,12 @@ const handleLogout = () => {
   .ad-tabs { flex-wrap: wrap; }
   .ad-tab { flex: 1 1 40%; }
   .ad-toggle-txt { display: none; }
+}
+
+/* 窄屏：品牌与右上操作并排会撑出 33px 横向滚动（验收时实测，与图表无关）。
+   这里让它们换行，页面级横向溢出归零。 */
+@media (max-width: 520px) {
+  .ad-top { flex-wrap: wrap; }
+  .ad-top-r { margin-left: 0; width: 100%; justify-content: flex-end; flex-wrap: wrap; }
 }
 </style>

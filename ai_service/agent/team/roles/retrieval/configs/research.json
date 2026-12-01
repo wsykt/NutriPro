@@ -1,0 +1,46 @@
+{
+  "schema_version": "retrieval-agent/1",
+  "role_id": "research",
+  "display_name": "证据研究员",
+  "department": "retrieval",
+  "output_type": "evidence_package",
+  "action": "READ",
+  "budget": {
+    "max_tokens": 24000,
+    "max_calls": 4
+  },
+  "on_failure": "stop",
+  "handoff_to": null,
+  "adapter": {
+    "module": "agent.team.roles.retrieval.adapters.research",
+    "entry": "run"
+  },
+  "inputs": {
+    "required": ["question"],
+    "optional": [
+      "population", "usage", "top_k", "doc_level", "keywords",
+      "allow_literature", "max_results_per_keyword", "records", "article"
+    ]
+  },
+  "outputs": [
+    "evidence_cards",
+    "claim_candidates",
+    "conflicts",
+    "gaps",
+    "excluded_sources",
+    "source_registry",
+    "literature",
+    "independence",
+    "retrieval_report"
+  ],
+  "tools": [
+    {"tool_id": "knowledge_search_for_purpose", "purpose": "knowledge_search_for_purpose", "target": "services.retrieval_service.retrieve_knowledge", "mode": "read"},
+    {"tool_id": "knowledge_usage_gate", "purpose": "knowledge_search_for_purpose", "target": "services.knowledge_policy.filter_hits", "mode": "read"},
+    {"tool_id": "source_usage_resolve", "purpose": "knowledge_search_for_purpose", "target": "services.knowledge_policy.resolve_record", "mode": "read"},
+    {"tool_id": "source_artifact_registry", "purpose": "source_artifact_read", "target": "services.article_claim_binding.build_source_registry", "mode": "read"},
+    {"tool_id": "conflict_detect_local", "purpose": "source_artifact_read", "target": "services.dispute_detect.DisputeDetector", "mode": "read"},
+    {"tool_id": "allowlisted_literature_read", "purpose": "allowlisted_literature_read", "target": "pipeline_v32.search_literature_online", "mode": "read"},
+    {"tool_id": "pmid_verify", "purpose": "allowlisted_literature_read", "target": "pipeline_v32.verify_pmids_in_article", "mode": "read"},
+    {"tool_id": "retrieval_status", "purpose": "knowledge_search_for_purpose", "target": "services.retrieval_contract.decide_status", "mode": "read"}
+  ]
+}

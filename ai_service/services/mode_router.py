@@ -31,12 +31,14 @@ import uuid
 import logging
 from typing import Any, Dict, List, Optional, Tuple
 from config.settings import settings
+from context.health import bmi_band_pair
 from local_fallback_engine import canonical_crowd, crowd_kb_name, crowd_display_name
 from services.async_task_service import async_task_service
 
-# Prompt 模板已拆至 prompts/ 包（数据与逻辑分离，避免大模块膨胀）
-from prompts.rewrite import REWRITE_PROMPTS
-from prompts.cloud import CLOUD_PROMPTS
+# Prompt 模板已拆至 prompts/ 包（数据与逻辑分离，避免大模块膨胀）。
+# 统一经 registry 取用：它负责版本派生（内容哈希）、灰度选择、覆盖文件替换，
+# 并自动把本次使用的 prompt_version 写入 trace —— 直接读字典会绕过版本化。
+from prompts import get_prompt
 
 logger = logging.getLogger(__name__)
 
@@ -65,6 +67,21 @@ def _content_preview(content: Any, max_chars: int = 160) -> str:
 # ============================================================
 # 本地/云端校验规则 (仅正常模式下执行)
 # ============================================================
+
+def _template_body_len(content: Any) -> int:
+    """模板正文长度（去掉【标题】【用户问题】等标记后的有效内容）。
+
+    空壳模板（只有标题、没有正文）比没有模板更糟：模型会照着标题复读
+    「【标题】问答模板｜老年人｜BMI正常｜…」并自行编正文。
+    2026-10-19 抽样 130 条模板，21% 正文不足 20 字。
+    """
+    text = str(content or "")
+    for marker in ("【专业回答】", "【回答】", "【参考答案】"):
+        if marker in text:
+            text = text.split(marker, 1)[1]
+            break
+    return len(text.strip())
+
 
 def _validate_diet_plan(result: Dict[str, Any]) -> Tuple[bool, List[str]]:
     """一日饮食方案校验"""
@@ -218,8 +235,26 @@ class ModeRouter:
 
     # ---------- 通用入口 ----------
 
+    @staticmethod
+    def _publish_route(route: str) -> None:
+        """把实际执行的路由写入请求级 trace。
+
+        改造前 ``route`` 只出现在返回体里，**没有任何地方落库** —— 于是
+        trace 表的 route 列恒为 NULL，「降级率」这个指标永远读不到值。
+        没有降级可见性，就等于把故障当成正常运行：本项目的三级降级
+        （云端 → A 模板 → 本地规则引擎）每天都在触发，却无人知晓。
+
+        除路由名外还写入 ``degraded``（由 ``end_trace`` 依据路由标记派生）。
+        不在请求上下文时是空操作，不影响其他调用方。
+        """
+        try:
+            from observability import note_route
+            note_route(route)
+        except Exception as e:
+            logger.debug(f"[mode_router] route 埋点失败（已忽略）: {e}")
+
     def route(self, func_type: str, high_performance: bool = False, **kwargs) -> Dict[str, Any]:
-        """统一路由入口
+        """统一路由入口（含运动方案的**人群安全兜底**）。
 
         参数:
             func_type: qa / diet_plan / food_recommend / exercise
@@ -234,7 +269,65 @@ class ModeRouter:
               "timing_ms": {...},
               "validation": {"passed": True/False, "issues": [...]} (仅normal模式)
             }
+
+        运动方案在返回前统一做一次 ``ensure_crowd_precautions``：
+        A/B/C 三条路径、模板直出与模型生成，都会经过这里，避免"某条路径漏掉安全提示"。
         """
+        resp = self._route_core(func_type, high_performance, **kwargs)
+        if func_type in ("exercise", "diet_plan", "food_recommend"):
+            self._apply_crowd_safety(resp, func_type=func_type, **kwargs)
+        return resp
+
+    def _apply_crowd_safety(self, resp: Dict[str, Any], func_type: str = "", **kwargs) -> None:
+        """给能力产物补人群相关的安全/营养提示（幂等；失败只记 debug，不影响主链路）。
+
+        - ``exercise``：补 ``precautions``（安全底线）
+        - ``diet_plan`` / ``food_recommend``：补 ``tips``（营养要点）
+        """
+        try:
+            profile = kwargs.get("user_profile") or {}
+            crowd = ""
+            if isinstance(profile, dict):
+                crowd = str(profile.get("crowd_type") or profile.get("crowdType") or "")
+            # food_recommend 的位置参数是 (ingredients, crowd_type, goal)，没有 user_profile；
+            # 不取这个字段，菜谱的人群补齐会静默失效。
+            if not crowd:
+                crowd = str(kwargs.get("crowd_type") or "")
+            chronic = kwargs.get("chronic_diseases") or (
+                profile.get("chronic_diseases") if isinstance(profile, dict) else []) or []
+            result = resp.get("result")
+            if not isinstance(result, dict):
+                return
+
+            # 目标由调用方决定，模型只负责内容：模型在 JSON 里自填的 goal 常常是
+            # 通用词（实测给老年人膳食填了「减肥」），会把人群默认目标覆盖掉。
+            passed_goal = str(kwargs.get("goal") or "").strip()
+            if func_type == "diet_plan" and passed_goal:
+                result["goal"] = passed_goal
+
+            if func_type == "exercise":
+                from services.safety_precautions import ensure_crowd_precautions
+                field = "precautions"
+                before = len(result.get(field) or [])
+                final = ensure_crowd_precautions(result, crowd, chronic)
+            else:
+                from services.nutrition_tips import ensure_nutrition_tips
+                field = "tips"
+                before = len(result.get(field) or [])
+                final = ensure_nutrition_tips(result, func_type, crowd, chronic)
+
+            if len(final) > before:
+                resp.setdefault("trace", []).append({
+                    "key": "crowd_enrich",
+                    "step": "人群要点补齐（确定性兜底）",
+                    "data": {"func_type": func_type, "crowd": crowd,
+                             "added": len(final) - before, "total": len(final)},
+                })
+        except Exception as e:  # 增益能力，绝不阻断
+            logger.debug("[人群要点补齐跳过] %s", e)
+
+    def _route_core(self, func_type: str, high_performance: bool = False, **kwargs) -> Dict[str, Any]:
+        """真正的路由实现（A/B/C 三档）。"""
         start = time.time()
         timing = {}
         trace = []  # 流水线断点：记录每个阶段的真实中间数据（供前端流水线逐步展示）
@@ -244,7 +337,8 @@ class ModeRouter:
             t0 = time.time()
             resp_extra = {}
             try:
-                result = self._run_cloud(func_type, timeout=settings.LLM_TIMEOUT_HIGH_PERF, **kwargs)
+                result = self._run_cloud(func_type, timeout=settings.LLM_TIMEOUT_HIGH_PERF,
+                                         use_fewshot=False, **kwargs)
                 timing["cloud_ms"] = round((time.time() - t0) * 1000)
                 route = "C_direct"
                 trace.append({"key": "cloud", "step": "云端大模型直接生成（C方案·高性能）",
@@ -275,7 +369,7 @@ class ModeRouter:
             }
             if resp_extra:
                 resp.update(resp_extra)
-            # 闭环：C 方案结果存入向量知识库（含检索+embedding+写库，耗时）
+            # 闭环：仅记录无原文的生成指纹，供知识审核流程观察
             # 高性能模式 → 后台线程执行，主流程立即返回；失败仅记日志
             if route == "C_direct":
                 try:
@@ -290,6 +384,7 @@ class ModeRouter:
                     self._apply_relevance_check_async, resp, func_type, result, kwargs)
             except Exception as e:
                 logger.debug(f"[相关性校验异步提交失败] {e}")
+            self._publish_route(route)
             return resp
 
         else:
@@ -350,6 +445,7 @@ class ModeRouter:
                     "trace": trace,
                 }
                 self._apply_relevance_check(resp, func_type, a_result, **kwargs)
+                self._publish_route("A_template_local")
                 return resp
 
             # Stage 3: A 方案校验不通过 → 回退 C 方案 (带校验)
@@ -389,6 +485,9 @@ class ModeRouter:
                 }
                 timing["total_ms"] = round((time.time() - start) * 1000)
                 resp["timing_ms"] = timing
+                # 云端回退失败 → 沿用 A 方案。这是**降级**，必须留痕：
+                # route 保持 A_template_local（前端兼容），validation.stage 标出真实原因。
+                self._publish_route("A_template_local")
                 return resp
 
             # C 方案成功：再校验
@@ -421,17 +520,17 @@ class ModeRouter:
             }
             if cloud_error:
                 resp["cloud_error"] = cloud_error
-            # 闭环：C 方案回退的结果也入库（用户有真实需求，A方案未通过所以走C，信息更宝贵）
+            # 闭环：记录C回退的改进信号，不写入正式知识或共享模板
             if c_result is not None:
                 try:
-                    self._ingest_c_result(func_type, final_result, trigger_route="C_fallback", **kwargs)
-                    trace.append({"key": "ingest", "step": "结果入库（闭环）",
-                                  "data": {"ingested": True, "trigger_route": "C_fallback",
-                                           "target": "向量知识库 kb_templates"}})
+                    ingest_result = self._ingest_c_result(func_type, final_result, trigger_route="C_fallback", **kwargs)
+                    trace.append({"key": "ingest", "step": "知识改进信号记录",
+                                  "data": {**(ingest_result or {"ingested": False}), "trigger_route": "C_fallback"}})
                 except Exception as e:
                     logger.debug(f"[C_fallback入库忽略] {e}")
             # 本地大模型相关性校验
             self._apply_relevance_check(resp, func_type, final_result, **kwargs)
+            self._publish_route("C_fallback")
             return resp
 
     # ---------- 内部方法 ----------
@@ -489,7 +588,12 @@ class ModeRouter:
             )
             min_sim = settings.TEMPLATE_MIN_SIMILARITY
             skip_th = settings.TEMPLATE_MATCH_SKIP_LLM_THRESHOLD
-            filtered = [r for r in results if r.get("similarity", 0) >= min_sim]
+            # 空壳模板比没有模板更糟：模型会照着标题复读「【标题】问答模板｜…」
+            # 并自行编正文（2026-10-19 实测，抽样 130 条里 21% 正文不足 20 字）。
+            # 这里按"正文是否可用"过滤，全部不合格就当作未命中，走完整生成。
+            filtered = [r for r in results
+                        if r.get("similarity", 0) >= min_sim
+                        and _template_body_len(r.get("content")) >= 20]
             info = {
                 "query": query,
                 "target_crowd": kb_crowd,
@@ -508,6 +612,7 @@ class ModeRouter:
             info["skip_llm"] = skip_llm
             return "\n".join(r.get("content", "") for r in filtered[:2]), skip_llm, info
         except Exception:
+            logger.debug("知识注入失败，按无知识继续")
             return "", False, empty_info
 
     def _run_local_rewrite(self, func_type: str, template: str, **kwargs) -> Any:
@@ -520,14 +625,18 @@ class ModeRouter:
 
         # 模板未命中：本地 LLM 直接生成（CLOUD_PROMPTS 构造 prompt，强制 mode=local）
         if not template or not template.strip():
-            prompt_template = CLOUD_PROMPTS.get(func_type)
+            # 注意：模板取自 CLOUD_PROMPTS（云端模板），只变 LLM 后端，故 mode 传 cloud
+            prompt_template = get_prompt(func_type, "cloud", user_id=kwargs.get("user_id"))
             if not prompt_template:
                 return self._local_fallback(func_type, **kwargs)
             try:
                 fmt_params = self._build_prompt_params(func_type, "", **kwargs)
                 prompt = prompt_template.format(**fmt_params)
+                # few-shot 注入：从飞轮样本库召回相似历史优质回答，拼进 system message
+                system_content = "你是专业的健康/营养/运动专家。严格按照要求输出。"
+                system_content = self._inject_fewshot(system_content, kwargs.get("question", ""), func_type)
                 messages = [
-                    {"role": "system", "content": "你是专业的健康/营养/运动专家。严格按照要求输出。"},
+                    {"role": "system", "content": system_content},
                     {"role": "user", "content": prompt},
                 ]
                 if func_type == "qa":
@@ -537,12 +646,18 @@ class ModeRouter:
                 if func_type != "qa" and (not output or not isinstance(output, dict)):
                     return self._local_fallback(func_type, **kwargs)
                 return output
-            except Exception:
-                # 本地 LLM 失败，退回本地规则引擎
+            except Exception as e:
+                # 本地 LLM 失败，退回本地规则引擎。
+                # **必须记日志**：改造前这里是裸 `except: return fallback`，
+                # LLM 失败在生产日志里毫无痕迹 —— 运维看到的一切正常，
+                # 而用户拿到的是兜底话术。静默的失败比响亮的失败难查十倍。
+                logger.warning(
+                    "[A方案-本地LLM失败，退规则引擎] func_type=%s err=%s: %s",
+                    func_type, type(e).__name__, str(e)[:300])
                 return self._local_fallback(func_type, **kwargs)
 
         # 模板命中：本地 LLM 基于模板改写
-        prompt_template = REWRITE_PROMPTS.get(func_type)
+        prompt_template = get_prompt(func_type, "rewrite", user_id=kwargs.get("user_id"))
         if not prompt_template:
             return self._local_fallback(func_type, **kwargs)
 
@@ -551,8 +666,11 @@ class ModeRouter:
             fmt_params = self._build_prompt_params(func_type, template, **kwargs)
             prompt = prompt_template.format(**fmt_params)
 
+            # few-shot 注入：从飞轮样本库召回相似历史优质回答，拼进 system message
+            system_content = "你是专业的健康内容改写助手。严格按照要求输出。"
+            system_content = self._inject_fewshot(system_content, kwargs.get("question", ""), func_type)
             messages = [
-                {"role": "system", "content": "你是专业的健康内容改写助手。严格按照要求输出。"},
+                {"role": "system", "content": system_content},
                 {"role": "user", "content": prompt},
             ]
 
@@ -576,6 +694,7 @@ class ModeRouter:
                             json.loads(repaired)
                             output = repaired
                         except Exception:
+                            logger.debug("JSON 修复失败，保持原样由下游判定")
                             pass  # 修复失败保持原样，由下游 _validate_qa 判定后回退 C 方案
 
             # 结构化校验：确保 JSON 不为空
@@ -583,24 +702,37 @@ class ModeRouter:
                 return self._local_fallback(func_type, **kwargs)
             return output
 
-        except Exception:
-            # 本地 LLM 失败，退回本地规则引擎
+        except Exception as e:
+            # 本地 LLM 失败，退回本地规则引擎。同上：必须留日志。
+            logger.warning(
+                "[A方案-本地LLM改写失败，退规则引擎] func_type=%s err=%s: %s",
+                func_type, type(e).__name__, str(e)[:300])
             return self._local_fallback(func_type, **kwargs)
 
-    def _run_cloud(self, func_type: str, timeout: Optional[int] = None, **kwargs) -> Any:
+    def _run_cloud(self, func_type: str, timeout: Optional[int] = None,
+                   use_fewshot: bool = True, **kwargs) -> Any:
         """C方案：云端 DeepSeek 一次性生成
 
         timeout: 单次请求超时覆盖（高性能演示模式可放宽，默认用 settings.LLM_TIMEOUT）
+        use_fewshot: 是否注入飞轮 few-shot（默认 True）。
+            - C_fallback（A 校验失败后的生产回退）保持 True —— 与 A 层同收口，
+              保证两条路径的回答口径一致；
+            - C_direct（高性能演示模式）由调用方传 False —— 演示要的是速度，
+              且参考块额外占 ~700 token，不花在这个场景上。
         """
-        prompt_template = CLOUD_PROMPTS.get(func_type)
+        prompt_template = get_prompt(func_type, "cloud", user_id=kwargs.get("user_id"))
         if not prompt_template:
             return {} if func_type != "qa" else ""
 
         fmt_params = self._build_prompt_params(func_type, "", **kwargs)
         prompt = prompt_template.format(**fmt_params)
 
+        system_content = "你是专业的健康/营养/运动专家。严格按照要求输出。"
+        if use_fewshot:
+            system_content = self._inject_fewshot(
+                system_content, kwargs.get("question", ""), func_type)
         messages = [
-            {"role": "system", "content": "你是专业的健康/营养/运动专家。严格按照要求输出。"},
+            {"role": "system", "content": system_content},
             {"role": "user", "content": prompt},
         ]
 
@@ -622,10 +754,15 @@ class ModeRouter:
 
         返回: 同步生成器（每次 yield str），调用方用 asyncio.to_thread 桥接。
         """
-        prompt_template = CLOUD_PROMPTS.get("qa")
+        prompt_template = get_prompt("qa", "cloud", user_id=kwargs.get("user_id"))
         if not prompt_template or not self._llm:
             return (x for x in [])
-        timeout = settings.LLM_TIMEOUT_HIGH_PERF if high_performance else settings.LLM_TIMEOUT
+        # 端到端预算：流式超时同样受剩余预算约束（本 generator 在后台线程消费，
+        # 若在请求线程内被启动则 contextvars 仍生效；不受控时 clamp 原样返回）
+        from runtime.deadline import clamp_timeout
+        timeout = clamp_timeout(
+            "cloud",
+            settings.LLM_TIMEOUT_HIGH_PERF if high_performance else settings.LLM_TIMEOUT)
         # func_type 已由 stream_qa 显式指定为 "qa"，需从 kwargs 中剔除，
         # 否则 _build_prompt_params("qa", "", **kwargs) 会因 func_type 双重传入抛 TypeError
         kwargs.pop("func_type", None)
@@ -643,8 +780,9 @@ class ModeRouter:
         """构造 prompt 填充参数（各功能通用）"""
         p = {"template_content": template if template else "（无可用模板，请自行生成）"}
 
-        # 系统自动推导的用户健康上下文（BMI分类/每日热量需求/运动水平/今日饮食/近期运动）
-        p["user_derived_context"] = self._compute_user_derived_context(**kwargs)
+        # 系统自动推导 + 用户陈述 + 已确认记忆 + 缺失的分层上下文
+        # （docs/204：四类必须可区分，冲突按"更新且更明确"消解）
+        p["user_derived_context"] = self._build_trusted_user_context(**kwargs)
 
         if func_type == "qa":
             up = kwargs.get("user_profile", {})
@@ -675,6 +813,28 @@ class ModeRouter:
 
         return p
 
+    def _inject_fewshot(self, system_content: str, question: str, func_type: str) -> str:
+        """从飞轮样本库召回相似历史优质回答，拼进 system message。
+
+        实现收口到 ``flywheel.recall_for_injection``（与
+        ``orchestrator._get_fewshot_context`` 共用同一入口：开关判断 /
+        空库短路 / 召回 / **trace 留痕** 全在那一处维护）。
+        本方法只负责拼装顺序与"绝不影响主链路"的兜底。
+
+        ⚠️ 曾经这里自建实现但**不写 trace**，且注释误以为"library 内部会写" ——
+        library 只在 ``RecallReport.trace_fields()`` 里返回字段，写 trace 是
+        调用方的责任。漏写的后果：第 9 轮建立的 flywheel_* 指标里，
+        A 层（生产主路径）的注入一条都统计不到。
+        """
+        try:
+            from flywheel import recall_for_injection
+            block = recall_for_injection(question, func_type=func_type)
+            if block:
+                return f"{block}\n\n{system_content}"
+        except Exception as e:  # 飞轮是增益，不是依赖
+            logger.debug("A层 few-shot 注入跳过：%s", e)
+        return system_content
+
     # ============================================================
     # 用户健康上下文自动推导（注入大模型，用户无需在问题中重复说明）
     # ============================================================
@@ -682,142 +842,59 @@ class ModeRouter:
     def _compute_user_derived_context(self, **kwargs) -> str:
         """根据用户已设置的身高/体重/年龄/性别/今日饮食/近期运动，
         自动推导：BMI 分类、每日热量需求(TDEE)、运动水平分级、今日饮食快照、近7日运动汇总。
-        返回一段可直接拼入 prompt 的自然语言文本。"""
-        parts = []
+        返回一段可直接拼入 prompt 的自然语言文本。
 
-        # ---------- 1) 合并画像（兼容 user_profile / health_snapshot.profile / today_body_metrics） ----------
-        up = kwargs.get("user_profile", {}) or {}
-        hs = kwargs.get("health_snapshot", {}) or {}
-        profile = hs.get("profile", {}) if isinstance(hs, dict) else {}
-        if not profile:
-            profile = up
-        metrics = hs.get("today_body_metrics", {}) if isinstance(hs, dict) else {}
+        实现已收口到 context.user_context.derive_user_context（见该模块注释）：
+        复用 context.profile.compute_bmi 与 activity_factor_from_exercise，输出逐字不变。
 
-        height = profile.get("height_cm") or profile.get("height") or metrics.get("height_cm")
-        weight = profile.get("weight_kg") or profile.get("weight") or metrics.get("weight_kg")
-        age = profile.get("age")
-        gender = profile.get("gender")
-        bmi = profile.get("bmi") or metrics.get("bmi")
-
-        # ---------- 2) BMI 与分类 ----------
-        if not bmi and height and weight:
-            try:
-                h_m = float(height) / 100.0
-                if h_m > 0:
-                    bmi = round(float(weight) / (h_m * h_m), 1)
-            except (TypeError, ValueError):
-                bmi = None
-
-        if bmi:
-            try:
-                bmi = float(bmi)
-            except (TypeError, ValueError):
-                bmi = None
-        if bmi:
-            if bmi < 18.5:
-                bmi_cn = "过低"
-            elif bmi < 20:
-                bmi_cn = "偏低"
-            elif bmi < 24:
-                bmi_cn = "正常"
-            elif bmi < 28:
-                bmi_cn = "偏高"
-            else:
-                bmi_cn = "超高"
-
-        # ---------- 3) 每日热量需求（Mifflin-St Jeor BMR × 活动系数） ----------
-        recent_exercise = kwargs.get("recent_exercise") or hs.get("recent_exercise") or {}
-        today_diet = kwargs.get("today_diet") or hs.get("today_diet")
-        today_diet_total = kwargs.get("today_diet_total") or hs.get("today_diet_total") or {}
-
-        activity_factor, activity_level = 1.2, "久坐（基本无运动）"
+        P2 长期记忆：追加"用户是谁"块（偏好/禁忌/习惯/目标）。
+        本入口是 A（本地改写）/ C（云端生成）两条 prompt 路径的唯一公共点
+        （_build_prompt_params），在此注入一处覆盖两路；取数被任何异常
+        吞掉均返回空块（记忆是增益，不是依赖）。高性能 C_direct 快路径
+        不经过 _build_prompt_params，天然不注入（演示要快）。
+        """
+        from context.user_context import derive_user_context
+        text = derive_user_context(**kwargs)
         try:
-            sessions = int(recent_exercise.get("total_sessions", 0) or 0)
-            duration = int(recent_exercise.get("total_duration_min", 0) or 0)
-            if sessions >= 5 and duration >= 300:
-                activity_factor, activity_level = 1.725, "高强度运动（每周≥5次且≥300分钟）"
-            elif sessions >= 3 and duration >= 150:
-                activity_factor, activity_level = 1.55, "中度运动（每周3-4次，约150-299分钟）"
-            elif sessions >= 1 and duration >= 75:
-                activity_factor, activity_level = 1.375, "低强度运动（每周1-2次或不足150分钟）"
-            elif sessions > 0:
-                activity_factor, activity_level = 1.2, "久坐为主（有零星运动记录）"
-        except (TypeError, ValueError):
-            pass
+            from memory import injection_block
+            # V2.1：按本次问题检索相关记忆块（记忆少时内部自动退回全量注入）
+            block = injection_block(kwargs.get("user_id"),
+                                    question=kwargs.get("question", ""))
+            if block:
+                text = f"{text}\n{block}" if text else block
+        except Exception as e:
+            logger.debug("长期记忆注入跳过：%s", e)
+        return text
 
-        bmr, tdee = None, None
+    def _build_trusted_user_context(self, **kwargs) -> str:
+        """四层可信度上下文（docs/204）：A 用户陈述 / B 已确认记忆 / C 推导 / D 缺失。
+
+        失败时回退到 ``_compute_user_derived_context``（旧文本），保证主链路
+        不因分层组件异常而中断。
+        """
         try:
-            if height and weight and age:
-                h, w, a = float(height), float(weight), int(age)
-                bmr = 10 * w + 6.25 * h - 5 * a + (5 if gender == "男" else -161)
-                tdee = round(bmr * activity_factor)
-                bmr = round(bmr)
-        except (TypeError, ValueError):
-            pass
-
-        # ---------- 4) 今日饮食快照 ----------
-        diet_lines = []
-        if isinstance(today_diet, list) and today_diet:
-            for meal in today_diet:
-                if not isinstance(meal, dict):
-                    continue
-                mt = meal.get("meal_type", "")
-                foods = meal.get("foods") or []
-                food_names = []
-                for f in foods:
-                    if not isinstance(f, dict):
-                        continue
-                    nm = f.get("food_name", "")
-                    w = f.get("eat_weight_g")
-                    food_names.append(f"{nm}{w if w is not None else ''}g".replace("gg", "g"))
-                cal = meal.get("meal_calories_kcal")
-                diet_lines.append(
-                    f"{mt}：{'、'.join(food_names) if food_names else '（未记录明细）'}"
-                    + (f"（约{cal}kcal）" if cal is not None else "")
-                )
-        if today_diet_total and isinstance(today_diet_total, dict):
-            tc = today_diet_total.get("total_calories_kcal")
-            tp = today_diet_total.get("total_protein_g")
-            tcar = today_diet_total.get("total_carb_g")
-            tf = today_diet_total.get("total_fat_g")
-            if tc is not None:
-                diet_lines.append(
-                    f"今日合计：{tc}kcal ｜ 蛋白质{tp}g ｜ 碳水{tcar}g ｜ 脂肪{tf}g"
-                )
-        diet_txt = "\n    ".join(diet_lines) if diet_lines else "今日暂无饮食记录"
-
-        # ---------- 5) 近7日运动汇总 ----------
-        ex_lines = []
-        if isinstance(recent_exercise, dict) and recent_exercise.get("note") is None:
-            ex_lines.append(
-                f"近7日运动：{recent_exercise.get('total_sessions', 0)}次，共"
-                f"{recent_exercise.get('total_duration_min', 0)}分钟，约消耗"
-                f"{recent_exercise.get('total_calories_burned', 0)}kcal"
-            )
-        else:
-            ex_lines.append("近7日运动：暂无运动记录")
-
-        # ---------- 6) 组装 ----------
-        info = []
-        gender_txt = gender or "未知"
-        age_txt = f"{age}岁" if age is not None else "未知"
-        hw_txt = f"身高{height}cm，体重{weight}kg" if height and weight else "身高/体重未记录"
-        info.append(f"基本信息：{gender_txt}，{age_txt}，{hw_txt}")
-        if bmi:
-            info.append(f"BMI={bmi}（{bmi_cn}）")
-        if tdee:
-            info.append(
-                f"每日热量需求：基础代谢BMR≈{bmr}kcal，活动水平为「{activity_level}」"
-                f"（活动系数{activity_factor}），每日维持热量≈{tdee}kcal"
-            )
-        info.append(f"今日饮食：\n    {diet_txt}")
-        info.append(f"{ex_lines[0]}")
-
-        parts.append("\n".join(info))
-        return "\n".join(parts)
+            from context.trust import build_router_context
+            text = build_router_context(**kwargs)
+            if text:
+                return text
+        except Exception as e:
+            logger.debug("上下文可信度分层跳过：%s", e)
+        return self._compute_user_derived_context(**kwargs)
 
     def _local_fallback(self, func_type: str, **kwargs) -> Any:
-        """本地规则引擎兜底（A方案的最后一道防线）"""
+        """本地规则引擎兜底（A方案的最后一道防线）
+
+        **必须留痕**（曾经缺失）：走到这里意味着本地 LLM 调用失败。
+        如果不写标记，之后 route() 的 a_passed 分支会把 route 重新
+        publish 成 ``A_template_local`` —— 一次"LLM 失败退兜底"在 trace 上
+        看起来与"LLM 正常改写"完全一样，降级率指标永远接近 0。
+        用独立字段而不是改 route 名，就是为了穿过那次覆盖。
+        """
+        try:
+            from observability import add_trace_fields
+            add_trace_fields(local_llm_degraded=1)
+        except Exception:  # pragma: no cover - 观测不得影响兜底
+            pass
         if not self._local_engine:
             return {} if func_type != "qa" else "（本地服务暂不可用）"
 
@@ -844,6 +921,7 @@ class ModeRouter:
                 up = kwargs.get("health_snapshot") or {}
                 return self._local_engine.answer_health_query(kwargs.get("question", ""), up)
         except Exception:
+            logger.debug("本地引擎健康问答失败，返回不可用占位")
             pass
 
         return {} if func_type != "qa" else "（本地服务暂不可用）"
@@ -866,7 +944,10 @@ class ModeRouter:
         if not user_question or len(user_question.strip()) < 2:
             return resp
 
-        answer_text = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False)[:600]
+        # 不在此处预截断：下游 check_relevance_with_local_llm 会按自己的预算做
+        # 句子级截断。两处各自硬切（这里 [:600]、下游 [:500]）会让真正被校验的
+        # 文本取决于截断顺序 —— 校验看到的既不是原文也不是任何一侧的完整预算。
+        answer_text = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False)
 
         try:
             rel = self._dedup_service.check_relevance_with_local_llm(
@@ -890,7 +971,7 @@ class ModeRouter:
     # ---------------- 高性能模式后台执行包装（异步化，主流程立即返回） ----------------
 
     def _ingest_c_result_async(self, func_type, result, trigger_route: str, kwargs: dict):
-        """后台线程执行 C 方案入库：失败只记日志，不影响主流程"""
+        """后台记录 C 方案指纹信号：失败不转向正式库写入"""
         try:
             self._ingest_c_result(func_type, result, trigger_route=trigger_route, **kwargs)
         except Exception as e:
@@ -934,7 +1015,9 @@ class ModeRouter:
         if func_type == "qa":
             up = kwargs.get("user_profile", {}) or {}
             crowd = canonical_crowd(up.get("crowd_type") or up.get("crowdType") or "通用")
-            goal = (kwargs.get("question", "") or "")[:20] or "健康问答"
+            # question 可能带 orchestrator 拼的 [历史对话] 前缀，必须剥离 ——
+            # 否则 goal（进模板标题）会变成"[历史对话]/用户: 你好…"（线上污染同源）
+            goal = (self._clean_question(kwargs.get("question", "")))[:20] or "健康问答"
         elif func_type == "diet_plan":
             up = kwargs.get("user_profile", {}) or {}
             crowd = canonical_crowd(up.get("crowd_type") or up.get("crowdType") or "通用")
@@ -948,34 +1031,67 @@ class ModeRouter:
             crowd = canonical_crowd(up.get("crowd_type") or up.get("crowdType") or "通用")
             goal = kwargs.get("goal", "") or "保持健康"
 
-        # BMI 分类
+        # BMI 分类（委托唯一事实源，口径与知识库档位 id 一致；
+        # 拿不到 BMI 时退回 normal —— 这是入库侧的既定兜底，不是猜分级）
         bmi_val = up.get("bmi") if isinstance(up, dict) else None
-        if bmi_val and isinstance(bmi_val, (int, float)):
-            if bmi_val < 18.5:
-                bmi_id, bmi_cn = "very_low", "过低"
-            elif bmi_val < 20:
-                bmi_id, bmi_cn = "low", "偏低"
-            elif bmi_val < 24:
-                bmi_id, bmi_cn = "normal", "正常"
-            elif bmi_val < 28:
-                bmi_id, bmi_cn = "high", "偏高"
-            else:
-                bmi_id, bmi_cn = "very_high", "超高"
-        else:
-            bmi_id, bmi_cn = "normal", "正常"
+        bmi_id, bmi_cn = bmi_band_pair(bmi_val)
+        bmi_id, bmi_cn = bmi_id or "normal", bmi_cn or "正常"
 
         return crowd, goal, up if isinstance(up, dict) else {}, bmi_id, bmi_cn
 
-    def _build_ingest_doc(self, func_type: str, result: Any, **kwargs) -> tuple:
+    @staticmethod
+    def _clean_question(q: str) -> str:
+        """剥离 orchestrator 拼进 question 的 [历史对话] 前缀，只留当前问题。
+
+        背景（线上 17 条污染模板的根因）：orchestrator.chat 会把历史对话
+        拼进 question 再往下传（``[历史对话]\\n…\\n[当前问题]\\n{message}``），
+        而 C 方案自动入库直接用这个 question 构建模板 —— 模板的
+        【用户问题】于是变成"[历史对话]/用户: 你好/助手: …"。
+        """
+        if not q:
+            return ""
+        q = str(q)
+        if "[当前问题]" in q:
+            q = q.split("[当前问题]", 1)[1]
+        elif "[历史对话]" in q:
+            q = q.rsplit("[历史对话]", 1)[1]
+        return q.strip()
+
+    @staticmethod
+    def _is_substantive_question(q: str, min_len: int = 6) -> bool:
+        """问题是否有实质内容 —— 防止"你好 / 对话开始 / ???"入库。
+
+        判定两步（纯长度不够）：线上真实污染样本"你好，请介绍一下"
+        去空白标点后仍有 8 字，纯长度关拦不住 ——
+        1. 剥离寒暄/系统词后再看长度；
+        2. 去空白标点后的长度 ≥ min_len。
+        """
+        if not q:
+            return False
+        s = re.sub(r"[\s\W_]+", "", str(q)).lower()
+        for word in mode_router._GREETING_WORDS:
+            s = s.replace(re.sub(r"[\s\W_]+", "", word).lower(), "")
+        return len(s) >= min_len
+
+    # 寒暄/系统词：出现在问题里不代表有实质内容（线上污染样本的共性）
+    _GREETING_WORDS = ("你好", "您好", "喂", "在吗", "hi", "hello",
+                       "请介绍一下", "介绍一下", "对话开始", "请问一下")
+
+    def _build_ingest_doc(self, func_type: str, result: Any, **kwargs):
         """把 C 方案结果 → ChromaDB 的 (document, metadata_dict)。
         document 文本格式与 generate_kb_templates.py 保持一致，便于同库检索命中。
-        target_crowd 等 metadata 统一使用 KB 长名（糖尿病患者/健身人群/老年人），保证 where 预过滤可命中。"""
+        target_crowd 等 metadata 统一使用 KB 长名（糖尿病患者/健身人群/老年人），保证 where 预过滤可命中。
+        qa 类问题无实质内容时返回 None（调用方据此跳过入库）。
+        """
         crowd, goal, up, bmi_id, bmi_cn = self._extract_crowd_and_goal(func_type, **kwargs)
         crowd_disp = crowd_display_name(crowd)     # 展示名：糖尿病患者
         crowd_kb = crowd_kb_name(crowd)            # KB 长名：糖尿病患者
 
         if func_type == "qa":
-            question = kwargs.get("question", "")
+            question = self._clean_question(kwargs.get("question", ""))
+            if not self._is_substantive_question(question):
+                logger.info(f"[入库质检] 问题无实质内容，拒绝入库: {question[:40]!r}")
+                return None
             answer = result if isinstance(result, str) else (
                 result.get("answer", "") if isinstance(result, dict) else str(result)
             )
@@ -1071,9 +1187,13 @@ class ModeRouter:
         return document, metadata, card_id
 
     def _build_match_query(self, func_type: str, **kwargs) -> str:
-        """构造相似度查询 query（用于判定是否主题重复）"""
+        """构造相似度查询 query（用于判定是否主题重复）
+
+        qa 类必须先剥离 [历史对话] 前缀：orchestrator 会把历史拼进 question，
+        直接用会让去重查询与模板的【用户问题】对不上（也是入库污染的源头）。
+        """
         if func_type == "qa":
-            return kwargs.get("question", "")
+            return self._clean_question(kwargs.get("question", ""))
         elif func_type == "diet_plan":
             up = kwargs.get("user_profile", {}) or {}
             return f"{crowd_display_name(up.get('crowd_type') or up.get('crowdType') or '')} {kwargs.get('goal','')} 一日膳食方案 BMI={up.get('bmi','')}"
@@ -1143,37 +1263,19 @@ class ModeRouter:
         return True
 
     def _ingest_c_result(self, func_type, result, trigger_route: str, **kwargs):
-        """把 C 方案（C_direct/C_fallback）的结果自动写入向量知识库。
-        优先走四层去重服务（元数据过滤→语义相似度→分级合并→双层存储），
-        去重服务不可用时降级为原有逻辑。
+        """Observe generated results without promoting them to shared evidence/templates.
+
+        Only a fingerprint is persisted. Patient queries/profiles and generated text
+        stay out of this ledger; source-backed expansion uses reviewed batch files.
+        A staging failure must never fall back to live semantic merge/ingestion.
         """
         if not self._auto_ingest:
-            return
-        if not self._retriever or not self._llm:
-            return
-        if func_type not in ("qa", "diet_plan", "food_recommend", "exercise"):
-            return
-
-        # 优先走四层去重服务
-        if self._dedup_service:
-            try:
-                self._dedup_service.check_and_ingest(
-                    func_type=func_type,
-                    result=result,
-                    trigger_route=trigger_route,
-                    build_ingest_doc_fn=self._build_ingest_doc,
-                    merge_with_cloud_fn=self._merge_with_cloud,
-                    **kwargs,
-                )
-                return
-            except Exception as e:
-                logger.warning(f"[去重服务异常，降级为原有逻辑] {e}")
-
-        # 降级：原有去重逻辑
-        self._ingest_c_result_legacy(func_type, result, trigger_route, **kwargs)
+            return {"action": "skipped", "ingested": False}
+        from kb_forge.improvement import ImprovementStore
+        return ImprovementStore().record_generation(func_type, result, trigger_route)
 
     def _ingest_c_result_legacy(self, func_type, result, trigger_route: str, **kwargs):
-        """原有去重入库逻辑（降级兜底）"""
+        """历史去重入库实现；自动增长入口不再调用此方法"""
         # 1) 空结果不入库
         if result is None:
             return
@@ -1224,7 +1326,11 @@ class ModeRouter:
             new_id = f"live_merge_{func_type}_{int(time.time())}_{uuid.uuid4().hex[:6]}"
             documents, metadatas, ids = [merged_doc], [old_meta], [new_id]
         else:
-            doc, meta, cid = self._build_ingest_doc(func_type, result, **kwargs)
+            built = self._build_ingest_doc(func_type, result, **kwargs)
+            if built is None:
+                # 入库质检拒绝（如 qa 问题无实质内容）—— 见 _build_ingest_doc
+                return {"action": "skipped", "id": "", "similarity": 0}
+            doc, meta, cid = built
             documents, metadatas, ids = [doc], [meta], [cid]
 
         # 4) 入库

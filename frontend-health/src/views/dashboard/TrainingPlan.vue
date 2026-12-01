@@ -62,6 +62,12 @@
         <div class="sec-t">训练星阵 · 本周训练总览与 AI 计划</div>
       </div>
 
+      <div v-if="workoutSyncError" class="flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900" role="alert">
+        <span class="flex-1"><b>训练记录同步未完成：</b>{{ workoutSyncError }}</span>
+        <button type="button" class="shrink-0 rounded-full border border-amber-400 bg-white px-3 py-1 text-[10px] font-bold text-amber-800" @click="retryWorkoutSyncNow">重试同步</button>
+        <button type="button" class="shrink-0 text-amber-500" aria-label="关闭提示" @click="dismissWorkoutSync">×</button>
+      </div>
+
       <!-- 统计四格 -->
       <div class="tp-stats" data-anim>
         <div class="tp-stat"><div class="sl">本周训练</div><div class="sv">{{ weekStats.count }}<small>次</small></div></div>
@@ -218,6 +224,7 @@ import { ref, computed, onMounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { api } from '@/api'
+import { localDateString } from '@/utils/date'
 import { Dumbbell, Activity, Send, Loader2, Flame, Sparkles, LayoutGrid, Calendar, Clock, Gauge } from 'lucide-vue-next'
 import { EXERCISES, getExerciseById, type ExerciseDetail } from '@/data/exercises'
 import { useWorkoutRecords, type WorkoutRecord } from '@/composables/useWorkoutRecords'
@@ -272,7 +279,7 @@ const weekDays = computed(() => {
   for (let i = 6; i >= 0; i--) {
     const d = new Date(today)
     d.setDate(d.getDate() - i)
-    const ds = d.toISOString().slice(0, 10)
+    const ds = localDateString(d)
     result.push({ d: labels[d.getDay()], on: !!dayMap[ds] })
   }
   return result
@@ -315,6 +322,9 @@ async function getExerciseAdvice(goal: string) {
 
 // ===== 运动记录 =====
 const workoutRecords = computed<WorkoutRecord[]>(() => workout.records.value)
+const workoutSyncError = computed(() => workout.syncError.value)
+function retryWorkoutSyncNow() { void workout.retrySync() }
+function dismissWorkoutSync() { workout.dismissSyncError() }
 
 const weekStats = computed(() => {
   const recent = workout.recentDays(7)
@@ -421,7 +431,8 @@ async function askQuick(question: string) {
     const reply = raw?.reply || (typeof raw === 'string' ? raw : '未返回内容，请稍后再试')
     chatMessages.value.push({ role: 'ai', content: reply })
   } catch {
-    chatMessages.value.push({ role: 'ai', content: localGenerate(question) })
+    // AI 不可用时退回本地模板，必须明确标注，不能冒充 AI 回复
+    chatMessages.value.push({ role: 'ai', content: '【本地模板建议 · AI 暂不可用】\n' + localGenerate(question) })
   } finally {
     chatLoading.value = false
     await scrollToBottom()

@@ -20,6 +20,7 @@ NUTRITION_ANALYSIS_PROMPT = """你是营养分析评估Agent。
 - 各项评分0-100分
 - 钠摄入超过2000mg需在risk_items中标注
 - 膳食纤维低于25g需在tips中提示
+- 输入中没有出现的营养字段一律视为缺失：禁止给出具体数值或估算值，只能说明该项数据缺失
 
 Few-Shot 示例：
 输入：用户档案：{"age":30,"gender":"男","weight":75,"height":175,"crowd_type":"健身"}，当日营养摄入：{"calories":2800,"protein":120,"fat":70,"carb":350,"fiber":20,"sodium":1800}
@@ -32,14 +33,23 @@ Few-Shot 示例：
 class NutritionAnalysisAgent(BaseAgent):
 
     @staticmethod
+    def _render_fact(label: str, value) -> str:
+        """缺失显式化：空值不写成 None/0，避免模型把"没取到"当成"吃了 0"。"""
+        if value in (None, {}, []):
+            return (f"{label}：未提供（缺失，不得当作 0 或“没有摄入/没有运动”；"
+                    "如无法判断请在结论中说明数据缺失）\n")
+        return f"{label}：{value}\n"
+
+    @staticmethod
     def analyze(user_profile: dict, daily_nutrition: dict = None, daily_exercise: dict = None) -> dict:
         crowd_type = user_profile.get("crowd_type", "")
         kb_context = NutritionAnalysisAgent.get_kb_context(f"{crowd_type} 营养分析 蛋白质 脂肪 碳水")
 
         prompt = NUTRITION_ANALYSIS_PROMPT + "\n\n"
         prompt += f"用户档案：{user_profile}\n"
-        prompt += f"当日营养摄入：{daily_nutrition}\n"
-        prompt += f"当日活动量：{daily_exercise}\n"
+        # 缺失必须显式写成"未提供"，不能把 None/空 dict 交给模型自由填空
+        prompt += NutritionAnalysisAgent._render_fact("当日营养摄入", daily_nutrition)
+        prompt += NutritionAnalysisAgent._render_fact("当日活动量", daily_exercise)
         prompt += kb_context
 
         messages = [

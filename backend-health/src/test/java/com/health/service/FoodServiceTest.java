@@ -27,6 +27,9 @@ class FoodServiceTest {
     @Mock
     private FoodRepository foodRepository;
 
+    @Mock
+    private FoodBasisReviewService basisReviewService;
+
     @InjectMocks
     private FoodService foodService;
 
@@ -201,10 +204,11 @@ class FoodServiceTest {
     // ========== 批量查找 ==========
 
     @Test
-    @DisplayName("批量查找 - 精确匹配优先")
+    @DisplayName("批量查找 - 精确匹配优先（走批量 IN 查询）")
     void batchLookup_ExactMatch() {
         Food food = createFood(1, "鸡蛋", "肉蛋类", 144);
-        when(foodRepository.findByNameExact("鸡蛋")).thenReturn(Arrays.asList(food));
+        // 2026-10-18 收敛 N+1：精确匹配由逐条 findByNameExact 改为一次 findByFoodNameIn
+        when(foodRepository.findByFoodNameIn(anyCollection())).thenReturn(Arrays.asList(food));
 
         Map<String, FoodDTO> result = foodService.batchLookup(Arrays.asList("鸡蛋"));
 
@@ -215,7 +219,7 @@ class FoodServiceTest {
     @Test
     @DisplayName("批量查找 - 精确失败回退模糊搜索")
     void batchLookup_FallbackToFuzzy() {
-        when(foodRepository.findByNameExact("鸡胸")).thenReturn(Collections.emptyList());
+        when(foodRepository.findByFoodNameIn(anyCollection())).thenReturn(Collections.emptyList());
         Food food = createFood(2, "鸡胸肉(生)", "肉蛋类", 133);
         when(foodRepository.searchByName("鸡胸")).thenReturn(Arrays.asList(food));
 

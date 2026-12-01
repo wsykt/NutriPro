@@ -1,6 +1,9 @@
 from agent.base import BaseAgent
 from llm.router import llm
 from vector.retriever import retriever
+import logging
+
+logger = logging.getLogger(__name__)
 
 RETRIEVE_JUDGE_PROMPT = """你是检索判定Agent。
 
@@ -87,6 +90,7 @@ class RetrieveJudgeAgent(BaseAgent):
             if parsed and "keywords" in parsed:
                 return parsed["keywords"][:5]
         except Exception:
+            logger.debug("检索裁决：关键词 JSON 解析失败，按空处理")
             pass
 
         keywords = []
@@ -112,6 +116,7 @@ class RetrieveJudgeAgent(BaseAgent):
                 if results and results[0].get("similarity", 0) >= threshold:
                     return True
             except Exception:
+                logger.debug("检索裁决：单路检索失败，跳过该路")
                 continue
         
         return False
@@ -146,6 +151,7 @@ class RetrieveJudgeAgent(BaseAgent):
             else:
                 need_retrieve = parsed.get("need_retrieve", is_health)
         except Exception:
+            logger.debug("检索裁决：need_retrieve 解析失败，按 is_health 兜底")
             need_retrieve = is_health
 
         if not need_retrieve:
@@ -177,6 +183,7 @@ class RetrieveJudgeAgent(BaseAgent):
                         seen_contents.append(content)
                         all_results.append(r)
             except Exception:
+                logger.debug("检索裁决：单通道检索失败，跳过")
                 continue
         
         all_results = sorted(all_results, key=lambda x: x.get("similarity", 0), reverse=True)

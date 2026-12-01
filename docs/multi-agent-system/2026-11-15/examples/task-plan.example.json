@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "request_id": "server-injected-request",
+  "goal": "整理已记录饮食并准备早餐科普候选",
+  "workflow_id": "personal_summary_and_article_v1",
+  "steps": [
+    {
+      "step_id": "context",
+      "kind": "agent",
+      "role_id": "context",
+      "tool_id": null,
+      "depends_on": [],
+      "input_refs": [
+        "authorized_snapshot"
+      ],
+      "output_type": "context_manifest",
+      "required_gate": null,
+      "on_failure": "stop"
+    },
+    {
+      "step_id": "summary",
+      "kind": "agent",
+      "role_id": "report",
+      "tool_id": null,
+      "depends_on": [
+        "context"
+      ],
+      "input_refs": [
+        "context.output"
+      ],
+      "output_type": "period_report",
+      "required_gate": null,
+      "on_failure": "partial"
+    },
+    {
+      "step_id": "research",
+      "kind": "agent",
+      "role_id": "research",
+      "tool_id": null,
+      "depends_on": [
+        "context"
+      ],
+      "input_refs": [
+        "topic_scope"
+      ],
+      "output_type": "evidence_package",
+      "required_gate": null,
+      "on_failure": "stop"
+    },
+    {
+      "step_id": "draft",
+      "kind": "agent",
+      "role_id": "writer",
+      "tool_id": null,
+      "depends_on": [
+        "research"
+      ],
+      "input_refs": [
+        "research.output"
+      ],
+      "output_type": "article_draft",
+      "required_gate": null,
+      "on_failure": "stop"
+    },
+    {
+      "step_id": "review",
+      "kind": "agent",
+      "role_id": "reviewer",
+      "tool_id": null,
+      "depends_on": [
+        "draft"
+      ],
+      "input_refs": [
+        "research.output",
+        "draft.output"
+      ],
+      "output_type": "review_report",
+      "required_gate": null,
+      "on_failure": "stop"
+    }
+  ],
+  "clarifications": [],
+  "needs_professional_review": true
+}

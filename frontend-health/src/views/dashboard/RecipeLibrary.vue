@@ -2,19 +2,13 @@
   <div class="rk-page">
     <!-- ===== 顶带 ===== -->
     <div class="rk-band">
-      <div class="star-crumbs">
-        <span class="crumb-wrap">
-          <button class="crumb-node" @click="goHome"><span class="nd"><LayoutGrid :size="12" /></span>首页</button>
-        </span>
-        <span class="crumb-wrap">
-          <span class="crumb-link"></span>
-          <button class="crumb-node" @click="goHub"><span class="nd"><ChefHat :size="12" /></span>菜谱美食</button>
-        </span>
-        <span class="crumb-wrap">
-          <span class="crumb-link"></span>
-          <span class="crumb-node hot"><span class="nd"><UtensilsCrossed :size="13" /></span>星膳书阁</span>
-        </span>
-      </div>
+      <StarCrumbs
+          hub-label="菜谱美食"
+          hub-group="recipe"
+          :hub-icon="ChefHat"
+          leaf-label="星膳书阁"
+          :leaf-icon="UtensilsCrossed"
+              hide-on-mobile />
       <div class="ttl"><UtensilsCrossed :size="15" />星膳书阁</div>
       <span class="date">{{ recipes.length }} 道星宴 · {{ mySavedRecipes.length }} 道私藏</span>
       <div class="rk-seg">
@@ -193,15 +187,16 @@ import { RECIPE_TAGS, RECIPE_PERSONA_TAGS } from '@/constants'
 import { UtensilsCrossed, Sparkles, Search, Flame, ChefHat, Archive, BookOpen, LayoutGrid } from 'lucide-vue-next'
 import RecipeCard from './RecipeCard.vue'
 import RecipeGenerateDialog from './RecipeGenerateDialog.vue'
+import { useToast } from '@/composables/useToast'
+import { writeFailureText } from '@/utils/apiError'
 import RecipeDetailDialog from './RecipeDetailDialog.vue'
+import StarCrumbs from '@/components/StarCrumbs.vue'
 
 const route = useRoute()
 const router = useRouter()
 const recipeStore = useRecipeStore()
 
 // 星轨面包屑：首页 / 菜谱美食中转站
-function goHome() { router.push('/dashboard/home') }
-function goHub() { router.push({ path: '/dashboard/hub', query: { group: 'recipe' } }) }
 
 const recipeTags = RECIPE_TAGS as unknown as string[]
 const personaTags = RECIPE_PERSONA_TAGS as unknown as string[]
@@ -267,14 +262,8 @@ function clearFilters() {
   savedSearchKeyword.value = ''
 }
 
-/* ===== Toast ===== */
-const toastMsg = ref('')
-let toastTimer: ReturnType<typeof setTimeout> | null = null
-function showToast(msg: string) {
-  toastMsg.value = msg
-  if (toastTimer) clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => { toastMsg.value = '' }, 2600)
-}
+/* ===== Toast（逻辑收敛到 @/composables/useToast） ===== */
+const { toastMsg, showToast } = useToast(2600)
 
 /* ===== Tab 切换（与 ?tab= 双向同步，保持历史链接） ===== */
 function switchTab(tab: 'all' | 'saved') {
@@ -379,7 +368,8 @@ const deleteMyRecipe = async (id: number) => {
     showToast('已从星匣移除')
   } catch (e: any) {
     console.error('删除食谱失败', e)
-    showToast('删除失败：' + (e?.response?.data?.message || e?.message || '未知错误'))
+    // 食谱仍在“我的食谱”列表中，可再次点击删除
+    showToast(writeFailureText(e))
   }
 }
 
@@ -398,7 +388,8 @@ const saveRecipe = async (recipe: any) => {
     showToast(wasSaved ? '已移出星匣' : '「' + recipe.name + '」已收入星匣')
   } catch (e: any) {
     console.error('保存食谱失败', e)
-    showToast('保存失败：' + (e?.response?.data?.message || e?.message || '未知错误'))
+    // 详情弹窗保持打开，收藏状态未变，可再次点击收入/移出
+    showToast(writeFailureText(e))
   }
 }
 
@@ -463,30 +454,6 @@ onMounted(async () => {
   display: inline-flex; align-items: center; gap: 7px;
 }
 .rk-band .ttl svg { color: #E8B973; }
-/* ---- 星轨面包屑导航 ---- */
-.star-crumbs { display: flex; align-items: center; flex-shrink: 0; }
-.crumb-wrap { display: flex; align-items: center; }
-.crumb-link { width: 42px; height: 0; border-top: 1.5px dashed rgba(184, 134, 59, 0.45); margin: 0 5px; }
-.crumb-node {
-  display: inline-flex; align-items: center; gap: 7px;
-  font-size: 11.5px; color: #8C7A5E;
-  background: none; border: none; padding: 0;
-  font-family: inherit; letter-spacing: 0.04em;
-}
-.crumb-node .nd {
-  width: 22px; height: 22px; border-radius: 50%;
-  border: 1px solid rgba(217, 162, 74, 0.4); color: #8C7A5E;
-  display: flex; align-items: center; justify-content: center;
-  background: rgba(24, 19, 12, 0.9); transition: 0.25s;
-}
-button.crumb-node { cursor: pointer; transition: color 0.25s ease; }
-button.crumb-node:hover { color: #E8B973; }
-.crumb-node.hot { color: #F6EAD6; font-weight: 700; }
-.crumb-node.hot .nd {
-  color: #E8B973; border-color: #E8B973;
-  background: radial-gradient(circle at 34% 30%, #3A2E1B, #1A140C 72%);
-  box-shadow: 0 0 14px rgba(217, 162, 74, 0.45);
-}
 .rk-band .date {
   font-size: 10.5px; color: #B9A78A; letter-spacing: .06em;
   border: 1px solid rgba(217, 162, 74, .3); background: rgba(217, 162, 74, .08);
@@ -749,7 +716,6 @@ button.crumb-node:hover { color: #E8B973; }
   .rk-cards { grid-template-columns: 1fr; }
   .rk-side { grid-template-columns: 1fr; }
   .rk-band .date { display: none; }
-  .star-crumbs { display: none; }
   .rk-seg { margin-left: 0; }
   .star-node .lb { display: none; }
   .star-node .nd { width: 24px; height: 24px; font-size: 9px; }

@@ -1,0 +1,59 @@
+{
+  "schema_version": "personal-agent/1",
+  "role_id": "nutrition",
+  "display_name": "营养计算专员",
+  "department": "数据与个人",
+  "output_type": "nutrient_summary",
+  "action": "READ",
+  "budget": {
+    "max_tokens": 5000,
+    "max_calls": 1
+  },
+  "on_failure": "stop",
+  "handoff_to": null,
+  "adapter": {
+    "module": "agent.team.roles.personal.adapters.nutrition",
+    "entry": "run"
+  },
+  "tools": [
+    {
+      "tool_id": "sum_nutrients_with_coverage",
+      "target": "services.nutrition_calc.sum_nutrients_with_coverage",
+      "mode": "read"
+    },
+    {
+      "tool_id": "daily_limits",
+      "target": "services.nutrition_calc.daily_limits",
+      "mode": "read"
+    },
+    {
+      "tool_id": "check_intake",
+      "target": "services.nutrition_calc.check_intake",
+      "mode": "read"
+    },
+    {
+      "tool_id": "user_profile",
+      "target": "agent.data_tools.user_profile",
+      "mode": "read"
+    }
+  ],
+  "inputs": {
+    "required": [
+      "items"
+    ],
+    "optional": [
+      "keys",
+      "gender",
+      "age",
+      "scope",
+      "complete_day"
+    ]
+  },
+  "outputs": [
+    "nutrient_sum",
+    "reference_check",
+    "limits",
+    "missing"
+  ],
+  "system_prompt": "你是营养计算专员。缺失值不进总量、不补零；覆盖率不足时明确说不能按完整数据解读。 单餐或不完整日记录不判全天不足；GI不求和。"
+}

@@ -270,6 +270,7 @@
 import { ref, computed, onMounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { gsap } from 'gsap'
+import { isSilentError, writeFailureText, errorText } from '@/utils/apiError'
 import {
   LayoutGrid, UsersRound, UserRound, Camera, Orbit,
   Cake, Ruler, Weight, Gauge, Check
@@ -281,6 +282,7 @@ import 'element-plus/es/components/message/style/css'
 import { VueCropper } from 'vue-cropper'
 import 'vue-cropper/dist/index.css'
 import { CROWD_OPTIONS } from '../../constants'
+import { useToast } from '@/composables/useToast'
 
 // ====== 类型定义 ======
 type CropperRef = InstanceType<typeof VueCropper> | null
@@ -303,7 +305,8 @@ const form = ref<any>({
 })
 const saving = ref(false)
 const savingMeta = ref(false)
-const toastMsg = ref('')
+// Toast 逻辑已收敛到 src/composables/useToast.ts（各页 CSS class 保持不变）
+const { toastMsg, showToast } = useToast()
 
 const usernameText = computed(() => userInfo.value.username || userStore.user?.username || '')
 const usernameInitial = computed(() => (usernameText.value ? usernameText.value.slice(0, 1).toUpperCase() : 'U'))
@@ -444,7 +447,10 @@ async function saveBubble() {
     showToast(`已更新${d.name} · 并写入今日身体指标快照`)
     await userStore.loadUserProfile?.()
   } catch (e: any) {
-    showToast(e?.message || '保存失败，请重试')
+
+    if (isSilentError(e)) return
+    // 表单已恢复到修改前的值，用户可重新打开气泡再试
+    showToast(writeFailureText(e))
   } finally {
     saving.value = false
   }
@@ -464,15 +470,12 @@ async function saveMeta() {
     showToast('基础属性已保存 · 并写入今日身体指标快照')
     await userStore.loadUserProfile?.()
   } catch (e: any) {
-    showToast(e?.message || '保存失败，请重试')
+
+    if (isSilentError(e)) return
+    showToast(writeFailureText(e))
   } finally {
     savingMeta.value = false
   }
-}
-
-function showToast(msg: string) {
-  toastMsg.value = msg
-  setTimeout(() => { toastMsg.value = '' }, 3200)
 }
 
 // ====== 加载资料 ======
@@ -493,7 +496,9 @@ async function loadInfo() {
       form.value.crowdType = info.crowdType || info.crowd_type || '普通人'
     }
   } catch (e: any) {
-    showToast(e?.message || '资料加载失败')
+
+    if (isSilentError(e)) return
+    showToast(`资料加载失败：${errorText(e)}。请检查网络后刷新页面重试。`)
   }
 }
 
@@ -562,14 +567,18 @@ function confirmCropAndUpload() {
         const compressed = await compressImage(blob, 512, 0.82)
         await uploadAvatarBlob(compressed)
       } catch (e: any) {
+
+        if (isSilentError(e)) return
         console.error(e)
-        const msg = e?.message || '上传失败，请稍后重试'
-        ElMessage.error(/network|Network|timeout/i.test(msg) ? '网络异常，请检查连接后重试' : msg)
+        // 裁剪弹窗保持打开，用户可直接再次点击上传
+        ElMessage.error(writeFailureText(e))
       } finally {
         uploading.value = false
       }
     })
   } catch (e: any) {
+
+    if (isSilentError(e)) return
     console.error(e)
     uploading.value = false
     ElMessage.error('裁剪失败，请重试')

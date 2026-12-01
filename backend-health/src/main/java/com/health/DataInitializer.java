@@ -15,6 +15,7 @@ import com.health.repository.RecipeIngredientRepository;
 import com.health.repository.RecipeRepository;
 import com.health.repository.UserRepository;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.env.Environment;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.init.ScriptUtils;
@@ -24,7 +25,10 @@ import org.springframework.stereotype.Component;
 import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigDecimal;
+import java.security.SecureRandom;
 import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -44,12 +48,14 @@ public class DataInitializer implements CommandLineRunner {
     private final ExerciseRecordRepository exerciseRecordRepository;
     private final PasswordEncoder passwordEncoder;
     private final JdbcTemplate jdbcTemplate;
+    private final Environment springEnv;
 
     public DataInitializer(UserRepository userRepository, FoodRepository foodRepository,
                            RecipeRepository recipeRepository, RecipeIngredientRepository recipeIngredientRepository,
                            DietMealRepository dietMealRepository, DietItemRepository dietItemRepository,
                            ExerciseRecordRepository exerciseRecordRepository,
-                           PasswordEncoder passwordEncoder, JdbcTemplate jdbcTemplate) {
+                           PasswordEncoder passwordEncoder, JdbcTemplate jdbcTemplate,
+                           Environment springEnv) {
         this.userRepository = userRepository;
         this.foodRepository = foodRepository;
         this.recipeRepository = recipeRepository;
@@ -59,16 +65,37 @@ public class DataInitializer implements CommandLineRunner {
         this.exerciseRecordRepository = exerciseRecordRepository;
         this.passwordEncoder = passwordEncoder;
         this.jdbcTemplate = jdbcTemplate;
+        this.springEnv = springEnv;
     }
+
+    /** README 中公开的演示管理员口令，仅用于启动自检，绝不用于改写已有账号。 */
+    private static final String DEMO_ADMIN_PASSWORD = "admin123";
 
     @Override
     public void run(String... args) {
         applySchemaOptimizations();
         initAdminUser();
-        initDemoUsers();
-        initFoods();
-        initRecipes();
-        initDemoRecords();
+        reportAdminCredentialRisk();
+        if (!isProdEnvironment()) {
+            // 演示账号仅在非生产环境写入，避免生产环境出现已知弱口令账号
+            initDemoUsers();
+        }
+        // 补充食物（约 156 条精细食材，供演示食谱/饮食记录引用）与 26 个演示食谱
+        // 也是"演示播种"的一部分（docs/210）：此前不受 app.demo-seed 控制，
+        // 任何新库启动都会静默插入。现在只在显式开启演示播种时执行；生产环境恒为 false。
+        // 注意：中国食物成分表 1149 条基线不在本方法内，它是独立导入的审核基线，
+        // 生产首次部署必须走导入流程，见 docs/210。
+        if (isDemoSeedEnabled()) {
+            initFoods();
+            initRecipes();
+            if (!isProdEnvironment()) {
+                initDemoRecords();
+            }
+        } else {
+            log.info("演示播种未开启（app.demo-seed/APP_DEMO_SEED != true）："
+                    + "跳过基础食物库、食谱与演示记录。生产首次部署请从审核基线导入基础食物，"
+                    + "不要依赖启动播种（见 docs/210）。");
+        }
     }
 
     /**
@@ -84,31 +111,388 @@ public class DataInitializer implements CommandLineRunner {
         } catch (Exception e) {
             log.warn("Schema optimizations skipped ({}), startup continues", e.getMessage());
         }
+        applyWriteIdempotencySchema();
+        applyDietMealRevisionSchema();
+        applyProfileCorrectionSchema();
+        applyGenerationArtifactTraceSchema();
+        applyDelegationSchema();
     }
 
-    /** 演示要求：管理员账号固定口令 admin/admin123（演示环境），每次启动幂等重置，保证克隆后可直接登录。 */
+    /**
+     * 家属代管：关系表补授权范围/生效期/撤销时间，补建审计表（docs/308）。
+     *
+     * <p>新库由 Hibernate 建列；旧库（含 {@code ddl-auto=none}）由这里补。
+     * 历史已确认行没有原始范围与授权时间，按旧的全量范围回填，
+     * {@code authorized_at/authorized_by} 取创建时间与 ward_id —— 这是能从既有
+     * 数据推出的最保守事实；历史 rejected 行的撤销时间无法还原，保持 NULL，
+     * 不猜测。</p>
+     */
+    private void applyDelegationSchema() {
+        try (Connection conn = jdbcTemplate.getDataSource().getConnection()) {
+            ScriptUtils.executeSqlScript(conn, new ClassPathResource("db/delegation_audit.sql"));
+
+            boolean tableExists = ensureFamilyRelationColumn(conn, "scope", "VARCHAR(255)");
+            if (!tableExists) {
+                return;
+            }
+            ensureFamilyRelationColumn(conn, "effective_from", "DATETIME");
+            ensureFamilyRelationColumn(conn, "effective_until", "DATETIME");
+            ensureFamilyRelationColumn(conn, "authorized_at", "DATETIME");
+            ensureFamilyRelationColumn(conn, "authorized_by", "INTEGER");
+            ensureFamilyRelationColumn(conn, "revoked_at", "DATETIME");
+            ensureFamilyRelationColumn(conn, "revoked_by", "INTEGER");
+
+            try (Statement st = conn.createStatement()) {
+                int scope = st.executeUpdate("UPDATE family_relation SET scope='READ,WRITE,UPDATE,DELETE,EXPORT' "
+                        + "WHERE scope IS NULL OR TRIM(scope)=''");
+                int authorizedAt = st.executeUpdate("UPDATE family_relation SET authorized_at=created_at "
+                        + "WHERE status='confirmed' AND authorized_at IS NULL");
+                int authorizedBy = st.executeUpdate("UPDATE family_relation SET authorized_by=ward_id "
+                        + "WHERE status='confirmed' AND authorized_by IS NULL");
+                int effectiveFrom = st.executeUpdate("UPDATE family_relation SET effective_from=created_at "
+                        + "WHERE status='confirmed' AND effective_from IS NULL");
+                if (scope + authorizedAt + authorizedBy + effectiveFrom > 0) {
+                    log.info("Delegation schema backfilled: scope={}, authorized_at={}, authorized_by={}, effective_from={}",
+                            scope, authorizedAt, authorizedBy, effectiveFrom);
+                }
+            }
+            log.info("Delegation schema applied: family_relation scope/effective/authorized/revoked + delegation_audit");
+        } catch (Exception e) {
+            log.error("家属代管 schema 补建失败（{}）：按 relationId 的代管入口将不可用；"
+                    + "请手工执行 backend-health/db/migration/2026-11-22-delegation-scope-audit.sql", e.getMessage());
+        }
+    }
+
+    /**
+     * 确保 family_relation 有指定列；返回表是否存在。
+     */
+    private boolean ensureFamilyRelationColumn(Connection conn, String column, String type) throws Exception {
+        boolean tableExists = false;
+        boolean hasColumn = false;
+        try (Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery("PRAGMA table_info(family_relation)")) {
+            while (rs.next()) {
+                tableExists = true;
+                if (column.equalsIgnoreCase(rs.getString("name"))) {
+                    hasColumn = true;
+                    break;
+                }
+            }
+        }
+        if (!tableExists || hasColumn) {
+            return tableExists;
+        }
+        try (Statement st = conn.createStatement()) {
+            st.executeUpdate("ALTER TABLE family_relation ADD COLUMN " + column + " " + type);
+        }
+        log.warn("family_relation 已补列 {}", column);
+        return true;
+    }
+
+    /**
+     * 生成产物补 trace_id（docs/215 恢复补口，R04）。
+     *
+     * <p>补偿线程没有用户请求的 MDC，只能把首次调用的 traceId 存在产物行上，
+     * 回放时再放回 MDC。旧库（ddl-auto=none 或 update 未生效）没有这列时补上，
+     * 否则补偿回放的日志与 Python 侧永远对不上。</p>
+     */
+    private void applyGenerationArtifactTraceSchema() {
+        try (Connection conn = jdbcTemplate.getDataSource().getConnection()) {
+            boolean tableExists = false;
+            try (Statement st = conn.createStatement();
+                 ResultSet rs = st.executeQuery("PRAGMA table_info(article_generation_artifact)")) {
+                boolean hasTrace = false;
+                while (rs.next()) {
+                    tableExists = true;
+                    if ("trace_id".equalsIgnoreCase(rs.getString("name"))) {
+                        hasTrace = true;
+                        break;
+                    }
+                }
+                if (!tableExists || hasTrace) return;
+            }
+            try (Statement st = conn.createStatement()) {
+                st.execute("ALTER TABLE article_generation_artifact ADD COLUMN trace_id VARCHAR(64)");
+            }
+            log.info("Generation artifact trace column applied: article_generation_artifact.trace_id");
+        } catch (Exception e) {
+            log.warn("生成产物 trace_id 补列失败（{}）：补偿回放将无法沿用原 traceId", e.getMessage());
+        }
+    }
+
+    /**
+     * 补建档案更正留痕表（docs/228）。
+     *
+     * <p>表缺失时更正无法留痕：{@code ProfileCorrectionService} 会在事务里写该表，
+     * 失败即整体回滚（档案不会被改），属于 fail-closed。单独告警便于定位。</p>
+     */
+    private void applyProfileCorrectionSchema() {
+        try (Connection conn = jdbcTemplate.getDataSource().getConnection()) {
+            ScriptUtils.executeSqlScript(conn, new ClassPathResource("db/profile_correction_log.sql"));
+            log.info("Profile correction schema applied: profile_correction_log");
+        } catch (Exception e) {
+            log.error("档案更正留痕表补建失败（{}）：对话中的档案更正将无法落库，"
+                    + "请手工执行 backend-health/db/migration/2026-11-14-t05-profile-correction-log.sql",
+                    e.getMessage());
+        }
+    }
+
+    /**
+     * 补建写回幂等表与其唯一索引（WP-11，docs/191）。
+     *
+     * <p>单独 try/catch、单独告警：表/唯一索引缺失会让"同 token 重放"退化成重复写入，
+     * 所以失败要能一眼看到；但不阻断启动（写端点在表不可用时返回 503，fail-closed）。</p>
+     */
+    private void applyWriteIdempotencySchema() {
+        try (Connection conn = jdbcTemplate.getDataSource().getConnection()) {
+            ScriptUtils.executeSqlScript(conn, new ClassPathResource("db/tool_write_idempotency.sql"));
+            ensureIdempotencyRequestHashColumn(conn);
+            ensureIdempotencyClaimIdColumn(conn);
+            log.info("Write idempotency schema applied: tool_write_idempotency + uq_tool_write_idem");
+        } catch (Exception e) {
+            log.error("写回幂等表补建失败（{}）：/tools-write 的写端点将返回 503；"
+                    + "请手工执行 backend-health/db/migration/2026-11-13-wp11-tool-write-idempotency.sql",
+                    e.getMessage());
+        }
+    }
+
+    /**
+     * 旧版幂等表补列（docs/198）：表由 docs/191 代码建出来的库没有 {@code request_hash}，
+     * 而 SQLite 的 {@code CREATE TABLE IF NOT EXISTS} 不会补列。
+     *
+     * <p>用 {@code PRAGMA table_info} 判断后再 {@code ALTER TABLE}，只加一次；
+     * 这是"启动补建"路径对"表已存在"场景的收敛点。脚本路径的说明见迁移文件头部。</p>
+     */
+    private void ensureIdempotencyRequestHashColumn(Connection conn) throws Exception {
+        boolean hasColumn = false;
+        try (Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery("PRAGMA table_info(tool_write_idempotency)")) {
+            while (rs.next()) {
+                if ("request_hash".equalsIgnoreCase(rs.getString("name"))) {
+                    hasColumn = true;
+                    break;
+                }
+            }
+        }
+        if (!hasColumn) {
+            try (Statement st = conn.createStatement()) {
+                st.executeUpdate(
+                        "ALTER TABLE tool_write_idempotency ADD COLUMN request_hash VARCHAR(64)");
+            }
+            log.warn("写回幂等表已补列 request_hash（旧行该列为 NULL，重试将按内容冲突处理）");
+        }
+    }
+
+    /**
+     * 旧版幂等表补列（docs/226）：认领凭证 {@code claim_id}。
+     *
+     * <p>没有这一列，租约过期被接管后，旧执行者的 markSuccess/release 会误改新认领的行。
+     * 历史行该列为 NULL：它们无法被标记成功，只能按租约过期回收，属于有意的 fail-closed。</p>
+     */
+    private void ensureIdempotencyClaimIdColumn(Connection conn) throws Exception {
+        boolean hasColumn = false;
+        try (Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery("PRAGMA table_info(tool_write_idempotency)")) {
+            while (rs.next()) {
+                if ("claim_id".equalsIgnoreCase(rs.getString("name"))) {
+                    hasColumn = true;
+                    break;
+                }
+            }
+        }
+        if (!hasColumn) {
+            try (Statement st = conn.createStatement()) {
+                st.executeUpdate(
+                        "ALTER TABLE tool_write_idempotency ADD COLUMN claim_id VARCHAR(64)");
+            }
+            log.warn("写回幂等表已补列 claim_id（旧行该列为 NULL，不会被任何执行者标记成功）");
+        }
+    }
+
+    /**
+     * 饮食记录乐观并发版本号补列（docs/221，2026-11-14）。
+     *
+     * <p>{@code diet_meal.revision} 由 Hibernate {@code @Version} 维护：新库由
+     * ddl-auto 建列，旧库由这里补列。SQLite 对已有数据的表不能直接加非空列，
+     * 所以先加可空列，再把历史行回填为 0（缺失版本号按 0 处理，客户端读到 0）。
+     * 补列失败时修改/删除会因缺版本号而拒绝写入（fail-closed），不会退化成无声覆盖。</p>
+     */
+    private void applyDietMealRevisionSchema() {
+        try (Connection conn = jdbcTemplate.getDataSource().getConnection()) {
+            boolean hasColumn = false;
+            try (Statement st = conn.createStatement();
+                 ResultSet rs = st.executeQuery("PRAGMA table_info(diet_meal)")) {
+                while (rs.next()) {
+                    if ("revision".equalsIgnoreCase(rs.getString("name"))) {
+                        hasColumn = true;
+                        break;
+                    }
+                }
+            }
+            if (!hasColumn) {
+                try (Statement st = conn.createStatement()) {
+                    st.executeUpdate("ALTER TABLE diet_meal ADD COLUMN revision BIGINT DEFAULT 0");
+                }
+                log.warn("diet_meal 已补列 revision（乐观并发版本号，历史行按 0 处理）");
+            } else {
+                int backfilled = jdbcTemplate.update(
+                        "UPDATE diet_meal SET revision = 0 WHERE revision IS NULL");
+                if (backfilled > 0) {
+                    log.warn("diet_meal 历史行回填 revision=0：{} 行", backfilled);
+                }
+            }
+        } catch (Exception e) {
+            log.error("diet_meal.revision 补列失败（{}）：修改/删除会因缺少版本号被拒绝，"
+                    + "请检查数据库结构后再启动", e.getMessage());
+        }
+    }
+
+    /**
+     * 管理员初始化。
+     *
+     * <p>修复（docs/175）：旧实现在**非生产环境**下每次启动都把 admin 口令重置为 admin123。
+     * 只要部署时忘了设 {@code prod} profile 或 {@code ENV_MODE=prod}，就会静默恢复已知口令 ——
+     * 这不是"仅开发环境"的问题，而是"默认就是开发环境"的问题。</p>
+     *
+     * <p>现在的规则：</p>
+     * <ol>
+     *   <li><b>账号已存在就绝不改口令</b>，与运行环境无关；</li>
+     *   <li>账号不存在时才创建：生产用 {@code ADMIN_INIT_PASSWORD} 或一次性随机口令；</li>
+     *   <li>固定演示口令 {@code admin123} <b>只在显式开启演示播种时</b>使用
+     *       （{@code APP_DEMO_SEED=true} 且非生产）。</li>
+     * </ol>
+     */
     private void initAdminUser() {
-        upsertAdmin("admin123", true);
-    }
-
-    /** 创建或重置 admin 账号（无条件按给定口令重置，保证演示账号口令始终与 README 一致）。 */
-    private void upsertAdmin(String rawPassword, boolean passwordFromEnv) {
-        User admin = userRepository.findByUsername("admin").orElse(null);
-        if (admin == null) {
-            admin = new User("admin", passwordEncoder.encode(rawPassword));
-            admin.setGender("男");
-            admin.setHeight(170.0);
-            admin.setWeight(65.0);
-            admin.setAge(30);
-            admin.setCrowdType("普通人");
-            admin.setRole("admin");
-            userRepository.save(admin);
-            log.info("管理员账号 admin 已初始化（口令 admin123）");
+        if (isProdEnvironment()) {
+            initAdminUserForProd();
             return;
         }
-        admin.setPassword(passwordEncoder.encode(rawPassword));
+        if (userRepository.findByUsername("admin").isPresent()) {
+            // 已存在的账号一律不动 —— 重复启动不应改变任何人的口令
+            log.info("admin 账号已存在，跳过口令初始化（不会重置）");
+            return;
+        }
+        if (isDemoSeedEnabled()) {
+            createAdmin("admin123");
+            log.warn("演示播种已开启：admin 已用固定演示口令创建（APP_DEMO_SEED=true，非生产）。"
+                    + "首次登录后请立即修改");
+            return;
+        }
+        String generated = generateStrongPassword();
+        createAdmin(generated);
+        log.warn("admin 账号已创建，一次性口令：{}", generated);
+        log.warn("请立即登录并修改；如需固定演示口令，显式设置 APP_DEMO_SEED=true（仅限本地）");
+    }
+
+    /**
+     * 启动自检：已有 admin 是否仍在使用 README 公开的演示口令。
+     *
+     * <p>为什么需要这一步（docs/175、docs/179）：移除"每次启动重置口令"的逻辑，
+     * 只能保证**以后不再改密**，不会把已经被重置成 {@code admin123} 的旧口令还原。
+     * 生产实例如果带着历史弱口令运行，日志里此前没有任何痕迹 —— 属于"账号在、
+     * 谁都进得来、却没人知道"的静默风险。</p>
+     *
+     * <p>这里只做只读判定与告警：不改口令、不阻断启动（贸然改成随机口令会让
+     * 运维在不知情的情况下被锁在门外）。</p>
+     */
+    private void reportAdminCredentialRisk() {
+        User admin = userRepository.findByUsername("admin").orElse(null);
+        if (!usesKnownDemoPassword(admin)) {
+            return;
+        }
+        String advice = "该口令写在 README 里，可被任何人猜到；程序不会自动修改口令，"
+                + "请立即登录改为强口令，或确认该实例仅供本地演示。";
+        if (isProdEnvironment()) {
+            log.error("【安全自检·高危】admin 账号仍在使用公开的演示口令。{}", advice);
+        } else {
+            log.warn("【安全自检】admin 账号仍在使用公开的演示口令。{}", advice);
+        }
+    }
+
+    /** 已有 admin 的 BCrypt 哈希是否与公开演示口令匹配（包内可见，便于单测）。 */
+    boolean usesKnownDemoPassword(User admin) {
+        if (admin == null || admin.getPassword() == null || admin.getPassword().isEmpty()) {
+            return false;
+        }
+        return passwordEncoder.matches(DEMO_ADMIN_PASSWORD, admin.getPassword());
+    }
+
+    /**
+     * 是否显式开启演示播种。
+     *
+     * <p>默认 <b>关闭</b>。这是刻意的：默认开启等于"忘了配置就得到已知口令"。</p>
+     */
+    private boolean isDemoSeedEnabled() {
+        if (isProdEnvironment()) {
+            return false;
+        }
+        String flag = springEnv.getProperty("app.demo-seed");
+        if (flag == null || flag.trim().isEmpty()) {
+            flag = springEnv.getProperty("APP_DEMO_SEED");
+        }
+        return flag != null && "true".equalsIgnoreCase(flag.trim());
+    }
+
+    /** 是否为生产环境：显式激活 prod profile，或 ENV_MODE/app.env 为 prod。 */
+    private boolean isProdEnvironment() {
+        for (String profile : springEnv.getActiveProfiles()) {
+            if ("prod".equalsIgnoreCase(profile)) {
+                return true;
+            }
+        }
+        String envMode = springEnv.getProperty("app.env");
+        if (envMode == null || envMode.trim().isEmpty()) {
+            envMode = springEnv.getProperty("ENV_MODE");
+        }
+        return envMode != null && "prod".equalsIgnoreCase(envMode.trim());
+    }
+
+    /**
+     * 生产环境管理员初始化：绝不重置既有账号口令。
+     * 仅在账号不存在时创建，口令取 ADMIN_INIT_PASSWORD（至少 12 位）；
+     * 未配置时生成一次性随机口令并在启动日志中提示，由运维首次登录后立即修改。
+     */
+    private void initAdminUserForProd() {
+        if (userRepository.findByUsername("admin").isPresent()) {
+            log.info("生产环境：admin 账号已存在，跳过口令重置");
+            return;
+        }
+        String initPassword = System.getenv("ADMIN_INIT_PASSWORD");
+        if (initPassword != null && initPassword.trim().length() >= 12) {
+            createAdmin(initPassword.trim());
+            log.info("生产环境：admin 账号已使用 ADMIN_INIT_PASSWORD 初始化，请首次登录后立即修改口令");
+            return;
+        }
+        String generated = generateStrongPassword();
+        createAdmin(generated);
+        log.warn("生产环境未配置 ADMIN_INIT_PASSWORD（或长度不足 12 位），已生成一次性 admin 口令：{}", generated);
+        log.warn("请立即使用该口令登录并修改，随后从日志中清除本条记录");
+    }
+
+    /** 创建 admin 实体（不记录口令明文）。 */
+    private void createAdmin(String rawPassword) {
+        User admin = new User("admin", passwordEncoder.encode(rawPassword));
+        admin.setGender("男");
+        admin.setHeight(170.0);
+        admin.setWeight(65.0);
+        admin.setAge(30);
+        admin.setCrowdType("普通人");
+        admin.setRole("admin");
         userRepository.save(admin);
-        log.info("管理员 admin 口令已重置为 admin123");
+    }
+
+    /** 生成 24 位强随机口令（大写/小写/数字混合），用于生产首次引导。 */
+    private String generateStrongPassword() {
+        final String upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+        final String lower = "abcdefghijkmnopqrstuvwxyz";
+        final String digits = "23456789";
+        final String pool = upper + lower + digits;
+        SecureRandom random = new SecureRandom();
+        StringBuilder sb = new StringBuilder(24);
+        for (int i = 0; i < 24; i++) {
+            sb.append(pool.charAt(random.nextInt(pool.length())));
+        }
+        return sb.toString();
     }
 
     private void initDemoUsers() {

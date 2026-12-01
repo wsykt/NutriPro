@@ -13,3 +13,7 @@ pydantic==2.13.4
 loguru==0.7.3
 python-dotenv==1.2.2
 markdown==3.3.6
+PyPDF2==3.0.1
+# 2026-11-22 补：Windows 无系统 IANA 时区库，提醒链路测试需要；方法学证据测试读 xlsx
+tzdata==2026.6
+openpyxl==3.1.5

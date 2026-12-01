@@ -15,9 +15,19 @@ import time
 import uuid
 import enum
 from typing import List, Optional, Tuple, Any
+from context import truncate_at_sentence
+from context.health import bmi_band_pair
 from utils.log_config import get_logger
 
 logger = get_logger("kb_dedup")
+
+# 本地小模型相关性校验的输入预算（字符）。
+# 统一走 context.budget.truncate_at_sentence 截到句子边界 —— 硬切 [:N] 会制造
+# 断句碎片，且"同一段文本在不同位置被截成不同长度"正是 context 层要收口的问题
+# （对齐 ../../docs/archive/AI_NATIVE.md「模型侧与校验侧看到同一段文本」的纪律）。
+_REL_Q_CHARS = 300
+_REL_A_CHARS = 500
+_REL_KB_CHARS = 300
 
 
 class MergeStrategy(enum.Enum):
@@ -131,7 +141,11 @@ class KBDedupService:
 
         elif dedup.strategy == MergeStrategy.MARK_VARIANT:
             # 中相似 → 新增但标记为变体
-            doc, meta, cid = build_ingest_doc_fn(func_type, result, **kwargs)
+            built = build_ingest_doc_fn(func_type, result, **kwargs)
+            if built is None:
+                # 入库质检拒绝（如 qa 问题无实质内容）
+                return {"action": "skipped", "id": "", "similarity": dedup.similarity}
+            doc, meta, cid = built
             meta["variant_of"] = dedup.best_match.get("metadata", {}).get("topic", "")
             meta["variant_similarity"] = round(dedup.similarity, 3)
 
@@ -279,20 +293,11 @@ class KBDedupService:
             crowd = canonical_crowd(up.get("crowd_type") or up.get("crowdType") or "通用")
             goal = kwargs.get("goal", "") or "保持健康"
 
+        # BMI 分类（委托唯一事实源；与入库侧 mode_router 共用同一张表，
+        # 否则会出现"存进 high 档、检索却去 normal 档找"的静默不命中）
         bmi_val = up.get("bmi") if isinstance(up, dict) else None
-        if bmi_val and isinstance(bmi_val, (int, float)):
-            if bmi_val < 18.5:
-                bmi_id, bmi_cn = "very_low", "过低"
-            elif bmi_val < 20:
-                bmi_id, bmi_cn = "low", "偏低"
-            elif bmi_val < 24:
-                bmi_id, bmi_cn = "normal", "正常"
-            elif bmi_val < 28:
-                bmi_id, bmi_cn = "high", "偏高"
-            else:
-                bmi_id, bmi_cn = "very_high", "超高"
-        else:
-            bmi_id, bmi_cn = "normal", "正常"
+        bmi_id, bmi_cn = bmi_band_pair(bmi_val)
+        bmi_id, bmi_cn = bmi_id or "normal", bmi_cn or "正常"
 
         return crowd, goal, up if isinstance(up, dict) else {}, bmi_id, bmi_cn
 
@@ -307,14 +312,18 @@ class KBDedupService:
         if not self.llm:
             return {"relevant": True, "confidence": 0.0, "reason": "无本地LLM，跳过校验"}
 
+        # 句子级截断（不再是裸 [:N]）：保留完整语义单元，截断处补省略号可见。
+        q_text, _ = truncate_at_sentence(user_question, _REL_Q_CHARS)
+        a_text, _ = truncate_at_sentence(generated_answer, _REL_A_CHARS)
         prompt = (
             "请判断以下用户问题与AI回答是否相关。只回答JSON格式：\n"
             '{"relevant": true/false, "confidence": 0.0-1.0, "reason": "简短原因"}\n\n'
-            f"【用户问题】{user_question[:300]}\n\n"
-            f"【AI回答】{generated_answer[:500]}\n"
+            f"【用户问题】{q_text}\n\n"
+            f"【AI回答】{a_text}\n"
         )
         if kb_context:
-            prompt += f"\n【知识库参考内容】{kb_context[:300]}\n"
+            kb_text, _ = truncate_at_sentence(kb_context, _REL_KB_CHARS)
+            prompt += f"\n【知识库参考内容】{kb_text}\n"
 
         try:
             # mode 参数局部生效，避免改写共享 _mode 造成并发串台

@@ -1,0 +1,506 @@
+{
+  "ingested": false,
+  "entries": [
+    {
+      "id": "cnss-protein-label-046-2026-p1-o0-1c0d997fd83172d5",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-label-046-2026",
+      "source_url": "",
+      "title": "预包装食品蛋白质质量标示规范 · PDF第1页",
+      "text": "ICS67.040CCSX04团体标准T/CNSS046—2026预包装食品蛋白质质量标示规范Proteinqualitylabelingspecificationforprepackagedfoods2026-02-06发布2026-02-06实施中国营养学会发布T/CNSS",
+      "content_hash": "1c0d997fd83172d523891bd267a191b9d7966d4ae9ca43b24b5b43b003fcccae",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:8711a90c0dc17be7be977377e2a9f547b7af1d6709578bb66b2a3ad582d890fb#page=1"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "8711a90c0dc17be7be977377e2a9f547b7af1d6709578bb66b2a3ad582d890fb",
+      "source_page_text_sha256": "0e656599eede64887193f64003a6bda01ab29b7e232ee46916bc43653877ed01",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 139
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2026",
+      "source_section": "PDF物理第1页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            1
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        2
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品蛋白质质量标示规则，不把质量评分等同蛋白质含量或人群每日摄入量。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-label-046-2026-p2-o0-cdcd6a662a1e4fbf",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-label-046-2026",
+      "source_url": "",
+      "title": "预包装食品蛋白质质量标示规范 · PDF第2页",
+      "text": "T/CNSS046—2026I前言本文件按照GB/T1.1—2020《标准化工作导则第1部分:标准化文件的结构和起草规则》的规定起草。请注意本文件的某些内容可能涉及专利。本文件的发布机构不承担识别专利的责任。本文件由中国营养学会法规标准工作委员会提出。本文件由中国营养学会归口。本文件起草单位:中国疾病预防控制中心营养与健康所、国家食品安全风险评估中心、中国营养学会蛋白质营养与健康分会、中山大学、华中科技大学、雀巢(中国)有限公司、安利(中国)日用品有限公司、汤臣倍健股份有限公司、安徽天凯生物科技有限公司、大连双迪科技股份有限公司、佳格食品(中国)有限公司、中营华堂教育科技(北京)有限公司、秀闻元融(北京)营养科技有限公司。本文件主要起草人:李敏、李湖中、韩军花、朱惠莲、陈笑云、陈梁凯、高超、高丽娟、邓斌、王为、何晶、李朝旭、曾峥、丛洋、周瑾、李耕华、郭春雷、吴文璇。声明:本文件的知识产权归属于中国营养学会,未经中国营养学会同意,任何组织、个人使用本标准开展认证、培训等活动,应经中国营养学会批准授权。标准发布单位保留本文件的修订权,可以采用定期发布修改单的方式对文本进行更新。T/CNSS",
+      "content_hash": "cdcd6a662a1e4fbf21155482fc4c945d1d0086311607b36c16d21110a87ab3af",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:8711a90c0dc17be7be977377e2a9f547b7af1d6709578bb66b2a3ad582d890fb#page=2"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "8711a90c0dc17be7be977377e2a9f547b7af1d6709578bb66b2a3ad582d890fb",
+      "source_page_text_sha256": "87a19efb561a0bcdbe951359f9e96725772a237064fbaf6a8ac0a4646745f457",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 500
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2026",
+      "source_section": "PDF物理第2页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            2
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        1,
+        3
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品蛋白质质量标示规则，不把质量评分等同蛋白质含量或人群每日摄入量。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-label-046-2026-p3-o0-86151616773c5aa9",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-label-046-2026",
+      "source_url": "",
+      "title": "预包装食品蛋白质质量标示规范 · PDF第3页",
+      "text": "T/CNSS046—20261预包装食品蛋白质质量标示规范1范围本文件规定了预包装食品蛋白质质量标示的规范性要求。本文件适用于各类预包装食品。2规范性引用文件下列文件中的内容通过文中的规范性引用而构成本文件必不可少的条款。其中,注日期的引用文件,仅该日期对应的版本适用于本文件;不注日期的引用文件,其最新版本(包括所有的修改单)适用于本文件。GB7718食品安全国家标准预包装食品标签通则GB13432食品安全国家标准预包装特殊膳食用食品标签GB28050—2025食品安全国家标准预包装食品营养标签通则T/CNSS035食物蛋白质质量评价技术规范国家市场监督管理总局令第100号食品标识监督管理办法3术语和定义下列术语和定义适用于本文件。3.1预包装食品prepackagedfoods预先包装或者制作在包装材料、容器中的食品。包括预先定量包装或者预先定量制作在包装材料、容器中并且在一定量限范围内具有统一的质量或体积或长度标识的食品;也包括预先包装或者制作在包装材料、容器中以计量方式销售的食品。[来源:GB7718—2025,2.1,有修改]3.2蛋白质protein食品中含氮的有机化合物,以氨基酸为基本组成单位。食品中蛋白质含量可根据氮含量与蛋白质折算系数乘积或各氨基酸含量总和确定。",
+      "content_hash": "86151616773c5aa9f2aa18ce477d524044c3600a211e4198a3f483f620a13fc1",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:8711a90c0dc17be7be977377e2a9f547b7af1d6709578bb66b2a3ad582d890fb#page=3"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "8711a90c0dc17be7be977377e2a9f547b7af1d6709578bb66b2a3ad582d890fb",
+      "source_page_text_sha256": "3ab9e39b31f6cb39f754c5afc9e6a07c631252168ba0a5b85c95c8a9df4d1eac",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 547
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2026",
+      "source_section": "PDF物理第3页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            3
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        2,
+        4
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品蛋白质质量标示规则，不把质量评分等同蛋白质含量或人群每日摄入量。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-label-046-2026-p3-o547-157d0bf731a01559",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-label-046-2026",
+      "source_url": "",
+      "title": "预包装食品蛋白质质量标示规范 · PDF第3页",
+      "text": "[来源:GB28050—2025,2.5.1,有修改]3.3食品蛋白质质量foodproteinquality食品蛋白质被消化吸收后,满足人体对必需氨基酸生理需要量的程度。注:本文件推荐采用蛋白质消化率校正的氨基酸评分(PDCAAS)或可消化必需氨基酸评分(DIAAS)作为预包装食品蛋白质质量评价的依据。[来源:T/CNSS035—2025,3.4,有修改]3.4蛋白质消化率校正的氨基酸评分proteindigestibilitycorrectedaminoacidscore;PDCAAS食物蛋白质的氨基酸评分(AAS)与其蛋白质真消化率(TPD)的乘积。注:计算公式见式(1)。PDCAAS=AAS×TPD..................................................................1式中:T/CNSS",
+      "content_hash": "157d0bf731a015596d66946678f05e6f4b95bdb78c57ddba2d5c27f31036edad",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:8711a90c0dc17be7be977377e2a9f547b7af1d6709578bb66b2a3ad582d890fb#page=3"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "8711a90c0dc17be7be977377e2a9f547b7af1d6709578bb66b2a3ad582d890fb",
+      "source_page_text_sha256": "3ab9e39b31f6cb39f754c5afc9e6a07c631252168ba0a5b85c95c8a9df4d1eac",
+      "normalized_page_offsets": {
+        "start": 547,
+        "end": 930
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2026",
+      "source_section": "PDF物理第3页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            3
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        2,
+        4
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品蛋白质质量标示规则，不把质量评分等同蛋白质含量或人群每日摄入量。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-label-046-2026-p4-o0-d8781400d6d4857b",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-label-046-2026",
+      "source_url": "",
+      "title": "预包装食品蛋白质质量标示规范 · PDF第4页",
+      "text": "T/CNSS046—20262AAS——氨基酸评分;TPD——蛋白质真消化率,%。[来源:T/CNSS035—2025,3.8,有修改]3.5可消化必需氨基酸评分digestibleindispensableaminoacidscore;DIAAS每克被测食物蛋白质中可消化的必需氨基酸含量与参考氨基酸评分模式进行比较,经计算得到的各必需氨基酸分值中的最低值。注:计算公式见式(2)。DIAAS=AB×100.....................................................................2式中:A——每克被测食物蛋白质中某种可消化的必需氨基酸含量,其中可消化的必需氨基酸含量是指被测食物中必需氨基酸含量与其回肠氨基酸真消化率的乘积,单位为毫克(mg);B——参考氨基酸评分模式中每克蛋白质中该必需氨基酸含量,单位为毫克(mg)。[来源:T/CNSS035—2025,3.10,有修改]4基本要求4.1预包装食品的标签标示应符合GB7718、GB13432、GB28050—2025以及相关规定的要求。4.2当预包装食品中蛋白质含量标示值达到GB28050—2025中附录C的“蛋白质来源或含有蛋白质”的含量要求时,可按照本文件的要求标示蛋白质质量。",
+      "content_hash": "d8781400d6d4857b6361af7d126b087595635522eca25712d3970e32274eec83",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:8711a90c0dc17be7be977377e2a9f547b7af1d6709578bb66b2a3ad582d890fb#page=4"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "8711a90c0dc17be7be977377e2a9f547b7af1d6709578bb66b2a3ad582d890fb",
+      "source_page_text_sha256": "2074231a94af443fa4ef13ff818d6f2534f1e7d5789295ed958e291591eb9e75",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 554
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2026",
+      "source_section": "PDF物理第4页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            4
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        3,
+        5
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品蛋白质质量标示规则，不把质量评分等同蛋白质含量或人群每日摄入量。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-label-046-2026-p4-o554-60e2190d1b6c2c82",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-label-046-2026",
+      "source_url": "",
+      "title": "预包装食品蛋白质质量标示规范 · PDF第4页",
+      "text": "4.3企业宜通过改善配方提高预包装食品蛋白质质量,并在生产、流通、销售等过程中采用本文件要求标示蛋白质质量。5判定依据5.1预包装食品的蛋白质质量评价应采用T/CNSS035中的评价方法,其PDCAAS值或DIAAS值可通过计算法或实验法获得。5.2预包装食品蛋白质质量评分PDCAAS值或DIAAS值达到表1的要求时可判定为优质蛋白质。表1优质蛋白质判定参考值判定参考值优质蛋白质PDCAAS值PDCAAS≥0.90DIAAS值DIAAS≥1006标签、标识6.1蛋白质质量评分的标示方式可在预包装食品标签的主要展示版面标示PDCAAS值或DIAAS值,标示方法应为具体数值或范围值(PDCAAS数值应保留两位小数,DIAAS数值保留至整数)。6.2优质蛋白质标识的使用当预包装食品中蛋白质质量评分达到优质蛋白质判定参考值时,可选择标示优质蛋白质的标识图标。优质蛋白质标识应符合附录A的要求。7其他要求生产企业宜开展食品蛋白质质量评价,优化配方,并逐步达到优质蛋白质的评分值要求。T/CNSS",
+      "content_hash": "60e2190d1b6c2c82b352b035416f9c69fac63dc137fad6aafd08b0184df356c0",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:8711a90c0dc17be7be977377e2a9f547b7af1d6709578bb66b2a3ad582d890fb#page=4"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "8711a90c0dc17be7be977377e2a9f547b7af1d6709578bb66b2a3ad582d890fb",
+      "source_page_text_sha256": "2074231a94af443fa4ef13ff818d6f2534f1e7d5789295ed958e291591eb9e75",
+      "normalized_page_offsets": {
+        "start": 554,
+        "end": 1001
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2026",
+      "source_section": "PDF物理第4页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            4
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        3,
+        5
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品蛋白质质量标示规则，不把质量评分等同蛋白质含量或人群每日摄入量。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-label-046-2026-p5-o0-6c66274249c72b65",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-label-046-2026",
+      "source_url": "",
+      "title": "预包装食品蛋白质质量标示规范 · PDF第5页",
+      "text": "T/CNSS046—20263附录A(规范性)优质蛋白质标识优质蛋白质PDCAAS标识应符合图A.1的要求,优质蛋白质DIAAS标识应符合图A.2的要求。图A.1优质蛋白质PDCAAS标识图A.2优质蛋白质DIAAS标识T/CNSS",
+      "content_hash": "6c66274249c72b65508aa870b8d579757eb2f7cb3df22601b7c9d2554fef0e6e",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:8711a90c0dc17be7be977377e2a9f547b7af1d6709578bb66b2a3ad582d890fb#page=5"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "8711a90c0dc17be7be977377e2a9f547b7af1d6709578bb66b2a3ad582d890fb",
+      "source_page_text_sha256": "97da44891d3a6b93f1c7643eb22e56020895a2010d529563bbd3bc2619f8b288",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 116
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2026",
+      "source_section": "PDF物理第5页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            5
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        4,
+        6
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品蛋白质质量标示规则，不把质量评分等同蛋白质含量或人群每日摄入量。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-label-046-2026-p6-o0-a148ab3527e39321",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-label-046-2026",
+      "source_url": "",
+      "title": "预包装食品蛋白质质量标示规范 · PDF第6页",
+      "text": "T/CNSS046—20264参考文献[1]FAO/WHOExpertConsultation.Proteinqualityevaluation.FAOFoodNutrPap,1991(51):1-66.[2]FAOExpertConsultation.Dietaryproteinqualityevaluationinhumannutrition.FAOFoodNutrPap,2013(92):1-66.[3]FAOExpertReport.Proteinqualityassessmentinfollow-upformulaforyoungchildrenandreadytousetherapeuticfoods.FAOFoodNutrPap,2018(92):1-50.[4]ShivakumarN,JacksonAA,Courtney-MartinG,etal.Proteinqualityassessmentoffollow-upformulaforyoungchildrenandready-to-usetherapeuticfoods:recommendationsbytheFAOexpertworkinggroupin2017.JNutr,2020,150(2):195-201.[5]FAO/WHO.Guidelinesforready-to-usetherapeuticfo",
+      "content_hash": "a148ab3527e393218baf5705002f7a7d0ec064e2823da6c4997205a3db05041c",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:8711a90c0dc17be7be977377e2a9f547b7af1d6709578bb66b2a3ad582d890fb#page=6"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "8711a90c0dc17be7be977377e2a9f547b7af1d6709578bb66b2a3ad582d890fb",
+      "source_page_text_sha256": "3dc1702476fba7921b9615a644a13389be1b834dcc2be196d8104ae29928a8a6",
+      "normalized_page_offsets": {
+        "start": 0,
+        "end": 600
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2026",
+      "source_section": "PDF物理第6页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            6
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        5
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品蛋白质质量标示规则，不把质量评分等同蛋白质含量或人群每日摄入量。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    },
+    {
+      "id": "cnss-protein-label-046-2026-p6-o600-8aa6b8ff7054d9dc",
+      "kind": "source_excerpt",
+      "source_id": "cnss-protein-label-046-2026",
+      "source_url": "",
+      "title": "预包装食品蛋白质质量标示规范 · PDF第6页",
+      "text": "ods.CodexAlimentariusGuideline,No.CXG95-2022.2022:1-20.T/CNSS",
+      "content_hash": "8aa6b8ff7054d9dce24c9fe8d6c920bb8763db0e87a6c2bb273daa47bcd574b7",
+      "review_status": "pending_review",
+      "version": 1,
+      "document_class": "group_standard",
+      "retrieval_domains": [
+        "standards_reference"
+      ],
+      "automatic_numeric_ingest": false,
+      "derived_from": [
+        "sha256:8711a90c0dc17be7be977377e2a9f547b7af1d6709578bb66b2a3ad582d890fb#page=6"
+      ],
+      "population_tags": [
+        "通用"
+      ],
+      "topic_tags": [
+        "中国来源原件",
+        "原件重建",
+        "group_standard"
+      ],
+      "representation": "normalized_user_supplied_pdf_extract",
+      "source_file_sha256": "8711a90c0dc17be7be977377e2a9f547b7af1d6709578bb66b2a3ad582d890fb",
+      "source_page_text_sha256": "3dc1702476fba7921b9615a644a13389be1b834dcc2be196d8104ae29928a8a6",
+      "normalized_page_offsets": {
+        "start": 600,
+        "end": 661
+      },
+      "source_landing_url": "",
+      "publisher": "中国营养学会",
+      "edition": "2026",
+      "source_section": "PDF物理第6页，章节层级待核对",
+      "source_location": {
+        "state": "extracted_from_pdf",
+        "locations": [
+          [
+            6
+          ]
+        ]
+      },
+      "neighbor_pages": [
+        5
+      ],
+      "extraction_warnings": [],
+      "source_check": {
+        "publisher_page_read": false,
+        "clinical_review_complete": false
+      },
+      "limitations": "预包装食品蛋白质质量标示规则，不把质量评分等同蛋白质含量或人群每日摄入量。 来源为用户提供的官方PDF原件；页码为物理页而非印刷页码。表格列关系及跨页适用条件须结合原页上下文核对，不从扁平文本自动生成成分数值或个体处方。"
+    }
+  ]
+}

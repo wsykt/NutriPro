@@ -2,9 +2,17 @@ package com.health.service;
 
 import com.health.dto.RegisterRequest;
 import com.health.entity.BodyMetricsHistory;
+import com.health.entity.DietMeal;
 import com.health.entity.User;
+import com.health.repository.AiConversationRecordRepository;
 import com.health.repository.BodyMetricsHistoryRepository;
+import com.health.repository.DietItemRepository;
+import com.health.repository.DietMealRepository;
+import com.health.repository.ExerciseRecordRepository;
 import com.health.repository.FamilyRelationRepository;
+import com.health.repository.NutritionReportRepository;
+import com.health.repository.SavedRecipeRepository;
+import com.health.repository.ShareTokenRepository;
 import com.health.repository.UserRepository;
 import com.health.util.NutritionCalculator;
 import com.health.vo.UserProfileVO;
@@ -16,6 +24,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,14 +38,35 @@ public class ProfileService {
     private final PasswordEncoder passwordEncoder;
     private final BodyMetricsHistoryRepository historyRepository;
     private final FamilyRelationRepository familyRelationRepo;
+    private final DietMealRepository dietMealRepository;
+    private final DietItemRepository dietItemRepository;
+    private final ExerciseRecordRepository exerciseRecordRepository;
+    private final SavedRecipeRepository savedRecipeRepository;
+    private final NutritionReportRepository nutritionReportRepository;
+    private final ShareTokenRepository shareTokenRepository;
+    private final AiConversationRecordRepository aiConversationRecordRepository;
 
     public ProfileService(UserRepository userRepository, PasswordEncoder passwordEncoder,
                           BodyMetricsHistoryRepository historyRepository,
-                          FamilyRelationRepository familyRelationRepo) {
+                          FamilyRelationRepository familyRelationRepo,
+                          DietMealRepository dietMealRepository,
+                          DietItemRepository dietItemRepository,
+                          ExerciseRecordRepository exerciseRecordRepository,
+                          SavedRecipeRepository savedRecipeRepository,
+                          NutritionReportRepository nutritionReportRepository,
+                          ShareTokenRepository shareTokenRepository,
+                          AiConversationRecordRepository aiConversationRecordRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.historyRepository = historyRepository;
         this.familyRelationRepo = familyRelationRepo;
+        this.dietMealRepository = dietMealRepository;
+        this.dietItemRepository = dietItemRepository;
+        this.exerciseRecordRepository = exerciseRecordRepository;
+        this.savedRecipeRepository = savedRecipeRepository;
+        this.nutritionReportRepository = nutritionReportRepository;
+        this.shareTokenRepository = shareTokenRepository;
+        this.aiConversationRecordRepository = aiConversationRecordRepository;
     }
 
     public User getProfile(Integer userId) {
@@ -62,7 +92,9 @@ public class ProfileService {
         if (request.getHeight() != null) user.setHeight(request.getHeight());
         if (request.getWeight() != null) user.setWeight(request.getWeight());
         if (request.getAge() != null) user.setAge(request.getAge());
-        if (request.getCrowdType() != null) user.setCrowdType(request.getCrowdType());
+        // 白名单校验（与 DB CHECK 同源）：空白视为"未提供"不予覆盖，非法值 400 明确报错
+        String crowdType = com.health.util.CrowdTypes.normalize(request.getCrowdType());
+        if (crowdType != null) user.setCrowdType(crowdType);
 
         user = userRepository.save(user);
 
@@ -144,19 +176,77 @@ public class ProfileService {
         return userRepository.save(user);
     }
 
+    /**
+     * 删除用户及其全部关联数据（按依赖序清理子表，杜绝孤儿数据）。
+     *
+     * <p>背景：原实现只删 body_metrics_history 与 family_relation，
+     * diet_meal/diet_item、exercise_record、saved_recipe、nutrition_report、
+     * share_token、ai_conversation_record 全部残留成孤儿数据；其中
+     * <b>share_token 残留意味着别人仍可凭令牌查看"已删除用户"的健康数据</b>，
+     * 属于隐私合规风险，因此 share_token 按 owner/subject 两个方向清理。</p>
+     *
+     * <p>diet_item 没有 user_id 字段（经 meal_id 归属 diet_meal），
+     * 因此先查该用户的餐食 ID，再按餐食批量删条目，最后删餐食。</p>
+     */
     @Transactional
     public void deleteUser(Integer userId) {
-        // 先删除关联的身体指标历史
+        // ① 饮食记录：diet_item → diet_meal
+        List<DietMeal> meals = dietMealRepository.findByUserIdOrderByEatDateDesc(userId);
+        if (!meals.isEmpty()) {
+            List<Integer> mealIds = new ArrayList<>();
+            for (DietMeal meal : meals) {
+                mealIds.add(meal.getMealId());
+            }
+            int itemsDeleted = dietItemRepository.deleteByMealIdIn(mealIds);
+            if (itemsDeleted > 0) {
+                log.info("已删除 {} 条饮食条目记录, userId={}", itemsDeleted, userId);
+            }
+        }
+        int mealsDeleted = dietMealRepository.deleteByUserId(userId);
+        if (mealsDeleted > 0) {
+            log.info("已删除 {} 条餐食记录, userId={}", mealsDeleted, userId);
+        }
+
+        // ② 运动记录
+        int exerciseDeleted = exerciseRecordRepository.deleteByUserId(userId);
+        if (exerciseDeleted > 0) {
+            log.info("已删除 {} 条运动记录, userId={}", exerciseDeleted, userId);
+        }
+
+        // ③ 收藏食谱
+        int recipesDeleted = savedRecipeRepository.deleteByUserId(userId);
+        if (recipesDeleted > 0) {
+            log.info("已删除 {} 条收藏食谱, userId={}", recipesDeleted, userId);
+        }
+
+        // ④ 营养报告
+        int reportsDeleted = nutritionReportRepository.deleteByUserId(userId);
+        if (reportsDeleted > 0) {
+            log.info("已删除 {} 条营养报告, userId={}", reportsDeleted, userId);
+        }
+
+        // ⑤ 分享令牌：owner 与 subject 两个方向都要删，防止已删用户数据仍可被查看
+        shareTokenRepository.deleteByOwnerUserId(userId);
+        shareTokenRepository.deleteBySubjectUserId(userId);
+        log.info("已撤销该用户相关分享令牌, userId={}", userId);
+
+        // ⑥ AI 对话记录
+        int conversationsDeleted = aiConversationRecordRepository.deleteByUserId(userId);
+        if (conversationsDeleted > 0) {
+            log.info("已删除 {} 条 AI 对话记录, userId={}", conversationsDeleted, userId);
+        }
+
+        // ⑦ 身体指标历史
         int metricsDeleted = historyRepository.deleteByUserId(userId);
         if (metricsDeleted > 0) {
             log.info("已删除 {} 条身体指标历史记录", metricsDeleted);
         }
 
-        // 删除关联的亲属关系（作为监护人和作为被监护人）
+        // ⑧ 亲属关系（作为监护人和作为被监护人）
         familyRelationRepo.deleteByGuardianId(userId);
         familyRelationRepo.deleteByWardId(userId);
 
-        // 最后删除用户
+        // ⑨ 最后删除用户
         userRepository.deleteById(userId);
     }
 

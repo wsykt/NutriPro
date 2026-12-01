@@ -1,0 +1,33 @@
+{
+  "schema_version": "content-agent/1",
+  "role_id": "verification",
+  "display_name": "证据核查员",
+  "department": "content",
+  "output_type": "review_report",
+  "action": "READ",
+  "budget": {
+    "max_tokens": 32000,
+    "max_calls": 6
+  },
+  "on_failure": "stop",
+  "handoff_to": null,
+  "adapter": {
+    "module": "agent.team.roles.content.adapters.verification",
+    "entry": "run"
+  },
+  "inputs": {
+    "required": ["article", "evidence_records"],
+    "optional": ["claim_ledger", "research"]
+  },
+  "outputs": [
+    "claim_reviews",
+    "blockers",
+    "counts",
+    "coverage",
+    "hard_fail",
+    "review_packet"
+  ],
+  "tools": [
+    {"tool_id": "claim_validator", "target": "services.article_claim_binding.bind_article_claims"}
+  ]
+}

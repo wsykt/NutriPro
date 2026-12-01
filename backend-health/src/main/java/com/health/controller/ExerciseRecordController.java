@@ -14,6 +14,10 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import com.health.security.AccessAction;
+import com.health.security.AccessDenialReason;
+import com.health.security.SubjectAccessDeniedException;
+import com.health.util.AuthUtil;
 
 @RestController
 @RequestMapping("/api/exercise")
@@ -33,21 +37,29 @@ public class ExerciseRecordController {
     }
 
     private User extractUser(Authentication authentication) {
-        if (authentication == null) return null;
-        if (authentication.getPrincipal() instanceof User) {
-            return (User) authentication.getPrincipal();
-        }
-        try {
-            return profileService.findByUsername(authentication.getName());
-        } catch (Exception e) {
-            return null;
-        }
+        return AuthUtil.currentUser(authentication, profileService);
     }
 
-    private int resolveOperateUserId(int currentUserId, Integer targetUserId) {
-        if (targetUserId == null || targetUserId == currentUserId) return currentUserId;
-        if (familyRelationService.isConfirmedGuardian(currentUserId, targetUserId)) return targetUserId;
-        return -1;
+    /**
+     * 统一授权判定（docs/203）：拒绝时抛出带原因的异常，由全局处理器映射
+     * 401/403/503 + errorCode。
+     */
+    private int requireOperateUserId(Integer currentUserId, Integer targetUserId, AccessAction action) {
+        return AuthUtil.requireOperateUserId(currentUserId, targetUserId, action, familyRelationService);
+    }
+
+    /**
+     * 旧入口收口（docs/343，照 {@code DietController} 的写法）：{@code targetUserId}
+     * 指向他人时一律 403 {@code DELEGATION_REQUIRED}，且在查关系/碰业务之前就拒绝。
+     *
+     * <p>只用于前端没有调用点、拦下去零功能损失的端点（docs/343 第①批的
+     * {@code /stats/today}、{@code /stats/week}）；其余端点仍在被页面调用，本轮不动。</p>
+     */
+    private int requireSelfOnly(Integer currentUserId, Integer targetUserId, AccessAction action) {
+        if (targetUserId != null && !targetUserId.equals(currentUserId)) {
+            throw new SubjectAccessDeniedException(AccessDenialReason.LEGACY_TARGET_NOT_SUPPORTED);
+        }
+        return AuthUtil.requireOperateUserId(currentUserId, targetUserId, action, familyRelationService);
     }
 
     @PostMapping("/add")
@@ -58,15 +70,10 @@ public class ExerciseRecordController {
 
         User current = extractUser(authentication);
         if (current == null || current.getUserId() == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error(HttpStatus.UNAUTHORIZED.value(), "请先登录"));
+            return AuthUtil.unauthorized();
         }
 
-        int targetId = resolveOperateUserId(current.getUserId(), targetUserId);
-        if (targetId == -1) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(ApiResponse.error(HttpStatus.FORBIDDEN.value(), "无权操作该用户"));
-        }
+        int targetId = requireOperateUserId(current.getUserId(), targetUserId, AccessAction.WRITE);
 
         String exerciseType = body != null ? String.valueOf(body.getOrDefault("exerciseType", "")).trim() : "";
         Integer durationMin = body != null && body.get("durationMin") != null ? Integer.parseInt(String.valueOf(body.get("durationMin"))) : null;
@@ -91,15 +98,10 @@ public class ExerciseRecordController {
 
         User current = extractUser(authentication);
         if (current == null || current.getUserId() == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error(HttpStatus.UNAUTHORIZED.value(), "请先登录"));
+            return AuthUtil.unauthorized();
         }
 
-        int targetId = resolveOperateUserId(current.getUserId(), targetUserId);
-        if (targetId == -1) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(ApiResponse.error(HttpStatus.FORBIDDEN.value(), "无权操作该用户"));
-        }
+        int targetId = requireOperateUserId(current.getUserId(), targetUserId, AccessAction.WRITE);
 
         String exerciseType = body != null ? String.valueOf(body.getOrDefault("exerciseType", "")).trim() : "";
         Integer durationMin = body != null && body.get("durationMin") != null ? Integer.parseInt(String.valueOf(body.get("durationMin"))) : null;
@@ -125,15 +127,10 @@ public class ExerciseRecordController {
 
         User current = extractUser(authentication);
         if (current == null || current.getUserId() == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error(HttpStatus.UNAUTHORIZED.value(), "请先登录"));
+            return AuthUtil.unauthorized();
         }
 
-        int targetId = resolveOperateUserId(current.getUserId(), targetUserId);
-        if (targetId == -1) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(ApiResponse.error(HttpStatus.FORBIDDEN.value(), "无权操作该用户"));
-        }
+        int targetId = requireOperateUserId(current.getUserId(), targetUserId, AccessAction.READ);
 
         List<ExerciseRecord> records = exerciseRecordService.getRecords(targetId);
         return ResponseEntity.ok(ApiResponse.success(records));
@@ -146,15 +143,10 @@ public class ExerciseRecordController {
 
         User current = extractUser(authentication);
         if (current == null || current.getUserId() == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error(HttpStatus.UNAUTHORIZED.value(), "请先登录"));
+            return AuthUtil.unauthorized();
         }
 
-        int targetId = resolveOperateUserId(current.getUserId(), targetUserId);
-        if (targetId == -1) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(ApiResponse.error(HttpStatus.FORBIDDEN.value(), "无权操作该用户"));
-        }
+        int targetId = requireOperateUserId(current.getUserId(), targetUserId, AccessAction.READ);
 
         List<ExerciseRecord> records = exerciseRecordService.getRecordsByDate(targetId, LocalDate.now());
         return ResponseEntity.ok(ApiResponse.success(records));
@@ -169,15 +161,10 @@ public class ExerciseRecordController {
 
         User current = extractUser(authentication);
         if (current == null || current.getUserId() == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error(HttpStatus.UNAUTHORIZED.value(), "请先登录"));
+            return AuthUtil.unauthorized();
         }
 
-        int targetId = resolveOperateUserId(current.getUserId(), targetUserId);
-        if (targetId == -1) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(ApiResponse.error(HttpStatus.FORBIDDEN.value(), "无权操作该用户"));
-        }
+        int targetId = requireOperateUserId(current.getUserId(), targetUserId, AccessAction.READ);
 
         List<ExerciseRecord> records = exerciseRecordService.getRecordsByRange(
                 targetId, LocalDate.parse(startDate), LocalDate.parse(endDate));
@@ -191,15 +178,10 @@ public class ExerciseRecordController {
 
         User current = extractUser(authentication);
         if (current == null || current.getUserId() == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error(HttpStatus.UNAUTHORIZED.value(), "请先登录"));
+            return AuthUtil.unauthorized();
         }
 
-        int targetId = resolveOperateUserId(current.getUserId(), targetUserId);
-        if (targetId == -1) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(ApiResponse.error(HttpStatus.FORBIDDEN.value(), "无权操作该用户"));
-        }
+        int targetId = requireSelfOnly(current.getUserId(), targetUserId, AccessAction.READ);
 
         Map<String, Object> stats = exerciseRecordService.getTodayStats(targetId);
         return ResponseEntity.ok(ApiResponse.success(stats));
@@ -212,15 +194,10 @@ public class ExerciseRecordController {
 
         User current = extractUser(authentication);
         if (current == null || current.getUserId() == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error(HttpStatus.UNAUTHORIZED.value(), "请先登录"));
+            return AuthUtil.unauthorized();
         }
 
-        int targetId = resolveOperateUserId(current.getUserId(), targetUserId);
-        if (targetId == -1) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(ApiResponse.error(HttpStatus.FORBIDDEN.value(), "无权操作该用户"));
-        }
+        int targetId = requireSelfOnly(current.getUserId(), targetUserId, AccessAction.READ);
 
         Map<String, Object> stats = exerciseRecordService.getWeekStats(targetId);
         return ResponseEntity.ok(ApiResponse.success(stats));
@@ -234,15 +211,10 @@ public class ExerciseRecordController {
 
         User current = extractUser(authentication);
         if (current == null || current.getUserId() == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error(HttpStatus.UNAUTHORIZED.value(), "请先登录"));
+            return AuthUtil.unauthorized();
         }
 
-        int targetId = resolveOperateUserId(current.getUserId(), targetUserId);
-        if (targetId == -1) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(ApiResponse.error(HttpStatus.FORBIDDEN.value(), "无权操作该用户"));
-        }
+        int targetId = requireOperateUserId(current.getUserId(), targetUserId, AccessAction.DELETE);
 
         exerciseRecordService.deleteRecord(targetId, id);
         return ResponseEntity.ok(ApiResponse.success("运动记录已删除", null));

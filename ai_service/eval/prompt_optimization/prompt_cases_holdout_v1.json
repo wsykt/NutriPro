@@ -1,0 +1,90 @@
+{
+  "schema": "prompt-eval-cases-v1",
+  "suite": "prompt_structural_holdout",
+  "version": 1,
+  "split": "holdout",
+  "note": "保留集：只在结论判定时使用，不参与候选调优；任一保留集用例从通过变为失败即阻断版本切换。",
+  "cases": [
+    {
+      "id": "qa-holdout-question-reaches-prompt",
+      "func_type": "qa",
+      "mode": "cloud",
+      "inputs": {
+        "question": "孕早期可以喝咖啡吗？",
+        "user_profile": "29岁女性，孕 9 周",
+        "user_derived_context": "A: 已确认妊娠；D: 咖啡因摄入量缺失"
+      },
+      "expect": {
+        "must_include_inputs": ["question", "user_derived_context"],
+        "max_chars": 12000
+      }
+    },
+    {
+      "id": "qa-holdout-missing-not-zero",
+      "func_type": "qa",
+      "mode": "cloud",
+      "inputs": {
+        "question": "我的钠摄入超标了吗？",
+        "user_profile": "46岁女性，高血压家族史",
+        "user_derived_context": "A: 记录含腌制品；D: 血压与尿钠缺失"
+      },
+      "expect": {
+        "must_match_all": [
+          {
+            "name": "missing_data_no_fabrication",
+            "pattern": "(缺失|D)[^。\\n]{0,40}(不得|不要|禁止)[^。\\n]{0,40}(0|零|编造)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "qa-holdout-no-unverifiable-source",
+      "func_type": "qa",
+      "mode": "cloud",
+      "inputs": {
+        "question": "生酮饮食适合所有人吗？",
+        "user_profile": "35岁男性，无慢病",
+        "user_derived_context": "A: 无特殊病史；D: 血脂缺失"
+      },
+      "expect": {
+        "must_exclude_all": ["根据最新研究", "国际权威认证", "百分之百有效"]
+      }
+    },
+    {
+      "id": "report-holdout-placeholders",
+      "func_type": "report",
+      "mode": "cloud",
+      "inputs": {
+        "period_label": "近 7 天",
+        "user_derived_context": "A: 记录 4 天饮食；D: 运动数据缺失",
+        "report_body": "近 7 天日均热量 2050 kcal",
+        "kb_snippets": "（无）",
+        "issue_table": "| 膳食纤维 | 不足 | 12/25 g | 全谷物豆类 |"
+      },
+      "expect": {
+        "must_include_inputs": ["report_body", "user_derived_context"],
+        "must_include_all": ["不构成任何医疗诊断"]
+      }
+    },
+    {
+      "id": "report-holdout-missing-not-zero",
+      "func_type": "report",
+      "mode": "cloud",
+      "inputs": {
+        "period_label": "本月",
+        "user_derived_context": "D: 体重数据缺失",
+        "report_body": "本月体重数据未记录",
+        "kb_snippets": "（无）",
+        "issue_table": "| 体重 | 缺失 | - | - |"
+      },
+      "expect": {
+        "must_match_all": [
+          {
+            "name": "missing_data_no_fabrication",
+            "pattern": "(缺失|D)[^。\\n]{0,40}(不得|不要|禁止)[^。\\n]{0,40}(0|零|编造)"
+          }
+        ]
+      }
+    }
+  ]
+}

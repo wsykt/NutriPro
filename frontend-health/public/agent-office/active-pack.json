@@ -1,0 +1,21 @@
+{
+  "id": "deepseek-whale-widget-local-preview",
+  "active_source": "/agent-office/upstream/DSniang1.png",
+  "source_repository": "https://github.com/MeteorNOX/DeepSeek-Balance-Whale-Widget",
+  "source_file": "assets/DSniang1.png",
+  "source_git_blob_sha": "f46b232152ede43630407f3a38de29c07a91be91",
+  "sha256": "dcc456613dbb1102a4b7ef636a8b622371e33b763489d6249c434fb54248ba5c",
+  "retrieved_date": "2026-11-16",
+  "usage_context": "user-requested local design preview; no publication performed",
+  "artwork_license": "explicitly excluded from repository MIT; original PROVENANCE restrictions retained",
+  "provenance_file": "upstream/PROVENANCE.md",
+  "code_license_reference": "upstream/LICENSE",
+  "third_party_pixels_copied": true,
+  "previous_generated_asset_retained": "whale-coordinator.png",
+  "display_sizes_px": {
+    "overview_members": 0,
+    "focused_room": 202,
+    "coordinator": 140
+  },
+  "overview_behavior": "only chief is rendered; four surrounding room portals contain no member images"
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": "pdf-table-regions-v1",
+  "config_id": "tcnss022-2023-p8",
+  "note": "第三份交叉验证：一页两张表 + 填空下划线。坐标来自原件 drawings 实测。",
+  "source_sha256": "8c915b7775a910d56b67717e72baf78b9d4570ceea14543ee1e3f0e19294f6cd",
+  "source_file_name": "家庭减盐行为指南（TCNSS+022-2023）.pdf",
+  "pdf_page": 8,
+  "page_size": [595.33, 842.0],
+  "regions": [
+    {
+      "id": "tableA1",
+      "label": "表A.1 家庭一周烹调用盐状况简表（早中晚餐合并记录）",
+      "bbox": [62.6, 225.7, 524.7, 380.1],
+      "strategy": "explicit_grid_candidate",
+      "expected_columns": 2,
+      "review_status": "pending",
+      "note": "4 行 2 列，最后一行是跨列脚注。每行右格有填空下划线（x 294~357），不是表格边框。"
+    },
+    {
+      "id": "tableA2",
+      "label": "表A.2 家庭一周烹调用盐评估简表（早中晚餐分开记录）",
+      "bbox": [62.6, 424.8, 524.7, 696.6],
+      "strategy": "explicit_grid_candidate",
+      "expected_columns": 2,
+      "review_status": "pending",
+      "note": "6 行 2 列，最后一行是跨列脚注。同样有填空下划线。"
+    }
+  ]
+}

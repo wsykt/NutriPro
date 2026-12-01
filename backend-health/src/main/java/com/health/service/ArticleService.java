@@ -3,9 +3,14 @@ package com.health.service;
 import com.health.config.RestClientConfig;
 import com.health.entity.Article;
 import com.health.entity.ArticleAnalysis;
+import com.health.entity.ArticleGenerationRun;
 import com.health.repository.ArticleAnalysisRepository;
+import com.health.repository.ArticleGenerationRunRepository;
 import com.health.repository.ArticleRepository;
+import com.health.util.ArticlePublishGate;
+import com.health.util.ArticleSnapshot;
 import com.health.util.ArticleSplitUtil;
+import com.health.util.ContentHash;
 import com.health.util.RagVectorSearchUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +33,12 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 public class ArticleService {
+
+    /**
+     * 生成链路的版本标记，写进 article_generation_run。
+     * 改母模板、校验规则或发布闸门口径时请一起改——否则"哪版开始变差"无从判断。
+     */
+    private static final String PROMPT_VERSION = "legacy-unreported";
 
     /** 基础约束模板：所有 Prompt 共用的人设 + 硬性约束（v3.1 强化版 - 带来源渠道标注） */
     private static final String BASE_PROMPT_TEMPLATE =
@@ -57,6 +68,9 @@ public class ArticleService {
     private ArticleRepository articleRepository;
 
     @Autowired
+    private ArticleGenerationRunRepository generationRunRepository;
+
+    @Autowired
     private AiChatClientService aiChatClientService;
 
     @Autowired
@@ -68,6 +82,10 @@ public class ArticleService {
 
     @Autowired
     private RestClientConfig restClientConfig;
+
+    /** 食物口径门禁（docs/350、docs/351）：人工编辑与候选发布共用同一份判据。 */
+    @Autowired
+    private FoodSourceGuard foodSourceGuard;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -99,8 +117,15 @@ public class ArticleService {
         return articleRepository.findById(id);
     }
 
+    /** Public detail defaults to published only; rejected/draft rows must not gain views. */
     public Article getArticleByIdWithView(Integer id) {
-        Optional<Article> article = articleRepository.findById(id);
+        return getArticleByIdWithView(id, false);
+    }
+
+    /** includeUnpublished is supplied only after the controller has checked ADMIN. */
+    public Article getArticleByIdWithView(Integer id, boolean includeUnpublished) {
+        Optional<Article> article = articleRepository.findById(id)
+                .filter(a -> includeUnpublished || ArticlePublishGate.STATUS_PUBLISHED.equals(a.getStatus()));
         article.ifPresent(a -> {
             // 兼容历史数据 views_count 为 NULL 的情况
             Integer vc = a.getViewsCount();
@@ -111,11 +136,13 @@ public class ArticleService {
     }
 
     public List<Article> getArticlesByCategory(String category) {
-        return articleRepository.findByCategoryOrderByCreatedAtDesc(category);
+        // 公开入口：被闸门拦下的文章不能从分类页漏出去
+        return articleRepository.findPublishedByCategory(category);
     }
 
     public List<Article> getArticlesByTopic(String topic) {
-        return articleRepository.findByTopicOrderByCreatedAtDesc(topic);
+        // 公开入口：同上。主题查重/自纠错走 findByTopicOrderByCreatedAtDesc（不过滤状态）
+        return articleRepository.findPublishedByTopic(topic);
     }
 
     public List<Article> searchArticles(String keyword) {
@@ -139,19 +166,43 @@ public class ArticleService {
     }
 
     @Transactional
+    /**
+     * 新建文章，**默认落草稿**（S2 D 块）。
+     *
+     * 原来这里直接 {@code setStatus("published")} —— 管理员点一下保存，文章当场对外可见，
+     * 技术检查、专业审核全都没机会介入，而且误操作等于发布。
+     * 现在默认 draft，要上线必须走显式的发布动作。
+     *
+     * 注意：本项目的文章生产主路径是「AI 生成 → 候选审核 → 发布」，
+     * 手动新建是少数场景，所以这个默认值改动成本很低。
+     */
     public Article createArticle(Article article) {
+        return createArticle(article, false);
+    }
+
+    /**
+     * @param publishImmediately 仅限明确要立即上线的场景（如管理端预览快照发布）。
+     *                           默认 {@code false}：先存草稿。
+     */
+    public Article createArticle(Article article, boolean publishImmediately) {
         article.setCreatedAt(LocalDate.now());
         article.setUpdatedAt(LocalDate.now());
-        article.setStatus("published");
+        article.setStatus(publishImmediately
+                ? ArticlePublishGate.STATUS_PUBLISHED
+                : "draft");
         if (article.getViewsCount() == null) article.setViewsCount(0);
         if (article.getLikesCount() == null) article.setLikesCount(0);
         if (article.getSource() == null) article.setSource("ai");
+        ContentHash.touch(article);
         return articleRepository.save(article);
     }
 
     @Transactional
     public Article updateArticle(Integer id, Article articleDetails) {
         return articleRepository.findById(id).map(article -> {
+            // 人工编辑也是内容写入口（docs/351）：已发布正文可以在这里整篇换掉，
+            // 不经过候选发布链，所以发布侧的来源回查必须在这里再执行一次。
+            requireFoodSourcesUsable(article, articleDetails);
             if (articleDetails.getTitle() != null) article.setTitle(articleDetails.getTitle());
             if (articleDetails.getTopic() != null) article.setTopic(articleDetails.getTopic());
             if (articleDetails.getTopicGroupId() != null) article.setTopicGroupId(articleDetails.getTopicGroupId());
@@ -174,8 +225,53 @@ public class ArticleService {
             if (articleDetails.getQualityScore() != null) article.setQualityScore(articleDetails.getQualityScore());
             if (articleDetails.getHasErrorsReported() != null) article.setHasErrorsReported(articleDetails.getHasErrorsReported());
             article.setUpdatedAt(LocalDate.now());
+            // 人工编辑也是内容写入口。不递增版本，CAS 就被这条路径绕过了。
+            ContentHash.touch(article);
             return articleRepository.save(article);
         }).orElse(null);
+    }
+
+    /**
+     * 人工编辑的食物口径门禁（docs/351）。
+     *
+     * <p>这条路径原来能整篇覆盖正文且完全不查 {@code food}，是 docs/350 发布门禁的
+     * 现成绕过口。判据不另写：正文里引用了哪些食物由 {@code ChartFoodRefs} 解析，
+     * 能不能用由 {@code FoodSourceGuard} → {@code FoodBasisGate} 回答。</p>
+     *
+     * <p>只在"写入公开面"时查：</p>
+     * <ul>
+     *   <li>结果状态是 published 且这次写了正文 → 查被写的那几版；</li>
+     *   <li>这次把文章变成 published，或改了 lengthType（另一版正文会变成当前展示版本）
+     *       → 查全部四版正文，防止"只传 status 就绕过"；</li>
+     *   <li>只改标题 / 分类 / 标签 → 不查。否则一篇历史正文里带撤回食物的文章
+     *       连改错别字都改不了，等于把"来源问题"放大成"整篇不许动"。</li>
+     * </ul>
+     *
+     * <p>草稿不查：它不在公开面，候选发布链在 publish 处仍有同一道门禁。</p>
+     */
+    private void requireFoodSourcesUsable(Article current, Article details) {
+        String resultingStatus = details.getStatus() != null ? details.getStatus() : current.getStatus();
+        if (!ArticlePublishGate.STATUS_PUBLISHED.equals(resultingStatus)) return;
+
+        Map<String, String> written = new LinkedHashMap<>();
+        if (details.getContent() != null) written.put("content", details.getContent());
+        if (details.getContentShort() != null) written.put("contentShort", details.getContentShort());
+        if (details.getContentMedium() != null) written.put("contentMedium", details.getContentMedium());
+        if (details.getContentLong() != null) written.put("contentLong", details.getContentLong());
+
+        boolean becomingPublished = !ArticlePublishGate.STATUS_PUBLISHED.equals(current.getStatus());
+        boolean lengthSwitched = details.getLengthType() != null
+                && !details.getLengthType().equals(current.getLengthType());
+
+        Map<String, String> target;
+        if (becomingPublished || lengthSwitched) {
+            target = ArticleSnapshot.contentFields(current);
+            target.putAll(written);
+        } else {
+            target = written;
+        }
+        if (target.isEmpty()) return;
+        foodSourceGuard.requireContentsUsable(target, "不能写入公开正文");
     }
 
     @Transactional
@@ -188,9 +284,46 @@ public class ArticleService {
         return articleRepository.findAll();
     }
 
-    /** 按主题分组ID获取三版文章（速读卡/深度文/综述文，长度类型升序）。 */
+    /**
+     * 质量报告：文章状态 + 本次生成记录（含 blockers / warnings / 校验明细）。
+     * 找不到文章返回 null；手工创建的文章没有 run，只有 status 与分数。
+     */
+    public Map<String, Object> getQualityReport(Integer articleId) {
+        Optional<Article> found = articleRepository.findById(articleId);
+        if (!found.isPresent()) {
+            return null;
+        }
+        Article article = found.get();
+        Map<String, Object> out = new LinkedHashMap<String, Object>();
+        out.put("articleId", article.getId());
+        out.put("title", article.getTitle());
+        out.put("status", article.getStatus());
+        out.put("qualityScore", article.getQualityScore());
+        out.put("published", ArticlePublishGate.STATUS_PUBLISHED.equals(article.getStatus()));
+
+        Integer runId = article.getGenerationRunId();
+        ArticleGenerationRun run = null;
+        if (runId != null) {
+            run = generationRunRepository.findById(runId).orElse(null);
+        }
+        out.put("generationRun", run);
+        if (run == null) {
+            out.put("note", "该文章没有生成记录（手工创建或早于留痕改造）");
+        }
+        return out;
+    }
+
+    /**
+     * 对外可见的文章：只出 published。
+     * 改造前 `/api/articles` 直接返回 findAll()，草稿和被阻断的文章也会被前端读到。
+     */
+    public List<Article> getPublishedArticles() {
+        return articleRepository.findByStatusOrderByCreatedAtDesc(ArticlePublishGate.STATUS_PUBLISHED);
+    }
+
+    /** 按主题分组ID获取三版文章（速读卡/深度文/综述文，长度类型升序）。公开入口，只出 published。 */
     public List<Article> getArticlesByTopicGroup(String topicGroupId) {
-        return articleRepository.findByTopicGroupIdOrderByLengthTypeAsc(topicGroupId);
+        return articleRepository.findPublishedByTopicGroupId(topicGroupId);
     }
 
     /** 管理员：直接返回Article或null，避免Optional处理 */
@@ -212,6 +345,16 @@ public class ArticleService {
     }
 
     @Transactional
+    /**
+     * @deprecated 无人调用，且违反契约 C10。
+     *
+     * C10 要求「批量仅创建候选；不自动合并、批准、发布」。
+     * 这个方法直接写 published，如果将来被拿去做批量导入，等于绕过整个审核链路。
+     *
+     * 现在改成 draft：即使有人误用，也只会落成草稿，不会直接对外可见。
+     * 真要用于批量导入，必须改成"创建候选 + 进审核队列"，而不是改回 published。
+     */
+    @Deprecated
     public Article saveArticleIfNotExists(String title, String topic, String content, String summary, String tags, String category) {
         if (titleExists(title)) {
             return null;
@@ -223,12 +366,14 @@ public class ArticleService {
         article.setSummary(summary);
         article.setTags(tags);
         article.setCategory(category);
-        article.setStatus("published");
+        // C10：不自动发布。批量/自动路径一律落草稿或候选，由人工决定是否发布。
+        article.setStatus("draft");
         article.setSource("ai");
         article.setCreatedAt(LocalDate.now());
         article.setUpdatedAt(LocalDate.now());
         article.setViewsCount(0);
         article.setLikesCount(0);
+        ContentHash.touch(article);
         return articleRepository.save(article);
     }
 
@@ -261,10 +406,14 @@ public class ArticleService {
         // ⓪ B方案：母稿由 AI 服务内双模型流水线生成
         // 本地 Ollama 出框架 → 云端 DeepSeek 外扩 → 本地格式校验，
         // 含知识库检索/联网搜索/PMID校验等五道质量闸门。后端不再拼接 Prompt、不再重复 RAG 检索。
-        String motherDraft = aiChatClientService.generateArticleMotherDraftB(topic, persona);
+        // 取完整 data：正文之外还要 validation（含图表硬错误）与 tokens，
+        // 否则发布闸门拿不到"图表解析失败""缺板块"这类判据
+        Map<String, Object> aiData = aiChatClientService.generateArticleMotherDraftPayload(topic, persona);
+        String motherDraft = stringOf(aiData.get("response"));
         if (motherDraft == null || motherDraft.trim().isEmpty()) {
             throw new RuntimeException("AI 返回母稿为空");
         }
+        Map<String, Object> aiValidation = asMap(aiData.get("validation"));
 
         // ③ 拆分三版
         ArticleSplitUtil.SplitResult split = ArticleSplitUtil.splitMotherDraft(motherDraft, persona);
@@ -275,8 +424,15 @@ public class ArticleService {
         // ④ 五道校验
         ArticleSplitUtil.ValidationResult validation = ArticleSplitUtil.validate(split);
 
+        // ④' 发布闸门：生成完成 ≠ 可以公开。严重问题直接 rejected，低分进人工复核。
+        ArticlePublishGate.Decision decision = ArticlePublishGate.evaluate(validation, aiValidation);
+
         // ⑤ 生成 topicGroupId（同主题三篇共享）
         String topicGroupId = "tg-" + System.currentTimeMillis();
+
+        // ⑤' 生成记录：模型/校验/判定一起留痕，文章通过 generationRunId 指回来
+        ArticleGenerationRun run = saveGenerationRun(topicGroupId, topic, persona, "pipeline_v32",
+                aiData, decision, validation, split);
 
         // ⑥ 从 META 提取标题/人群/分类
         String title = split.meta.getOrDefault("标题", topic);
@@ -290,21 +446,25 @@ public class ArticleService {
         List<Article> saved = new ArrayList<Article>();
         saved.add(saveOneVersion(title, topic, topicGroupId, "short",
                 split.shortText, split.summaries.get("short"),
-                sourcesJson, category, audience, validation.score));
+                sourcesJson, category, audience, validation.score, decision.getStatus(), run.getId()));
         saved.add(saveOneVersion(title, topic, topicGroupId, "medium",
                 split.mediumText, split.summaries.get("medium"),
-                sourcesJson, category, audience, validation.score));
+                sourcesJson, category, audience, validation.score, decision.getStatus(), run.getId()));
         saved.add(saveOneVersion(title, topic, topicGroupId, "long",
                 split.longText, split.summaries.get("long"),
-                sourcesJson, category, audience, validation.score));
+                sourcesJson, category, audience, validation.score, decision.getStatus(), run.getId()));
 
         // ⑨ 返回结果
         Map<String, Object> result = new LinkedHashMap<String, Object>();
         result.put("code", 200);
-        result.put("message", validation.passed ? "生成成功" : "生成完成，但存在质量问题需人工复核");
+        result.put("message", decisionMessage("生成", decision));
         result.put("qualityScore", validation.score);
         result.put("passed", validation.passed);
         result.put("errors", validation.errors);
+        result.put("status", decision.getStatus());
+        result.put("blockers", decision.getBlockers());
+        result.put("warnings", decision.getWarnings());
+        result.put("generationRunId", run.getId());
         result.put("topicGroupId", topicGroupId);
         result.put("articles", saved);
         // B方案固定含知识库检索/联网搜索，无需前端拼接纠错反馈；此处仅做使用热度统计
@@ -355,8 +515,15 @@ public class ArticleService {
         // ② 五道校验
         ArticleSplitUtil.ValidationResult validation = ArticleSplitUtil.validate(split);
 
+        // ②' 发布闸门：外部母稿同样走判定，导入不等于可发布
+        ArticlePublishGate.Decision decision = ArticlePublishGate.evaluate(validation, null);
+
         // ③ 生成 topicGroupId（同主题三篇共享）
         String topicGroupId = "tg-" + System.currentTimeMillis();
+
+        // ③' 生成记录：导入没有模型与 token，只留判定与校验
+        ArticleGenerationRun run = saveGenerationRun(topicGroupId, topic, persona, "import-mother",
+                null, decision, validation, split);
 
         // ④ 从 META 提取标题/人群/分类
         String title = split.meta.getOrDefault("标题", topic);
@@ -370,21 +537,25 @@ public class ArticleService {
         List<Article> saved = new ArrayList<Article>();
         saved.add(saveOneVersion(title, topic, topicGroupId, "short",
                 split.shortText, split.summaries.get("short"),
-                sourcesJson, category, audience, validation.score));
+                sourcesJson, category, audience, validation.score, decision.getStatus(), run.getId()));
         saved.add(saveOneVersion(title, topic, topicGroupId, "medium",
                 split.mediumText, split.summaries.get("medium"),
-                sourcesJson, category, audience, validation.score));
+                sourcesJson, category, audience, validation.score, decision.getStatus(), run.getId()));
         saved.add(saveOneVersion(title, topic, topicGroupId, "long",
                 split.longText, split.summaries.get("long"),
-                sourcesJson, category, audience, validation.score));
+                sourcesJson, category, audience, validation.score, decision.getStatus(), run.getId()));
 
         // ⑦ 返回结果
         Map<String, Object> result = new LinkedHashMap<String, Object>();
         result.put("code", 200);
-        result.put("message", validation.passed ? "导入成功" : "导入完成，但存在质量问题需人工复核");
+        result.put("message", decisionMessage("导入", decision));
         result.put("qualityScore", validation.score);
         result.put("passed", validation.passed);
         result.put("errors", validation.errors);
+        result.put("status", decision.getStatus());
+        result.put("blockers", decision.getBlockers());
+        result.put("warnings", decision.getWarnings());
+        result.put("generationRunId", run.getId());
         result.put("topicGroupId", topicGroupId);
         result.put("articles", saved);
 
@@ -464,6 +635,9 @@ public class ArticleService {
         // 输出格式（与方案A一致）
         sb.append(buildOutputFormatSection(persona));
 
+        // 图表规则：放哪个板块，直接决定三档篇幅各有几张图
+        sb.append(buildChartRulesSection());
+
         return sb.toString();
     }
 
@@ -515,6 +689,29 @@ public class ArticleService {
         sb.append("[序号] [来源类型：向量知识库/Agent联网搜索] [来源渠道：PubMed/官方指南/权威报告] 机构/作者. 文献名称. 出版物. 年份\n");
         sb.append("无法找到精确论文信息，优先引用官方膳食指南，严禁虚构论文条目。\n");
 
+        return sb.toString();
+    }
+
+    /**
+     * 图表规则：正文里的图表由模型写数据、前端画成 SVG。
+     *
+     * 为什么单独抽一段而不是塞进各板块说明里：图表放在哪个板块，
+     * 直接决定三档篇幅各有几张图。共识基础内容三篇共用，
+     * 深度拓展深度文与综述文都展示，学术争议只有综述展示。
+     * 图表放进共识区，速读卡就会莫名多出一张图。
+     */
+    private String buildChartRulesSection() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("【图表规则】正文要带数据图，用 chart 代码块把数据交给前端绘制（不要写\"此处插入图表\"，也不要编数字）：\n");
+        sb.append("- 放哪：【#COMMON_BEGIN#】…【#COMMON_END#】区间内不得出现图表（三篇共用，速读卡会跟着有图）；");
+        sb.append("深度文的 2 张放进【#DEEP_PLUS_BEGIN#】…【#DEEP_PLUS_END#】；");
+        sb.append("综述文的第 3 张放进【#DEBATE_ZONE_BEGIN#】…【#DEBATE_ZONE_END#】。\n");
+        sb.append("- 选型：比较大小用 bar；看构成用 donut；看\"每天该吃多少\"这种区间用 range");
+        sb.append("（逐行写\"名称 | 下限 | 上限\"，必须写 unit）。\n");
+        sb.append("- 写法：单独一行三个反引号加 chart，接着逐行写 type / title / unit / source，再逐行写数据，最后三个反引号收尾。\n");
+        sb.append("- 字段：title 是\"这张图回答什么问题\"（不超过 40 字）；source 必填；bar 与 range 必须写 unit。\n");
+        sb.append("- 数据须来自中国居民膳食指南、中国食物成分表、WHO/FAO/EFSA 等权威来源，没有确切数字就改用比例，不许编造；");
+        sb.append("每张图后紧跟一句解读结论，不能只丢一张图。\n\n");
         return sb.toString();
     }
 
@@ -658,6 +855,12 @@ public class ArticleService {
     /**
      * 针对单篇文章的自纠错重新生成。
      * 取该文章的质量分析问题 → 注入提示词 → 重新生成母稿 → 覆盖更新。
+     *
+     * 为什么重生成也要过闸门：它曾经是绕过闸门的后门——直接覆盖 content 但不碰
+     * status，一篇已被 rejected 的文章会因"重新生成过一次"重新变得对外可见，
+     * 而这次的判定依据没有留痕。现在与 generateAndSave 同一口径：
+     * 严重问题 rejected、低分 pending_review、其余 published，并写一条
+     * source=regenerate-correction 的生成记录。
      */
     @Transactional
     public Map<String, Object> regenerateWithCorrection(Integer articleId) {
@@ -670,10 +873,13 @@ public class ArticleService {
         String persona = original.getAudience() != null ? original.getAudience() : "普通人群";
 
         // 重新生成母稿（B方案双模型流水线：本地框架→云端外扩→本地校验，含知识库检索/联网搜索/五道闸门）
-        String motherDraft = aiChatClientService.generateArticleMotherDraftB(topic, persona);
+        // 取完整 data：闸门要拿 validation（含图表硬错误）与 tokens，不能只取正文
+        Map<String, Object> aiData = aiChatClientService.generateArticleMotherDraftPayload(topic, persona);
+        String motherDraft = stringOf(aiData.get("response"));
         if (motherDraft == null || motherDraft.trim().isEmpty()) {
             throw new RuntimeException("AI 返回母稿为空");
         }
+        Map<String, Object> aiValidation = asMap(aiData.get("validation"));
 
         // 拆分三版
         ArticleSplitUtil.SplitResult split = ArticleSplitUtil.splitMotherDraft(motherDraft, persona);
@@ -682,6 +888,14 @@ public class ArticleService {
         }
 
         ArticleSplitUtil.ValidationResult validation = ArticleSplitUtil.validate(split);
+
+        // 发布闸门：重生成 ≠ 可以发布
+        ArticlePublishGate.Decision decision = ArticlePublishGate.evaluate(validation, aiValidation);
+
+        // 生成记录留痕：与首次生成区分开，回溯时能看出"这篇文章被改过几次、每次卡在哪"
+        ArticleGenerationRun run = saveGenerationRun(original.getTopicGroupId(), topic, persona,
+                "regenerate-correction", aiData, decision, validation, split);
+
         String sourcesJson = serializeRefs(split.refs);
         String category = split.meta.getOrDefault("分类", original.getCategory());
 
@@ -713,15 +927,25 @@ public class ArticleService {
             a.setHasErrorsReported(!validation.passed);
             a.setWordCount(ArticleSplitUtil.countChinese(newContent));
             a.setUpdatedAt(LocalDate.now());
+            // 重新生成 = 覆盖已有文章内容，必须递增版本，
+            // 否则旧候选/旧审核会以为原稿没变
+            ContentHash.touch(a);
+            // 闸门判定落到三篇上：被阻断的版本同步从公开列表消失
+            a.setStatus(decision.getStatus());
+            a.setGenerationRunId(run.getId());
             updated.add(articleRepository.save(a));
         }
 
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("code", 200);
-        result.put("message", validation.passed ? "自纠错重新生成成功" : "重新生成完成，但仍存在质量问题");
+        result.put("message", decisionMessage("自纠错重新生成", decision));
         result.put("qualityScore", validation.score);
         result.put("passed", validation.passed);
         result.put("errors", validation.errors);
+        result.put("status", decision.getStatus());
+        result.put("blockers", decision.getBlockers());
+        result.put("warnings", decision.getWarnings());
+        result.put("generationRunId", run.getId());
         result.put("correctionApplied", false);
         result.put("articles", updated);
         return result;
@@ -820,10 +1044,117 @@ public class ArticleService {
     }
 
     /** 保存单篇文章版本 */
+    /**
+     * 写一条生成运行记录（含质量判定）。
+     *
+     * 为什么把"判定"和"内容"分开存：文章可能被人改、被重新生成，
+     * 但"当时系统判定它能不能发布、依据是什么"必须留痕，否则出了事无法复盘。
+     */
+    private ArticleGenerationRun saveGenerationRun(String topicGroupId, String topic, String persona,
+                                                   String source, Map<String, Object> aiData,
+                                                   ArticlePublishGate.Decision decision,
+                                                   ArticleSplitUtil.ValidationResult validation,
+                                                   ArticleSplitUtil.SplitResult split) {
+        ArticleGenerationRun run = new ArticleGenerationRun();
+        run.setTopicGroupId(topicGroupId);
+        run.setTopic(topic);
+        run.setPersona(persona);
+        run.setSource(source);
+        run.setDecision(decision.getStatus());
+        run.setQualityScore(validation != null ? validation.score : decision.getScore());
+        // 提示词/流水线版本：改了母模板或闸门就 bump，方便回溯"哪次改动之后变差"
+        String reportedVersion = aiData == null ? null : stringOf(aiData.get("pipeline_version"));
+        run.setPromptVersion(reportedVersion == null || reportedVersion.trim().isEmpty()
+                ? (aiData == null ? "manual-import" : PROMPT_VERSION) : reportedVersion);
+        run.setBlockersJson(toJson(decision.getBlockers()));
+        run.setWarningsJson(toJson(decision.getWarnings()));
+
+        Map<String, Object> checks = new LinkedHashMap<String, Object>();
+        if (split != null) {
+            checks.put("shortChars", ArticleSplitUtil.countChinese(split.shortText));
+            checks.put("mediumChars", ArticleSplitUtil.countChinese(split.mediumText));
+            checks.put("longChars", ArticleSplitUtil.countChinese(split.longText));
+            checks.put("refCount", split.refs != null ? split.refs.size() : 0);
+        }
+        if (validation != null) {
+            checks.put("ruleErrors", validation.errors);
+            checks.put("passed", validation.passed);
+        }
+        if (aiData != null) {
+            Map<String, Object> aiValidation = asMap(aiData.get("validation"));
+            if (aiValidation != null) {
+                run.setAiValidationJson(toJson(aiValidation));
+                checks.put("chartTotal", aiValidation.get("chart_total"));
+                checks.put("chartErrors", aiValidation.get("chart_errors"));
+                checks.put("chartWarnings", aiValidation.get("chart_warnings"));
+            }
+            Map<String, Object> tokens = asMap(aiData.get("tokens"));
+            if (tokens != null) {
+                Map<String, Object> local = asMap(tokens.get("local"));
+                Map<String, Object> cloud = asMap(tokens.get("cloud"));
+                run.setTokensLocal(asInt(local != null ? local.get("total") : null));
+                run.setTokensCloud(asInt(cloud != null ? cloud.get("total") : null));
+                run.setModelLocal(local != null ? stringOf(local.get("model")) : null);
+                run.setModelCloud(cloud != null ? stringOf(cloud.get("model")) : null);
+            }
+            checks.put("pipelineMode", stringOf(aiData.get("mode")));
+        }
+        run.setChecksJson(toJson(checks));
+        return generationRunRepository.save(run);
+    }
+
+    /** 给调用方看的结论。阻断原因要直接写进 message，别让人去翻日志。 */
+    private String decisionMessage(String action, ArticlePublishGate.Decision decision) {
+        if (decision.isPublished()) {
+            return action + "成功";
+        }
+        if (decision.isRejected()) {
+            return action + "完成但已阻断发布：" + String.join("；", decision.getBlockers());
+        }
+        return action + "完成，已进入人工复核（质量分 " + decision.getScore() + "）";
+    }
+
+    private String toJson(Object value) {
+        try {
+            return objectMapper.writeValueAsString(value);
+        } catch (Exception e) {
+            log.warn("序列化质量报告失败: {}", e.getMessage());
+            return "[]";
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> asMap(Object value) {
+        return value instanceof Map ? (Map<String, Object>) value : null;
+    }
+
+    private String stringOf(Object value) {
+        return value == null ? null : String.valueOf(value);
+    }
+
+    private Integer asInt(Object value) {
+        if (value instanceof Number) return ((Number) value).intValue();
+        if (value instanceof String) {
+            try { return Integer.valueOf((String) value); } catch (NumberFormatException ignore) { return null; }
+        }
+        return null;
+    }
+
+    // 说明：曾经有一个"默认 published、不经过闸门"的旧重载，用于人工创建/纠错路径。
+    // 纠错重生成已接进 ArticlePublishGate（见 regenerateWithCorrection），
+    // 人工创建走 saveArticleIfNotExists（管理员可信输入，显式 published）。
+    // 两条路都不再需要"绕过闸门"的入口，旧重载已删除，避免留一个后门诱惑后来人。
+
+    /**
+     * 带发布状态与生成记录的入库。
+     *
+     * @param status            published / pending_review / rejected（由 ArticlePublishGate 给出）
+     * @param generationRunId   对应的生成记录 id，手工文章传 null
+     */
     private Article saveOneVersion(String baseTitle, String topic, String topicGroupId,
                                    String lengthType, String content, String summary,
                                    String sourcesJson, String category, String audience,
-                                   int qualityScore) {
+                                   int qualityScore, String status, Integer generationRunId) {
         Article article = new Article();
         article.setTitle(baseTitle + LEN_SUFFIX.getOrDefault(lengthType, ""));
         article.setTopic(topic);
@@ -842,14 +1173,19 @@ public class ArticleService {
         article.setCategory(category);
         article.setAudience(audience);
         article.setWordCount(ArticleSplitUtil.countChinese(content));
-        article.setStatus("published");
+        // 默认落草稿：调用方忘了传 status 时宁可不上线，也不要默认发布。
+        // 实际调用都传了 decision.getStatus()，这里只是兜底。
+        article.setStatus(status == null ? "draft" : status);
         article.setSource("ai");
         article.setQualityScore(qualityScore);
+        article.setGenerationRunId(generationRunId);
         article.setHasErrorsReported(false);
         article.setViewsCount(0);
         article.setLikesCount(0);
         article.setCreatedAt(LocalDate.now());
         article.setUpdatedAt(LocalDate.now());
+        // 生成新文章也是内容写入口：不建版本基线，后续候选的 CAS 就没有参照
+        ContentHash.touch(article);
         return articleRepository.save(article);
     }
 
@@ -975,9 +1311,12 @@ public class ArticleService {
         return "综合营养";
     }
 
-    /** 获取同主题不同篇幅的相关文章 */
+    /**
+     * 获取同主题不同篇幅的相关文章。
+     * 公开入口：只推荐 published 的版本——同组里被拦下的篇幅不该出现在"相关阅读"里。
+     */
     public List<Article> getRelatedArticles(String topicGroupId, Integer excludeId) {
-        List<Article> all = articleRepository.findByTopicGroupIdOrderByLengthTypeAsc(topicGroupId);
+        List<Article> all = articleRepository.findPublishedByTopicGroupId(topicGroupId);
         List<Article> result = new ArrayList<Article>();
         for (Article a : all) {
             if (!a.getId().equals(excludeId)) {

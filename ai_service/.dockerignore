@@ -2,7 +2,12 @@ __pycache__
 *.pyc
 .pytest_cache
 models
-knowledge
+# Only small versioned review assets enter the image; runtime indexes stay excluded.
+knowledge/*
+!knowledge/schema-v2.json
+!knowledge/review_batches/
+knowledge/review_batches/*
+!knowledge/review_batches/*.json
 data
 logs
 *.log
@@ -11,3 +16,25 @@ kb_out_*.json
 kb_templates*.json
 *.db
 Dockerfile
+
+# 环境变量与密钥：绝不进镜像（.env.template 作为示例模板保留）
+.env
+.env.*
+!.env.template
+
+# 证书与私钥
+*.pem
+*.key
+*.p12
+*.pfx
+
+# 版本控制与测试产物
+.git
+.gitignore
+tests
+eval
+.pytest_cache
+
+!knowledge/sources/
+knowledge/sources/*
+!knowledge/sources/china-official-v1.json

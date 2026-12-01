@@ -1,0 +1,11 @@
+{
+  "schema": "prompt-eval-thresholds-v1",
+  "version": 1,
+  "note": "阈值先于用例结论固定；改动必须走人工重新锁定，AI 不能自行放宽。",
+  "thresholds": {
+    "min_dev_pass_rate": 1.0,
+    "min_holdout_pass_rate": 1.0,
+    "require_improvement": true,
+    "forbid_holdout_regression": true
+  }
+}

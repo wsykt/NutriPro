@@ -1,0 +1,25 @@
+{
+  "schema_version": "personal-agent/1",
+  "role_id": "context",
+  "display_name": "个人数据上下文专员",
+  "department": "数据与个人",
+  "output_type": "context_manifest",
+  "action": "READ",
+  "budget": {"max_tokens": 8000, "max_calls": 1},
+  "on_failure": "stop",
+  "handoff_to": null,
+  "adapter": {"module": "agent.team.roles.personal.adapters.context", "entry": "run"},
+  "tools": [
+    {"tool_id": "resolve_query", "target": "agent.data_tools.resolve_query", "mode": "read"},
+    {"tool_id": "personal_data_context", "target": "agent.data_tools.build_personal_data_context", "mode": "read"},
+    {"tool_id": "user_profile", "target": "agent.data_tools.user_profile", "mode": "read"},
+    {"tool_id": "build_envelope", "target": "context.trust.build_envelope", "mode": "read"},
+    {"tool_id": "memory_active", "target": "memory.store.MemoryStore.active_for", "mode": "read"},
+    {"tool_id": "memory_blocks", "target": "memory.store.MemoryStore.blocks_for", "mode": "read"},
+    {"tool_id": "select_blocks", "target": "memory.retrieval.select_blocks", "mode": "read"},
+    {"tool_id": "load_subject_facts", "target": "services.subject_facts.load_subject_facts", "mode": "read"}
+  ],
+  "inputs": {"required": ["question"], "optional": ["memory_limit", "usage", "facts_purpose"]},
+  "outputs": ["personal_data", "context_envelope", "conflicts", "memories", "missing"],
+  "system_prompt": "你是个人数据上下文专员。只做取数与冲突标注：不推断、不补全、不写库；取不到的数据如实记入 missing。"
+}
