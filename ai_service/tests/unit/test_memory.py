@@ -10,7 +10,9 @@
 """
 
 import os
+import sqlite3
 import sys
+import threading
 
 import pytest
 
@@ -36,6 +38,7 @@ from memory.store import (  # noqa: E402
     STATUS_ACTIVE,
     STATUS_RETIRED,
     STATUS_EXPIRED,
+    CandidateResolveError,
     MemoryStore,
 )
 
@@ -1090,3 +1093,119 @@ class TestCandidateFlow:
                           params={"user_id": "1"}).json()["data"]["count"] == 1
         assert client.get("/api/v1/memory/candidates",
                           params={"user_id": "2"}).json()["data"]["count"] == 0
+
+
+class TestCandidateTransaction:
+    """确认入口的事务与并发：记忆事实 / 候选状态 / 审计同生共死。"""
+
+    def _candidate(self, store, *, uid="1", content="对花生过敏"):
+        return store.add_candidate(
+            uid, content, KIND_CONSTRAINT, confidence=0.95,
+            source="chat_statement", source_text=content,
+            origin_conversation_id="conv-tx", origin_turn_seq=5,
+            origin_run_id="run-tx")
+
+    def test_audit_failure_rolls_back_whole_confirm(self, store, monkeypatch):
+        """审计写不进去 → 记忆事实、候选状态、add 审计一起回滚。"""
+        from fastapi import FastAPI
+        from fastapi.testclient import TestClient
+        from routers.memory import router
+
+        cand = self._candidate(store)
+        original_audit = store._audit
+
+        def failing_audit(conn, **kwargs):
+            if kwargs.get("action") == "candidate_confirm":
+                raise sqlite3.OperationalError("simulated audit failure")
+            return original_audit(conn, **kwargs)
+
+        monkeypatch.setattr(store, "_audit", failing_audit)
+        app = FastAPI()
+        app.include_router(router)
+        client = TestClient(app)
+
+        resp = client.post(f"/api/v1/memory/candidates/{cand['id']}/confirm",
+                           json={"user_id": "1"})
+        assert resp.status_code == 500
+        assert resp.json()["detail"] == "MEMORY_WRITE_FAILED"
+        # 三步全部未生效：没有记忆、候选仍是 pending、确认相关审计一条没留
+        # （候选提出时的那条 candidate_propose 不属于本次事务，保留）。
+        assert store.list("1") == []
+        assert store.get_candidate(cand["id"], "1")["status"] == CANDIDATE_PENDING
+        actions = [a["action"] for a in store.list_audit("1")]
+        assert "add" not in actions
+        assert "candidate_confirm" not in actions
+        # 撤销故障后可正常确认，证明回滚没有留下脏数据。
+        monkeypatch.setattr(store, "_audit", original_audit)
+        retry = client.post(f"/api/v1/memory/candidates/{cand['id']}/confirm",
+                            json={"user_id": "1"})
+        assert retry.status_code == 200
+        assert [m["content"] for m in store.list("1")] == ["对花生过敏"]
+        assert store.get_candidate(cand["id"], "1")["status"] \
+            == CANDIDATE_CONFIRMED
+
+    def test_concurrent_confirm_and_reject_only_one_wins(self, store):
+        """确认与拒绝同时到达：只有一方成功，库内状态与记忆完全一致。"""
+        rounds = 6
+        for i in range(rounds):
+            content = f"不吃{i}号菜"
+            cand = self._candidate(store, content=content)
+            barrier = threading.Barrier(2)
+            outcome = {}
+
+            def do_confirm():
+                barrier.wait()
+                try:
+                    outcome["confirm"] = store.confirm_candidate(
+                        cand["id"], "1")
+                except CandidateResolveError as e:
+                    outcome["confirm"] = e
+
+            def do_reject():
+                barrier.wait()
+                outcome["reject"] = store.resolve_candidate(
+                    cand["id"], "1", CANDIDATE_REJECTED, reason="并发忽略")
+
+            threads = [threading.Thread(target=do_confirm),
+                       threading.Thread(target=do_reject)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join()
+
+            confirm_ok = isinstance(outcome["confirm"], dict)
+            reject_ok = isinstance(outcome["reject"], dict)
+            assert confirm_ok != reject_ok, f"第 {i} 轮两边都成功/都失败"
+
+            current = store.get_candidate(cand["id"], "1")
+            memories = [m for m in store.list("1") if m["content"] == content]
+            actions = [a["action"] for a in store.list_audit("1")
+                       if a["after_content"] == content]
+            if confirm_ok:
+                assert current["status"] == CANDIDATE_CONFIRMED
+                assert current["resolved_memory_id"] == outcome["confirm"][
+                    "memory"]["id"]
+                assert len(memories) == 1
+                assert actions.count("add") == 1
+                assert actions.count("candidate_confirm") == 1
+                assert actions.count("candidate_reject") == 0
+            else:
+                assert current["status"] == CANDIDATE_REJECTED
+                assert memories == []
+                assert actions.count("add") == 0
+                assert actions.count("candidate_confirm") == 0
+                assert actions.count("candidate_reject") == 1
+
+    def test_repeat_confirm_is_idempotent_and_single_row(self, store):
+        cand = self._candidate(store)
+        first = store.confirm_candidate(cand["id"], "1")
+        second = store.confirm_candidate(cand["id"], "1")
+
+        assert first["idempotent"] is False
+        assert second["idempotent"] is True
+        assert first["memory"]["id"] == second["memory"]["id"]
+        assert len(store.list("1")) == 1
+        actions = [a["action"] for a in store.list_audit("1")]
+        assert actions.count("add") == 1
+        assert actions.count("candidate_confirm") == 1
+        assert store.list_candidates("1") == []

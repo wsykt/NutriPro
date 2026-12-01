@@ -37,7 +37,7 @@
 | intake | `agent.write_intent.detect_write_intent`、`validate_diet_items`、`agent.data_tools.foods`、`guardrails.hard_constraints.enforce_hard_constraints` |
 | nutrition | `services.nutrition_calc.sum_nutrients_with_coverage`、`daily_limits`、`check_intake`、`agent.data_tools.user_profile` |
 | reminder | `proactive.store.ProactiveStore.get_state / get_weekly_subscription / list_weekly_subscriptions / latest_weekly_deliveries`、`proactive.engine.ProactiveEngine.visible_notifications`、`proactive.weekly_dispatch.due_state`、`proactive.channels.all_channel_statuses / channel_status` |
-| report | `agent.weekly_stats.build_weekly_stats`、`agent.weekly_report.WeeklyReportSummaryAgent.generate`（默认不调用）、`agent.data_tools.user_profile` |
+| report | `agent.weekly_stats.build_weekly_stats`、`agent.weekly_report.WeeklyReportSummaryAgent.generate`（默认不调用）、`agent.data_tools.user_profile`、`memory.store.MemoryStore.list`（只取已确认目标/禁忌，默认 5 条） |
 | memory | `memory.store.MemoryStore.list / active_for / stats / blocks_for`、`memory.retrieval.select_blocks`、`memory.extractor.extract / detect_revocations`、`guardrails.hard_constraints.load_hard_constraints` |
 
 Java 侧没有新增调用：读取仍经 `connectors.call`；写回仍只经
@@ -211,6 +211,19 @@ python agent/team/roles/personal/tests/verify_deletion.py
 - `context` 的冲突项依赖 `context.trust.to_dict()` 里的 `key` 字段，若该结构变更，
   需同步改 `adapters/context.py` 的 issues 文案（测试会先失败）。
 
+
+## 2026-12-01：记忆 P2 第二批边界（周报 / 饮食记录 / 文章链路）
+
+- **周报**：`report` 只把**已确认**的 `constraint`/`goal`（默认 `memory_limit=5`，
+  上限 10）作为提示词的「长期目标与禁忌」单独一节；`weekly_stats` 仍是唯一数据源，
+  覆盖规则（未记录日不是 0、`coverage<1` 不判达标）优先级高于记忆，且记忆读取失败
+  只标 `read_ok=false`、不阻断统计。
+- **饮食记录**：`intake` 解析阶段不读任何记忆（过敏/忌口不参与食物识别）；确认卡
+  通过协调器 `view.proposal.known_constraints` 展示已确认禁忌（`display_only`，
+  不阻断/不改写解析）；确认写入后只落 `memory_candidates`（`auto_write=false`），
+  `MEMORY_AUTO_WRITE` 也影响不到这条链。
+- **文章生成**：content 包明确不注入个人记忆/档案，`test_content_agents.py`
+  静态断言 11 个运行时文件 0 次 import `memory` / `services.subject_facts` 等模块。
 
 ## 2026-11-17：一餐服务口径修正（覆盖早期说明）
 

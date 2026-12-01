@@ -56,7 +56,15 @@ function sourceLabel(source?: string): string {
   if (source === 'manual') return '手动添加'
   if (source === 'chat' || source === 'chat_statement') return '对话原话'
   if (source === 'sim') return '演示数据'
+  if (source === 'weekly_report_edit') return '周报编辑'
+  if (source === 'advice_adopted') return '建议采纳'
+  if (source === 'diet_record') return '记录确认'
   return source
+}
+/** 任务来源缩写，避免长 run_id 撑破抽屉。 */
+function shortId(id?: string): string {
+  const s = String(id || '')
+  return s.length > 10 ? `${s.slice(0, 6)}…${s.slice(-4)}` : s
 }
 function startEdit(m: any) {
   editingId.value = m.id || m.memory_id
@@ -184,6 +192,11 @@ onMounted(load)
             <button @click="expire(m)">失效</button>
             <button @click="remove(m)">删除</button>
           </div>
+          <div v-if="m.origin_run_id" class="origin" :title="m.origin_run_id">
+            来自任务 {{ shortId(m.origin_run_id) }}
+            <span v-if="m.origin_conversation_id"> · 对话 {{ shortId(m.origin_conversation_id) }}</span>
+            <span v-if="m.origin_turn_seq != null"> · 第 {{ m.origin_turn_seq }} 轮</span>
+          </div>
           <div v-if="m.source_text" class="basis" :title="m.source_text">
             依据：{{ m.source_text }}
           </div>
@@ -259,6 +272,14 @@ onMounted(load)
 .basis {
   margin-top: 3px;
   font-size: 11px;
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.origin {
+  margin-top: 3px;
+  font-size: 10.5px;
   color: var(--text-3);
   overflow: hidden;
   text-overflow: ellipsis;

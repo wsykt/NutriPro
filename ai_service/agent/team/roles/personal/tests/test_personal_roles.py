@@ -216,6 +216,23 @@ def test_intake_unknown_food_is_blocked(connector):
     assert body["blocked"]
 
 
+def test_intake_parse_phase_never_reads_memory(connector, memory_store, monkeypatch):
+    """解析阶段不得注入记忆：记忆坏了也照样能识别"这餐吃了什么"。"""
+    from agent.team.roles.personal.adapters import intake
+
+    def must_not_read(*args, **kwargs):
+        raise AssertionError("解析阶段不得读取长期记忆")
+
+    monkeypatch.setattr(memory_store, "list", must_not_read)
+    monkeypatch.setattr(memory_store, "active_for", must_not_read)
+
+    out = intake.run({"message": "帮我记一下午餐吃了100克米饭"}, CTX)
+    body = out["output"]
+    assert body["intent"]["connector"] == "diet_add"
+    assert body["write_performed"] is False
+    assert any("解析阶段不读取长期记忆" in note for note in out["notes"])
+
+
 # ----------------------------------------------------------------- context
 
 def test_context_builds_envelope_and_manifest(connector, memory_store):
@@ -706,3 +723,188 @@ def test_deletion_leaves_original_chain_intact():
     )
     assert "DELETION_OK" in proc.stdout, proc.stdout
     assert "probe_sha256:" in proc.stdout, proc.stdout
+
+
+# ------------------------------------------------- 记忆 P2 第二批：周报边界
+
+def _fixed_weekly_reader(start, end):
+    """固定 7 天、每天一餐且四项营养完整的确定性数据源。"""
+    from datetime import timedelta
+
+    nutrients = ("calorie", "protein", "fat", "carb", "dietFiber",
+                 "calcium", "dha", "folicAcid")
+
+    def reader(tools, name, user_id, days, end_date):
+        if name == "diet_recent":
+            meals = [{
+                "meal_id": f"m-{i}", "eat_date": (start + timedelta(days=i)).isoformat(),
+                "meal_type": "午餐", "kcal": 500, "protein_g": 20,
+                "fat_g": 10, "carb_g": 60,
+                "coverage": {"items_total": 1, "items_known": 1,
+                             "nutrients": {key: {"known": 1, "missing": 0}
+                                           for key in nutrients}},
+            } for i in range(7)]
+            return {"since": start.isoformat(), "until": end.isoformat(),
+                    "meals": meals,
+                    "calculation": {"calc_version": "nutrition-v3",
+                                    "rules_version": "rules-v2"}}, None
+        if name == "exercise_recent":
+            return {"since": start.isoformat(), "until": end.isoformat(),
+                    "records": []}, None
+        return {"since": start.isoformat(), "until": end.isoformat(),
+                "series": []}, None
+
+    return reader
+
+
+def test_weekly_stats_regression_baseline_is_unchanged():
+    """统计口径回归对比：固定数据源 → 硬编码基线（记忆注入不得改变）。"""
+    from datetime import date
+
+    from agent.weekly_stats import build_weekly_stats
+
+    start, end = date(2026, 11, 15), date(2026, 11, 21)
+    stats = build_weekly_stats(1, tools=object(), end_date=end,
+                               source_reader=_fixed_weekly_reader(start, end))
+
+    coverage = stats["week_coverage"]
+    assert stats["data_quality"] == "complete"
+    assert stats["data_sufficient"] is True
+    assert coverage["recorded_days"] == coverage["window_days"] == 7
+    assert coverage["coverage_ratio"] == 1.0
+    assert coverage["scope"] == "full_window"
+    assert coverage["statement"] == (
+        "本周（2026-11-15 至 2026-11-21）7 天均有饮食记录，结论覆盖完整周期。")
+    assert {key: item["known_days"] for key, item in coverage["nutrients"].items()} == {
+        key: 7 for key in coverage["nutrients"]}
+    diet_week = stats["diet_week"]
+    assert diet_week["avg_per_recorded_day"]["calorie"] == 500.0
+    assert diet_week["avg_per_recorded_day"]["protein"] == 20.0
+    assert diet_week["avg_per_recorded_day"]["fat"] == 10.0
+    assert diet_week["avg_per_recorded_day"]["carb"] == 60.0
+    assert diet_week["totals_if_complete"]["calorie"] == 3500.0
+    assert diet_week["totals_if_complete"]["protein"] == 140.0
+    # 只有 meals 里带数值的营养素进入平均值；其余只有覆盖率、没有值。
+    assert diet_week["avg_basis_days"] == {
+        "calorie": 7, "protein": 7, "fat": 7, "carb": 7,
+        "dietFiber": 0, "calcium": 0, "dha": 0, "folicAcid": 0}
+    assert stats["calculation"]["calc_version"] == "nutrition-v3"
+
+
+def test_report_memory_summary_only_confirmed_and_limited(connector, memory_store):
+    from agent.team.roles.personal.adapters import report
+    from agent.weekly_stats import build_weekly_stats
+
+    memory_store.add(SUBJECT, "对花生过敏", "constraint")
+    memory_store.add(SUBJECT, "正在减脂", "goal")
+    memory_store.add(SUBJECT, "不吃香菜", "constraint", confirmation="pending")
+    retired = memory_store.add(SUBJECT, "爱吃甜食", "goal")
+    memory_store.retire(retired["id"])
+
+    out = report.run({"days": 7, "memory_limit": 2}, CTX)["output"]
+    summary = out["memory_summary"]
+
+    assert summary["read_ok"] is True
+    assert summary["confirmed_only"] is True
+    assert summary["limit"] == 2
+    assert summary["count"] == len(summary["items"]) == 2
+    assert [item["kind"] for item in summary["items"]] == ["constraint", "goal"]
+    contents = [item["content"] for item in summary["items"]]
+    assert contents == ["对花生过敏", "正在减脂"]
+    # 未确认与已退休记忆都不得进入摘要。
+    assert "不吃香菜" not in contents and "爱吃甜食" not in contents
+    # 统计口径不受记忆影响：与直接构建的结果完全一致。
+    direct = build_weekly_stats(SUBJECT, days=7)
+    assert out["weekly_stats"] == direct
+    assert out["coverage"] == direct["week_coverage"]
+    assert out["data_quality"] == direct["data_quality"]
+
+
+def test_report_survives_memory_read_failure(connector, memory_store, monkeypatch):
+    from agent.team.roles.personal.adapters import report
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("memory store unavailable")
+
+    monkeypatch.setattr(memory_store, "list", boom)
+    out = report.run({"days": 7}, CTX)["output"]
+
+    assert out["memory_summary"]["read_ok"] is False
+    assert out["memory_summary"]["items"] == []
+    assert out["memory_summary"]["error"].startswith("RuntimeError")
+    assert out["weekly_stats"]["period"]["window_days"] == 7
+    assert out["data_quality"] in ("partial", "complete", "no_records")
+
+
+def test_weekly_report_prompt_memory_section_never_overrides_coverage(monkeypatch):
+    from agent.weekly_report import WeeklyReportSummaryAgent
+
+    captured = {}
+
+    def fake_chat_json(messages, max_retries=2):
+        captured["messages"] = messages
+        return {"report_type": "weekly_health_report", "health_score": 80,
+                "summary": "本周记录完整。", "highlights": [], "tips": [],
+                "suggestions": []}
+
+    monkeypatch.setattr(WeeklyReportSummaryAgent, "chat_json",
+                        staticmethod(fake_chat_json))
+    monkeypatch.setattr(WeeklyReportSummaryAgent, "get_kb_context",
+                        staticmethod(lambda query, top_k=3: ""))
+
+    core = ("calorie", "protein", "fat", "carb")
+    complete = {
+        "period": {"since": "2026-11-15", "until": "2026-11-21",
+                   "window_days": 7},
+        "week_coverage": {
+            "window_days": 7, "recorded_days": 7, "scope": "full_window",
+            "statement": "本周 7 天均有饮食记录，结论覆盖完整周期。",
+            "nutrients": {key: {"coverage": 1} for key in core},
+        },
+        "diet_week": {"avg_per_recorded_day": {"calorie": 2000},
+                      "avg_basis_days": {"calorie": 7}},
+        "data_quality": "complete", "data_sufficient": True, "limitations": [],
+    }
+    memory = {"items": [
+        {"kind": "constraint", "content": "对花生过敏"},
+        {"kind": "goal", "content": "正在减脂"},
+    ]}
+
+    result = WeeklyReportSummaryAgent.generate(
+        {"crowd_type": "普通成人"}, complete, memory_summary=memory)
+    prompt = captured["messages"][1]["content"]
+
+    assert "【长期目标与禁忌】" in prompt
+    assert "对花生过敏" in prompt and "正在减脂" in prompt
+    assert "本节优先级低于覆盖规则" in prompt
+    assert "不得把未记录日当作 0" in prompt
+    assert result["coverage"]["statement"] == (
+        "本周 7 天均有饮食记录，结论覆盖完整周期。")
+
+    # 覆盖不完整：即使有记忆也不调用模型，不产生整周结论。
+    incomplete = dict(complete, week_coverage={
+        "window_days": 7, "recorded_days": 3,
+        "scope": "recorded_days_only",
+        "statement": "本周 7 天中仅 3 天有饮食记录。",
+        "nutrients": {key: {"coverage": 0.5} for key in core},
+    })
+    captured.clear()
+    monkeypatch.setattr(
+        WeeklyReportSummaryAgent, "chat_json",
+        staticmethod(lambda *a, **k: (_ for _ in ()).throw(
+            AssertionError("覆盖不足时不得调用模型"))))
+    deterministic = WeeklyReportSummaryAgent.generate(
+        {"crowd_type": "普通成人"}, incomplete, memory_summary=memory)
+    assert deterministic["coverage"]["statement"] == "本周 7 天中仅 3 天有饮食记录。"
+    assert deterministic["health_score"] is None
+    assert "messages" not in captured
+
+    # 无记忆时不出现该节（向后兼容）。
+    monkeypatch.setattr(WeeklyReportSummaryAgent, "chat_json",
+                        staticmethod(fake_chat_json))
+    captured.clear()
+    deterministic_memory_free = WeeklyReportSummaryAgent.generate(
+        {"crowd_type": "普通成人"}, complete, memory_summary=None)
+    prompt_without_memory = captured["messages"][1]["content"]
+    assert "【长期目标与禁忌】" not in prompt_without_memory
+    assert deterministic_memory_free["coverage"]["statement"]

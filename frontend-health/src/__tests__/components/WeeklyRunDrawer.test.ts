@@ -1,10 +1,17 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import WeeklyRunDrawer from '@/components/agent-office/WeeklyRunDrawer.vue'
-import { fetchWeeklyRun, recoverWeeklyRun, type WeeklyRunView } from '@/api/personalWeekly'
+import {
+  addWeeklyNote,
+  fetchWeeklyRun,
+  recoverWeeklyRun,
+  type WeeklyNoteResult,
+  type WeeklyRunView,
+} from '@/api/personalWeekly'
 import { bumpIdentityGeneration } from '@/utils/storage'
 
 vi.mock('@/api/personalWeekly', () => ({
+  addWeeklyNote: vi.fn(),
   fetchWeeklyRun: vi.fn(),
   recoverWeeklyRun: vi.fn(),
 }))
@@ -137,6 +144,54 @@ describe('WeeklyRunDrawer', () => {
       expect(wrapper.text()).toContain('代管授权已撤销')
       expect(wrapper.text()).not.toContain('确定性模板报告正文')
       expect(wrapper.text()).not.toContain('ward-run')
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
+  it('周报补充提交后展示待确认候选与来源 run_id', async () => {
+    vi.mocked(fetchWeeklyRun).mockResolvedValue(runView())
+    const noted: WeeklyNoteResult = {
+      run_id: 'weekly-run-1',
+      workflow_id: 'personal_weekly_report',
+      memory_candidates: { stored: 1, candidate_ids: ['cand-1'], refused: '' },
+    }
+    vi.mocked(addWeeklyNote).mockResolvedValue(noted)
+    const wrapper = mountDrawer({ runId: 'weekly-run-1' })
+    try {
+      await flushPromises()
+      const textarea = wrapper.find('textarea')
+      expect(textarea.exists()).toBe(true)
+      await textarea.setValue('最近改成晚上不吃主食')
+      const submit = wrapper.findAll('button').find(b => b.text() === '提交补充')
+      await submit!.trigger('click')
+      await flushPromises()
+
+      expect(addWeeklyNote).toHaveBeenCalledWith(
+        'weekly-run-1', '最近改成晚上不吃主食', null)
+      const text = wrapper.text()
+      expect(text).toContain('已生成 1 条待确认记忆候选')
+      expect(text).toContain('周报任务 weekly-run-1（周报编辑）')
+      expect(text).toContain('cand-1')
+      expect(wrapper.emitted('noted')?.[0]?.[0]).toEqual(noted)
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
+  it('未完成/需继续处理的周报不显示补充入口', async () => {
+    vi.mocked(fetchWeeklyRun).mockResolvedValue(runView({
+      status: 'needs_retry',
+      result: null,
+      steps: [
+        { step_id: 'diet_recent', status: 'failed', error_code: 'fetch_failed' },
+      ],
+    }))
+    const wrapper = mountDrawer({ runId: 'weekly-run-1' })
+    try {
+      await flushPromises()
+      expect(wrapper.find('textarea').exists()).toBe(false)
+      expect(wrapper.text()).not.toContain('提交补充')
     } finally {
       wrapper.unmount()
     }

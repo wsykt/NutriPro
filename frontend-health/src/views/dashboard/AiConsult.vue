@@ -531,7 +531,14 @@
                 <span class="mem-tag" :class="'k-' + c.kind">{{ memKindLabel(c.kind) }}</span>
                 <span class="mem-txt">
                   {{ c.content }}
-                  <i v-if="c.origin_turn_seq" class="mem-origin">来自 #{{ c.origin_turn_seq }}</i>
+                  <i v-if="c.origin_run_id" class="mem-origin" :title="c.origin_run_id">
+                    来自{{ memorySourceLabel(c.source) }} · 任务 {{ shortId(c.origin_run_id) }}
+                    <template v-if="c.origin_turn_seq"> · 第 {{ c.origin_turn_seq }} 轮</template>
+                  </i>
+                  <i v-else-if="c.origin_turn_seq" class="mem-origin">来自 #{{ c.origin_turn_seq }}</i>
+                  <i v-if="c.source_text" class="mem-basis" :title="c.source_text">
+                    依据：{{ c.source_text }}
+                  </i>
                 </span>
                 <button class="mem-mini primary" :disabled="pendingBusy === c.id" @click="confirmPending(c)">记住</button>
                 <button class="mem-mini" :disabled="pendingBusy === c.id" @click="startEditPending(c)">编辑</button>
@@ -543,7 +550,16 @@
           <template v-else-if="memItems.length">
             <div v-for="m in memItems" :key="m.id" class="mem-row">
               <span class="mem-tag" :class="'k-' + m.kind">{{ memKindLabel(m.kind) }}</span>
-              <span class="mem-txt">{{ m.content }}</span>
+              <span class="mem-txt">
+                {{ m.content }}
+                <i v-if="m.origin_run_id" class="mem-origin" :title="m.origin_run_id">
+                  来自{{ memorySourceLabel(m.source) }} · 任务 {{ shortId(m.origin_run_id) }}
+                </i>
+                <i v-else-if="m.origin_turn_seq" class="mem-origin">来自 #{{ m.origin_turn_seq }}</i>
+                <i v-if="m.source_text" class="mem-basis" :title="m.source_text">
+                  依据：{{ m.source_text }}
+                </i>
+              </span>
               <button class="mem-del" title="删除这条记忆" @click="retireMemory(m)">
                 <Trash2 :size="12" />
               </button>
@@ -631,7 +647,8 @@
     <WeeklyRunDrawer v-if="openWeeklyRunId" :run-id="openWeeklyRunId"
                      :relation-id="openWeeklyRelationId"
                      @close="openWeeklyRunId = ''"
-                     @updated="syncWeeklyCard" />
+                     @updated="syncWeeklyCard"
+                     @noted="onWeeklyNoted" />
   </div>
 </template>
 
@@ -648,7 +665,7 @@ import {
 import { newClientToken } from '@/utils/identityGuard'
 import { extractConfirmedMealId } from '@/utils/dietWrite'
 import { NUTRIENT_LABELS } from '@/utils/nutritionStatus'
-import { getCache, setCache, removeCache, getIdentityGeneration, onIdentityChange, resolveActAsUserId } from '@/utils/storage'
+import { getCache, setCache, removeCache, getIdentityGeneration, onIdentityChange, resolveActAsUserId, getCurrentUserId } from '@/utils/storage'
 import { useMealSnapshotRecovery, type MealSnapshot } from '@/composables/useMealSnapshotRecovery'
 import { startDietRun, attachDietMeal } from '@/api/personalDiet'
 import DietRunDrawer from '@/components/agent-office/DietRunDrawer.vue'
@@ -1018,32 +1035,54 @@ const memKindLabel = (kind: string) => ({
   goal: '目标', health: '健康',
 }[kind] || '记忆')
 
+/** 候选来源：与 ai_service 的 source 机器码一一对应，未知来源原样展示。 */
+const memorySourceLabel = (source?: string) => ({
+  weekly_report_edit: '周报编辑',
+  advice_adopted: '建议采纳',
+  diet_record: '记录确认',
+  chat: '对话原话',
+  chat_statement: '对话原话',
+  manual: '手动添加',
+}[String(source || '')] || '任务')
+
+/** 任务编号缩写：候选卡片只需看出"来自哪次任务"。 */
+const shortId = (id?: string) => {
+  const text = String(id || '')
+  return text.length > 10 ? `${text.slice(0, 6)}…${text.slice(-4)}` : text
+}
+
+// 记忆面板按登录态归属：请求发出时记下身份代际，回来时身份已变就丢弃，
+// 避免切账号瞬间旧账号的候选/记忆覆盖新账号（来源信息跟着错）。
 const loadPending = async () => {
+  const generation = getIdentityGeneration()
   pendingLoading.value = true
   try {
     const res: any = await api.ai.memoryCandidates('pending')
+    if (generation !== getIdentityGeneration()) return
     const payload = res?.data?.data ?? res?.data ?? res ?? {}
     pendingItems.value = Array.isArray(payload.candidates) ? payload.candidates : []
   } catch {
-    pendingItems.value = []  // 候选区是旁路，失败不打扰聊天
+    if (generation === getIdentityGeneration()) pendingItems.value = []
   } finally {
-    pendingLoading.value = false
+    if (generation === getIdentityGeneration()) pendingLoading.value = false
   }
 }
 
 const loadMemories = async () => {
+  const generation = getIdentityGeneration()
   memLoading.value = true
   try {
     const [res] = await Promise.all([
       api.ai.memoryList({ status: 'active' }),
       loadPending(),
     ])
+    if (generation !== getIdentityGeneration()) return
     const payload = res?.data?.data ?? res?.data ?? res ?? {}
     memItems.value = Array.isArray(payload.memories) ? payload.memories : []
   } catch {
-    memItems.value = []  // 记忆面板是旁路，失败不打扰聊天
+    if (generation === getIdentityGeneration()) memItems.value = []
   } finally {
-    memLoading.value = false
+    if (generation === getIdentityGeneration()) memLoading.value = false
   }
 }
 
@@ -1051,9 +1090,11 @@ const loadMemories = async () => {
 const confirmPending = async (c: any, content?: string) => {
   const id = c.id
   if (!id || pendingBusy.value) return
+  const generation = getIdentityGeneration()
   pendingBusy.value = id
   try {
     await api.ai.memoryCandidateConfirm(id, content ? { content } : undefined)
+    if (generation !== getIdentityGeneration()) return
     pendingItems.value = pendingItems.value.filter(x => x.id !== id)
     pendingEditId.value = ''
     pendingEditText.value = ''
@@ -1069,9 +1110,11 @@ const confirmPending = async (c: any, content?: string) => {
 const rejectPending = async (c: any) => {
   const id = c.id
   if (!id || pendingBusy.value) return
+  const generation = getIdentityGeneration()
   pendingBusy.value = id
   try {
     await api.ai.memoryCandidateReject(id, '用户忽略')
+    if (generation !== getIdentityGeneration()) return
     pendingItems.value = pendingItems.value.filter(x => x.id !== id)
   } catch {
     await loadPending()
@@ -1389,6 +1432,15 @@ const stopMealIdentityWatch = onIdentityChange(() => {
   // 切身份：周报抽屉立刻关闭，旧任务的 run_id 不留在界面上
   openWeeklyRunId.value = ''
   openWeeklyRelationId.value = null
+  // 记忆候选/记忆事实都按登录态归属：先清空旧账号的展示，再按新身份重拉
+  memItems.value = []
+  pendingItems.value = []
+  pendingBusy.value = ''
+  pendingEditId.value = ''
+  pendingEditText.value = ''
+  if (getCurrentUserId() != null) {
+    void loadMemories()
+  }
 })
 onScopeDispose(stopMealIdentityWatch)
 
@@ -1515,6 +1567,14 @@ function syncWeeklyCard(view: WeeklyRunView): void {
   if (card?.weeklyRun) {
     card.weeklyRun.view = view
   }
+}
+
+/**
+ * 周报补充说明已生成待确认候选：立刻从服务端重拉候选列表，
+ * 让右侧「AI 记住的我」出现带 run_id / source 的条目，而不是只停在抽屉文案。
+ */
+async function onWeeklyNoted(): Promise<void> {
+  await loadPending()
 }
 
 /** 沿用原 run_id 继续处理：不新建任务，只补失败/未执行的步骤。 */
@@ -2698,6 +2758,10 @@ onMounted(async () => {
 .mem-row.pending { flex-wrap: wrap; }
 .mem-origin {
   margin-left: 4px; font-style: normal; font-size: 9px; color: #A89575;
+}
+.mem-basis {
+  display: block; margin-top: 2px; font-style: normal; font-size: 9px;
+  color: #A89575; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .mem-mini {
   flex: none; font-size: 9px; padding: 2px 6px; border-radius: 5px;

@@ -31,7 +31,8 @@ def _write_memory(*, user_id: str, content: str, kind: str, source: str,
                   source_text: str, expires_at: str = "",
                   confidence: float = 0.8,
                   origin_conversation_id: str = "", origin_turn_seq=None,
-                  origin_run_id: str = "", origin_trace_id: str = ""):
+                  origin_run_id: str = "", origin_trace_id: str = "",
+                  origin_actor_id=None):
     """唯一写入入口：手动添加与候选确认共用（去重 / 冲突取代 / 审计语义一致）。"""
     return _store.memory_store.add(
         user_id=user_id, content=content, kind=kind, source=source,
@@ -39,7 +40,7 @@ def _write_memory(*, user_id: str, content: str, kind: str, source: str,
         confidence=confidence,
         origin_conversation_id=origin_conversation_id,
         origin_turn_seq=origin_turn_seq, origin_run_id=origin_run_id,
-        origin_trace_id=origin_trace_id)
+        origin_trace_id=origin_trace_id, origin_actor_id=origin_actor_id)
 
 
 @router.get("/api/v1/memory/stats")
@@ -47,6 +48,20 @@ async def memory_stats(user_id: str = ""):
     """记忆统计（total / active / by_kind）。user_id 可省略=全局。"""
     return success_response(
         data=_store.memory_store.stats(user_id.strip() or None))
+
+
+@router.get("/api/v1/memory/audit")
+async def list_memory_audit(user_id: str = "", memory_id: str = "",
+                            run_id: str = "", limit: int = 100):
+    """审计历史：可按 memory_id 或 run_id 过滤，回答"哪次任务改了什么记忆"。"""
+    uid = user_id.strip()
+    if not uid:
+        return error_response(message="user_id 必填", code=400,
+                              detail="MISSING_USER_ID")
+    items = _store.memory_store.list_audit(
+        uid, memory_id=memory_id.strip(), run_id=run_id.strip(),
+        limit=max(1, min(int(limit or 100), 500)))
+    return success_response(data={"count": len(items), "audit": items})
 
 
 @router.get("/api/v1/memory/candidates")
@@ -65,12 +80,32 @@ async def list_candidates(user_id: str = "", status: str = "pending",
     return success_response(data={"count": len(items), "candidates": items})
 
 
+# 候选确认/拒绝失败码 → 用户可读消息（机器码随 detail 原样返回）。
+_CANDIDATE_ERRORS = {
+    "CANDIDATE_NOT_FOUND": ("候选不存在", 404),
+    "CANDIDATE_ALREADY_REJECTED": ("候选已被拒绝，不能确认", 409),
+    "CANDIDATE_ALREADY_CONFIRMED": ("候选已确认，不能再拒绝", 409),
+    "CANDIDATE_CONFLICT": ("候选状态已变更，请刷新后重试", 409),
+    "CANDIDATE_STATE_CONFLICT": ("候选状态非法", 409),
+    "INVALID_CANDIDATE_FIELDS": ("content 与 kind 必填且 kind 合法", 400),
+    "DUPLICATE_OR_INVALID": ("未写入（重复或 kind 非法）", 409),
+    "MEMORY_WRITE_FAILED": ("记忆写入失败，已整笔回滚，请稍后重试", 500),
+}
+
+
+def _candidate_error(code: str):
+    message, status_code = _CANDIDATE_ERRORS.get(code, ("候选处理失败", 409))
+    return error_response(message=message, code=status_code, detail=code)
+
+
 @router.post("/api/v1/memory/candidates/{candidate_id}/confirm")
 async def confirm_candidate(candidate_id: str, data: dict = Body(default={})):
-    """确认候选：按 ``POST /api/v1/memory`` 的写入语义落成一条已确认记忆。
+    """确认候选：候选状态、记忆事实、审计在**同一个 SQLite 事务**内提交。
 
     - ``content``/``kind`` 可选：用于前端「编辑后记住」；
     - 重复确认幂等：返回首次确认生成的同一条记忆；
+    - 并发确认/拒绝只有一方成功，另一方得到 409；
+    - 任一步失败（含审计写不进去）整笔回滚，不会出现"记忆生效、候选仍待确认"；
     - 跨账号与不存在同构返回 404（不泄漏候选是否存在）。
     """
     user_id = str(data.get("user_id", "")).strip()
@@ -82,48 +117,34 @@ async def confirm_candidate(candidate_id: str, data: dict = Body(default={})):
     if not cand:
         return error_response(message="候选不存在", code=404,
                               detail="CANDIDATE_NOT_FOUND")
-    if cand.get("status") == _store.CANDIDATE_CONFIRMED:
-        rec = store.get(str(cand.get("resolved_memory_id") or ""))
-        return success_response(data={
-            "candidate": cand, "memory": rec, "idempotent": True})
-    if cand.get("status") == _store.CANDIDATE_REJECTED:
-        return error_response(message="候选已被拒绝，不能确认", code=409,
-                              detail="CANDIDATE_ALREADY_REJECTED")
+    # P3：待确认的任务候选在写入前复查。取消、明确冲突、任务归档才拒绝；
+    # 仅"有更新任务"不再阻断用户主动确认已存在的候选。已确认的候选不复查
+    # （幂等返回既有记忆）。
+    if cand.get("status") == _store.CANDIDATE_PENDING:
+        from memory.task_feedback import candidate_write_block_reason
+        blocked = candidate_write_block_reason(cand)
+        if blocked:
+            return error_response(
+                message="任务已取消、归档或与更新任务冲突，候选不能写入记忆",
+                code=409, detail=blocked)
 
-    content = str(data.get("content") or cand.get("content") or "").strip()
-    kind = str(data.get("kind") or cand.get("kind") or "").strip()
-    if not content or kind not in _store.KINDS:
-        return error_response(message="content 与 kind 必填且 kind 合法",
-                              code=400, detail="INVALID_CANDIDATE_FIELDS")
-    rec = _write_memory(
-        user_id=user_id, content=content, kind=kind,
-        source=str(cand.get("source") or "candidate_confirm"),
-        source_text=str(cand.get("source_text") or content),
-        expires_at="",
-        confidence=float(cand.get("confidence") or 0.8),
-        origin_conversation_id=str(cand.get("origin_conversation_id") or ""),
-        origin_turn_seq=cand.get("origin_turn_seq"),
-        origin_run_id=str(cand.get("origin_run_id") or ""),
-        origin_trace_id=str(cand.get("origin_trace_id") or ""))
-    if not rec:
-        # 已有同内容记忆（含历史 pending 行）：确认它并复用，保证确认幂等
-        rec = store.find(user_id, kind, content)
-        if rec and rec.get("confirmation") != _store.CONFIRM_CONFIRMED:
-            rec = store.confirm(rec["id"], user_id=user_id,
-                                reason="候选确认（复用已有记录）")
-        if not rec:
-            return error_response(message="未写入（重复或 kind 非法）",
-                                  code=409, detail="DUPLICATE_OR_INVALID")
-    cand = store.resolve_candidate(
-        candidate_id, user_id, _store.CANDIDATE_CONFIRMED,
-        memory_id=str(rec["id"]), reason="用户确认")
-    return success_response(data={
-        "candidate": cand, "memory": rec, "idempotent": False})
+    try:
+        result = store.confirm_candidate(
+            candidate_id, user_id,
+            content=str(data.get("content") or ""),
+            kind=str(data.get("kind") or ""),
+            reason="用户确认")
+    except _store.CandidateResolveError as e:
+        return _candidate_error(e.code)
+    return success_response(data=result)
 
 
 @router.post("/api/v1/memory/candidates/{candidate_id}/reject")
 async def reject_candidate(candidate_id: str, data: dict = Body(default={})):
-    """拒绝候选：只改候选状态并留审计，不产生任何记忆事实。"""
+    """拒绝候选：只改候选状态并留审计，不产生任何记忆事实。
+
+    与确认共用原子状态判断：并发确认与拒绝只有一方成功。重复拒绝幂等。
+    """
     user_id = str(data.get("user_id", "")).strip()
     if not user_id:
         return error_response(message="user_id 必填", code=400,
@@ -138,10 +159,24 @@ async def reject_candidate(candidate_id: str, data: dict = Body(default={})):
                               detail="CANDIDATE_ALREADY_CONFIRMED")
     if cand.get("status") == _store.CANDIDATE_REJECTED:
         return success_response(data={"candidate": cand, "idempotent": True})
-    cand = store.resolve_candidate(
+
+    resolved = store.resolve_candidate(
         candidate_id, user_id, _store.CANDIDATE_REJECTED,
         reason=str(data.get("reason") or "用户忽略"))
-    return success_response(data={"candidate": cand, "idempotent": False})
+    if not resolved:
+        # CAS 失败：并发的确认先落库，或本状态已被处理 —— 重新读取给准确结果。
+        cur = store.get_candidate(candidate_id, user_id)
+        if not cur:
+            return error_response(message="候选不存在", code=404,
+                                  detail="CANDIDATE_NOT_FOUND")
+        if cur.get("status") == _store.CANDIDATE_CONFIRMED:
+            return error_response(message="候选已确认，不能再拒绝", code=409,
+                                  detail="CANDIDATE_ALREADY_CONFIRMED")
+        if cur.get("status") == _store.CANDIDATE_REJECTED:
+            return success_response(data={"candidate": cur, "idempotent": True})
+        return error_response(message="候选状态已变更，请刷新后重试",
+                              code=409, detail="CANDIDATE_CONFLICT")
+    return success_response(data={"candidate": resolved, "idempotent": False})
 
 
 @router.get("/api/v1/memory")

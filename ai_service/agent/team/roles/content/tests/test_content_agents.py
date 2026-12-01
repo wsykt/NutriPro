@@ -250,3 +250,47 @@ def test_chain_treats_skipped_step_as_failure():
     assert _blocked_reason({"status": "blocked", "state": "skipped"}) == "blocked"
     assert _blocked_reason({"status": "completed", "state": "completed"}) == ""
     assert _blocked_reason(None) == ""
+
+
+# ------------------------------------------------- 记忆 P2 第二批：文章链路边界
+
+CONTENT_PACKAGE = AI_SERVICE / "agent" / "team" / "roles" / "content"
+# 个人数据模块：文章生成链路一旦 import 它们，就可能把个人记忆带进公开正文。
+FORBIDDEN_MODULES = ("memory", "services.subject_facts",
+                     "conversation.memory_extract", "context.user_context",
+                     "context.trust")
+
+
+def _content_runtime_files():
+    for path in sorted(CONTENT_PACKAGE.rglob("*.py")):
+        parts = set(path.parts)
+        if "__pycache__" in parts or "tests" in parts:
+            continue
+        yield path
+
+
+def test_content_chain_never_imports_personal_memory():
+    """文章链路不得 import 任何个人记忆/档案模块（静态断言）。"""
+    import ast
+
+    violations = []
+    for path in _content_runtime_files():
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                names = [alias.name for alias in node.names]
+            elif isinstance(node, ast.ImportFrom):
+                names = [node.module or ""]
+            else:
+                continue
+            for name in names:
+                if not name:
+                    continue
+                if any(name == module or name.startswith(module + ".")
+                       for module in FORBIDDEN_MODULES):
+                    violations.append(f"{path.name}: import {name}")
+        text = path.read_text(encoding="utf-8")
+        if "injection_block(" in text or "user_profile(" in text:
+            violations.append(f"{path.name}: 出现个人数据注入调用")
+
+    assert violations == [], "文章链路不得注入个人数据：" + "；".join(violations)

@@ -83,6 +83,10 @@ _DIET_WORDS = ("吃", "喝", "早餐", "午餐", "晚餐", "加餐", "夜宵", "
 # 回放同一条任务而不是再建一条（客户端双击、自动化重试都会命中）。
 _DUPLICATE_WINDOW_SEC = 300
 
+# 确认卡"已知禁忌"提示：只读已确认记忆，限条数；仅展示，不参与解析/写入。
+KNOWN_CONSTRAINT_LIMIT = 5
+MEMORY_CANDIDATE_SOURCE = "diet_record"
+
 
 class PersonalDietError(RuntimeError):
     """带稳定错误码的业务拒绝（路由层直接映射状态码）。"""
@@ -127,6 +131,17 @@ def _default_snapshot_reader(subject_id: int, actor_id: int,
     return data
 
 
+def _default_constraint_reader(subject_id: int) -> List[Dict[str, Any]]:
+    """确认卡"已知禁忌"：只读已确认的 constraint 记忆（不参与解析）。"""
+
+    from memory import store as _store
+
+    return _store.memory_store.list(
+        subject_id, kind=_store.KIND_CONSTRAINT, status=_store.STATUS_ACTIVE,
+        limit=KNOWN_CONSTRAINT_LIMIT, strict=True,
+        confirmation=_store.CONFIRM_CONFIRMED)
+
+
 _DISPATCHER_LOCK = threading.Lock()
 _DISPATCHER: Any = None
 
@@ -151,6 +166,8 @@ class PersonalDietCoordinator:
         specs: Optional[Dict[str, Any]] = None,
         dispatcher_factory: Optional[Callable[[], Any]] = None,
         snapshot_reader: Optional[Callable[[int, int, int], Dict[str, Any]]] = None,
+        constraint_reader: Optional[Callable[[int], List[Dict[str, Any]]]] = None,
+        gateway: Any = None,
     ) -> None:
         self.store = store or WorkflowRunStore()
         self.catalog = catalog or WorkflowCatalog.from_env()
@@ -158,6 +175,9 @@ class PersonalDietCoordinator:
         self.specs = specs if specs is not None else load_personal_specs()
         self.dispatcher_factory = dispatcher_factory or _default_dispatcher_factory
         self.snapshot_reader = snapshot_reader or _default_snapshot_reader
+        self.constraint_reader = constraint_reader or _default_constraint_reader
+        # 代管场景的关系复查网关；None 时由 task_feedback 按生产配置解析。
+        self.gateway = gateway
 
     # ---------------- 对外：发起 ----------------
 
@@ -216,7 +236,8 @@ class PersonalDietCoordinator:
 
     def confirm_meal(self, *, run_id: str, actor_id: int, subject_id: int,
                      meal_id: int,
-                     items: Optional[List[Dict[str, Any]]] = None
+                     items: Optional[List[Dict[str, Any]]] = None,
+                     conversation_id: str = "", turn_seq: Any = None
                      ) -> Dict[str, Any]:
         """用户已在既有确认卡保存成功后调用：只读快照 + 跑营养角色。
 
@@ -250,11 +271,18 @@ class PersonalDietCoordinator:
                              replayed=True)
 
         confirmed_items = self._confirmed_items(items)
+        # 写入已由确认卡走 Java 完成；这里只把用户原话里的长期信息落成
+        # **pending 候选**，绝不自动写 memories（MEMORY_AUTO_WRITE 也不影响）。
+        memory_candidates = self._generate_memory_candidates(
+            run["run_id"], int(run["actor_id"]), int(run["subject_id"]),
+            self._message_of(run), conversation_id=conversation_id,
+            turn_seq=turn_seq)
         self.store.update_run(
             run_id, status=ST_RUNNING, display_state=DS_SAVING,
             stage=STEP_NUTRITION,
             summary_json=json.dumps(
                 {**summary, "meal_id": int(meal_id), "missing": [],
+                 "memory_candidates": memory_candidates,
                  **({"confirmed_items": confirmed_items}
                     if confirmed_items else {})},
                 ensure_ascii=False))
@@ -359,6 +387,9 @@ class PersonalDietCoordinator:
 
         summary = loads(run.get("summary_json")) or {}
         meal_id = summary.get("meal_id")
+        if meal_id is not None and not summary.get("memory_candidates"):
+            # 旧 run/中断 run：保存已完成但候选还没落，恢复时补齐（仍只落候选）。
+            summary = self._ensure_memory_candidates(run, summary)
         step = self.store.get_step(run_id, 0, STEP_NUTRITION)
         nutrition_ok = bool(step and step.get("output_json")
                             and step.get("status") in ("completed", "partial"))
@@ -720,6 +751,13 @@ class PersonalDietCoordinator:
         nutrition = next((s for s in steps if s["step_id"] == STEP_NUTRITION), None)
         intake_output = loads((intake or {}).get("output_json")) or {}
 
+        proposal = summary.get("proposal") or self._proposal_projection(intake_output)
+        known = self._known_constraints(run["subject_id"]) \
+            if run.get("status") == ST_WAITING_USER else None
+        if proposal and known is not None:
+            # 确认卡专用的「已知禁忌」提示：只展示，不参与解析与写入。
+            proposal = {**proposal, "known_constraints": known}
+
         return {
             "run_id": run["run_id"],
             "workflow_id": run["workflow_id"],
@@ -739,8 +777,9 @@ class PersonalDietCoordinator:
             or self._coordinator_block(run["status"]),
             "steps": [self._step_projection(s) for s in steps],
             "agent_states": self._agent_states(intake, nutrition, run["status"]),
-            "proposal": summary.get("proposal")
-            or self._proposal_projection(intake_output),
+            "proposal": proposal,
+            "known_constraints": known,
+            "memory_candidates": summary.get("memory_candidates"),
             "pending": summary.get("missing") or [],
             "blockers": summary.get("blockers") or [],
             "meal": result.get("meal") or (
@@ -927,6 +966,82 @@ class PersonalDietCoordinator:
         }
 
     # ---------------- 内部：基础 ----------------
+
+    def _known_constraints(self, subject_id: Any) -> Dict[str, Any]:
+        """确认卡的「已知禁忌」提示（只读已确认记忆，限条数）。
+
+        只做展示：解析阶段从不读记忆，这里也不改写任何 items / pending。
+        """
+        try:
+            rows = self.constraint_reader(int(subject_id)) or []
+            read_ok, error = True, ""
+        except Exception as exc:  # noqa: BLE001 - 提示读不到不能挡住确认流程
+            rows, read_ok = [], False
+            error = f"{type(exc).__name__}: {str(exc)[:120]}"
+        items = [
+            {"id": row.get("id"), "content": row.get("content")}
+            for row in rows[:KNOWN_CONSTRAINT_LIMIT]
+            if isinstance(row, dict) and row.get("content")
+        ]
+        return {
+            "items": items,
+            "count": len(items),
+            "source": "memory_confirmed",
+            "read_ok": read_ok,
+            "error": error,
+            "display_only": True,
+            "note": "仅作确认卡提示：记录实际已吃食物，不据此阻断或改写解析结果",
+        }
+
+    def _generate_memory_candidates(self, run_id: str, actor_id: int,
+                                    subject_id: int, message: str, *,
+                                    conversation_id: str = "",
+                                    turn_seq: Any = None) -> Dict[str, Any]:
+        """写入完成后只落**候选**：不写 memories，也不受自动写入开关影响。
+
+        P3：统一走 ``memory.task_feedback``，由它校验身份、run 归属与状态
+        （取消/失败/迟到一律不产候选），候选归属 ``subject_id``。
+        """
+        result: Dict[str, Any] = {
+            "proposed": 0, "stored": 0, "auto_write": False, "error": "",
+        }
+        text = str(message or "").strip()
+        if not text:
+            return result
+        try:
+            from memory.task_feedback import offer_task_candidates
+
+            feedback = offer_task_candidates(
+                actor_id=actor_id, subject_id=subject_id, run_id=run_id,
+                text=text, source=MEMORY_CANDIDATE_SOURCE,
+                conversation_id=conversation_id, turn_seq=turn_seq,
+                store=self.store, gateway=self.gateway)
+            result["proposed"] = feedback.offered
+            result["stored"] = feedback.stored
+            if feedback.refused and feedback.refused != "NO_EXPLICIT_STATEMENTS":
+                result["error"] = feedback.refused
+        except Exception as exc:  # noqa: BLE001 - 候选失败不打断营养读取
+            result["error"] = f"{type(exc).__name__}: {str(exc)[:120]}"
+        return result
+
+    def _ensure_memory_candidates(self, run: Dict[str, Any],
+                                  summary: Dict[str, Any]) -> Dict[str, Any]:
+        """恢复路径补齐候选（已有候选则不重复抽取）。"""
+        record = self._generate_memory_candidates(
+            run["run_id"], int(run["actor_id"]), int(run["subject_id"]),
+            self._message_of(run))
+        updated = {**summary, "memory_candidates": record}
+        self.store.update_run(run["run_id"], summary_json=json.dumps(
+            updated, ensure_ascii=False))
+        return updated
+
+    @staticmethod
+    def _message_of(run: Dict[str, Any]) -> str:
+        plan = loads(run.get("plan_json")) or {}
+        for step in plan.get("steps") or []:
+            if step.get("step_id") == STEP_INTAKE:
+                return str((step.get("inputs") or {}).get("message") or "")
+        return ""
 
     @staticmethod
     def _handoff(run_id: str, step_id: str, attempt: int, actor_id: int,

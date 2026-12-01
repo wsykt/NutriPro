@@ -33,6 +33,10 @@ final class WeeklyRunHttpSupport {
             Arrays.asList("step_id", "status", "error_code");
     private static final List<String> RESULT_FIELDS =
             Arrays.asList("report", "coverage", "data_quality");
+    private static final List<String> NOTE_FIELDS =
+            Arrays.asList("text", "conversation_id", "turn_seq");
+    private static final List<String> NOTE_RESULT_FIELDS =
+            Arrays.asList("offered", "stored", "candidate_ids", "refused", "auto_write");
 
     private WeeklyRunHttpSupport() {
     }
@@ -93,6 +97,62 @@ final class WeeklyRunHttpSupport {
         return payload;
     }
 
+    /**
+     * 周报补充说明只接受 text / conversation_id / turn_seq；与 AI 侧
+     * {@code WeeklyNoteRequest} 的边界一致，避免把 actor/subject 夹带进任务。
+     */
+    static Map<String, Object> notePayload(Map<String, Object> body) {
+        for (String key : body.keySet()) {
+            if (!NOTE_FIELDS.contains(key)) {
+                throw new WeeklyRequestException("WEEKLY_NOTE_INVALID",
+                        "不支持的字段：" + key);
+            }
+        }
+        Object rawText = body.get("text");
+        if (!(rawText instanceof String)) {
+            throw new WeeklyRequestException("WEEKLY_NOTE_INVALID",
+                    "text 必填且必须是字符串");
+        }
+        String text = ((String) rawText).trim();
+        if (text.isEmpty() || text.length() > 500) {
+            throw new WeeklyRequestException("WEEKLY_NOTE_INVALID",
+                    "text 需为 1-500 个字符");
+        }
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("text", text);
+
+        Object conversationId = body.get("conversation_id");
+        if (conversationId != null) {
+            if (!(conversationId instanceof String)) {
+                throw new WeeklyRequestException("WEEKLY_NOTE_INVALID",
+                        "conversation_id 必须是字符串");
+            }
+            String cid = ((String) conversationId).trim();
+            if (cid.length() > 64) {
+                throw new WeeklyRequestException("WEEKLY_NOTE_INVALID",
+                        "conversation_id 最长 64 个字符");
+            }
+            if (!cid.isEmpty()) {
+                payload.put("conversation_id", cid);
+            }
+        }
+
+        Object turnSeq = body.get("turn_seq");
+        if (turnSeq != null) {
+            if (!(turnSeq instanceof Number)) {
+                throw new WeeklyRequestException("WEEKLY_NOTE_INVALID",
+                        "turn_seq 必须是非负整数");
+            }
+            long seq = ((Number) turnSeq).longValue();
+            if (seq < 0 || seq > Integer.MAX_VALUE) {
+                throw new WeeklyRequestException("WEEKLY_NOTE_INVALID",
+                        "turn_seq 必须是非负整数");
+            }
+            payload.put("turn_seq", (int) seq);
+        }
+        return payload;
+    }
+
     static boolean containsActor(Map<String, Object> body) {
         return body.containsKey("actor_id") || body.containsKey("actorId")
                 || body.containsKey("subject_id") || body.containsKey("subjectId");
@@ -118,6 +178,36 @@ final class WeeklyRunHttpSupport {
             }
             if (data instanceof Map) {
                 return ResponseEntity.ok(ApiResponse.success(project((Map<?, ?>) data)));
+            }
+            return upstreamFormatError();
+        }
+        return mapError(status, body);
+    }
+
+    /**
+     * 周报补充说明的响应投影：只透出 run_id / workflow_id 与候选回执，
+     * 让前端能展示"哪次任务、产生了几条待确认候选"。
+     */
+    static ResponseEntity<ApiResponse<Object>> mapNote(TeamTaskClient.UpstreamResponse upstream) {
+        int status = upstream.getStatus();
+        Map<String, Object> body = upstream.getBody();
+        if (hiddenRun(status, body)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(ApiResponse.error(HttpStatus.NOT_FOUND.value(),
+                            "RUN_NOT_FOUND", "周报任务不存在或无权访问"));
+        }
+        if (status >= 200 && status < 300) {
+            Object data = body.get("data");
+            if (data == null) {
+                return ResponseEntity.ok(ApiResponse.success(null));
+            }
+            if (data instanceof Map) {
+                Map<?, ?> source = (Map<?, ?>) data;
+                Map<String, Object> projected = pick(source, RUN_FIELDS);
+                Object candidates = source.get("memory_candidates");
+                projected.put("memory_candidates", candidates instanceof Map
+                        ? pick(candidates, NOTE_RESULT_FIELDS) : null);
+                return ResponseEntity.ok(ApiResponse.success(projected));
             }
             return upstreamFormatError();
         }

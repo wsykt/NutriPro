@@ -66,12 +66,14 @@ import {
   type DietStepContextView,
 } from '@/api/personalDiet'
 import {
+  adoptAdviceRun,
   cancelAdviceRun,
   fetchAdviceRun,
   fetchAdviceStepContext,
   fetchLatestAdviceRun,
   recoverAdviceRun,
   startAdviceRun,
+  type AdviceAdoptResult,
   type AdviceRunView,
   type AdviceStepContextView,
 } from '@/api/personalAdvice'
@@ -365,6 +367,9 @@ const adviceContextLoading = shallowRef(false)
 const adviceMessage = shallowRef('')
 const adviceGoal = shallowRef('')
 const adviceSubmitting = shallowRef(false)
+const adviceNote = shallowRef('')
+const adviceAdopting = shallowRef(false)
+const adviceAdoptResult = shallowRef<AdviceAdoptResult | null>(null)
 let adviceSeq = 0
 let adviceContextSeq = 0
 
@@ -399,6 +404,9 @@ function resetAdvice(): void {
   adviceBusy.value = ''
   adviceNotice.value = ''
   adviceSubmitting.value = false
+  adviceNote.value = ''
+  adviceAdopting.value = false
+  adviceAdoptResult.value = null
   resetAdviceContext()
 }
 function resetAdviceContext(): void {
@@ -542,6 +550,7 @@ async function submitAdvice(): Promise<void> {
     }
     adviceRun.value = next
     adviceTargetRunId.value = next.run_id
+    adviceAdoptResult.value = null
     adviceNotice.value = '候选已生成；它还不是你的饮食记录，也不会替换你已选的食物'
     await router.replace({
       path: '/dashboard/agent-office',
@@ -602,6 +611,55 @@ watch([mode, () => adviceRun.value?.run_id || '', selectedAdviceStepId], ([nextM
   }
   void loadAdviceContext(runId, stepId)
 })
+
+/**
+ * 采纳建议时补充的长期偏好：只提交用户原话，服务端落 pending 候选。
+ * 不写正式记忆、不写餐次；确认仍在 AI 咨询的记忆面板完成。
+ */
+async function adoptAdvice(): Promise<void> {
+  const current = adviceRun.value
+  if (!current || adviceAdopting.value) {
+    return
+  }
+  const text = adviceNote.value.trim()
+  if (!text) {
+    adviceNotice.value = '未填写补充内容：本次只查看建议，不会生成记忆候选'
+    return
+  }
+  if (!['succeeded', 'partial'].includes(String(current.status))) {
+    adviceNotice.value = '建议尚未生成候选，不能采纳'
+    return
+  }
+  const epoch = getCurrentUserId()
+  adviceAdopting.value = true
+  adviceError.value = null
+  adviceNotice.value = ''
+  adviceAdoptResult.value = null
+  try {
+    const result = await adoptAdviceRun(current.run_id, { text })
+    if (getCurrentUserId() !== epoch) {
+      return
+    }
+    adviceAdoptResult.value = result
+    const ids = result.memory_candidates?.candidate_ids || []
+    const stored = result.memory_candidates?.stored ?? 0
+    adviceNotice.value = stored > 0
+      ? `已生成 ${stored} 条待确认候选（${ids.join('、')}）；到 AI 咨询右侧「AI 记住的我」确认后才成为记忆`
+      : `没有新增候选（同一建议重复采纳不重复生成）；已有候选：${ids.join('、') || '无'}`
+    if (stored > 0) {
+      adviceNote.value = ''
+    }
+  } catch (error) {
+    if (getCurrentUserId() !== epoch) {
+      return
+    }
+    adviceError.value = toWorkflowError(error)
+  } finally {
+    if (getCurrentUserId() === epoch) {
+      adviceAdopting.value = false
+    }
+  }
+}
 
 const storageKey = computed(() => `agent-office:last-run-id:${getCurrentUserId() ?? 'anonymous'}`)
 
@@ -1207,6 +1265,14 @@ async function submitClaimDecision(claim: ClaimReviewItemView, decision: 'adopt'
           </template>
           <!-- 候选与安全始终可核对；有冲突也保留候选，不自动替换 -->
           <div v-if="adviceRun" class="advice-results">
+            <div v-if="['succeeded', 'partial'].includes(String(adviceRun.status))" class="claim-card advice-adopt">
+              <p class="claim-text">采纳这条建议时，补充一条长期偏好</p>
+              <div class="advice-adopt-row">
+                <input v-model="adviceNote" class="advice-note-input" placeholder="例如：我以后不吃香菜（只记你明确说的话）" />
+                <button type="button" class="advice-adopt-btn" :disabled="adviceAdopting" @click="adoptAdvice">{{ adviceAdopting ? '提交中' : '采纳并提交补充' }}</button>
+              </div>
+              <small>只生成待确认候选，不写正式记忆、不写餐次；到 AI 咨询右侧「AI 记住的我」确认后才生效。</small>
+            </div>
             <div v-if="!adviceCandidates.length" class="real-notice"><b>服务端未返回候选</b><p>没有候选时不生成替代内容，也不声称已给出方案。</p></div>
             <div v-for="group in adviceCandidates" :key="group.meal" class="candidate-group">
               <p class="claim-text">{{ group.meal }}</p>
@@ -1324,6 +1390,12 @@ async function submitClaimDecision(claim: ClaimReviewItemView, decision: 'adopt'
 .advice-form-row button:disabled{opacity:.45;cursor:default}
 .advice-form small{font-size:8px;color:#9aa9a0;line-height:1.7}
 .advice-results{margin-top:4px;padding-top:4px;border-top:1px dashed #e6ecdf}
+.advice-adopt{margin-bottom:10px;border-color:#d9e7dc;background:#fbfff9}
+.advice-adopt-row{display:flex;gap:7px;margin:6px 0}
+.advice-adopt-row input{flex:1;min-width:0;border:1px solid #dfe8dd;background:#fffefa;border-radius:6px;padding:7px 9px;font-size:9px;color:#55695a;outline:none}
+.advice-adopt-row input:focus{border-color:#9cbdc2}
+.advice-adopt-btn{border:1px solid #cbe2e6;background:#eaf5f7;color:#3f7d87;border-radius:6px;padding:7px 12px;font-size:9px;cursor:pointer;white-space:nowrap}
+.advice-adopt-btn:disabled{opacity:.45;cursor:default}
 .candidate-group{margin-top:12px}
 .candidate-group>.claim-text{font-weight:600;color:#4f7d80}
 .candidate-group .claim-card{background:#f8fbfa;border-color:#e0eae6}

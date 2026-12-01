@@ -1,9 +1,10 @@
 import { instance } from './index'
 
 /**
- * 个人饮食建议（第二阶段）只读候选接口。
+ * 个人饮食建议（第二阶段）候选与采纳回流接口。
  *
- * 与 `personalDiet.ts` 分开：建议链没有保存、没有采纳、没有写入端点。
+ * 与 `personalDiet.ts` 分开：建议链没有保存餐次、没有写记忆事实的端点；
+ * 采纳只把用户明确补充的长期偏好落成 pending 候选。
  * 字段名与服务端投影一一对应；页面只展示服务端结论，不自行推断"安全"。
  */
 
@@ -221,6 +222,23 @@ export interface AdviceRunView {
   recovery?: { reused?: string[]; rerun?: string[]; note?: string }
 }
 
+export interface AdviceAdoptResult {
+  run_id: string
+  workflow_id?: string
+  subject_id?: number
+  adopted?: boolean
+  /** 同一建议/同一内容重复采纳：没有新增候选 */
+  idempotent?: boolean
+  source?: string
+  memory_candidates?: {
+    offered?: number
+    stored?: number
+    candidate_ids?: string[]
+    refused?: string
+    auto_write?: boolean
+  }
+}
+
 function runPath(runId: string): string {
   return `/ai/team/personal/advice/runs/${encodeURIComponent(runId)}`
 }
@@ -261,6 +279,19 @@ export function fetchAdviceStepContext(
 /** 取消协调任务；建议链没有写库，取消不会撤销任何记录。 */
 export function cancelAdviceRun(runId: string): Promise<AdviceRunView> {
   return instance.post<AdviceRunView, AdviceRunView>(`${runPath(runId)}/cancel`)
+}
+
+/**
+ * 采纳建议时补充一条长期偏好：服务端只落 pending 记忆候选，
+ * 不写记忆事实、不写餐次；需用户在记忆面板确认后才生效。
+ */
+export function adoptAdviceRun(
+  runId: string,
+  payload: { text: string; conversation_id?: string; turn_seq?: number },
+): Promise<AdviceAdoptResult> {
+  return instance.post<AdviceAdoptResult, AdviceAdoptResult>(
+    `${runPath(runId)}/adopt`, payload,
+  )
 }
 
 /** 恢复：复用已持久化的有效产物，只重跑缺失步骤。 */

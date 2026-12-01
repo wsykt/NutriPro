@@ -69,6 +69,21 @@ export interface WeeklyStartPayload {
   end_date?: string
 }
 
+/** 周报补充说明只落记忆候选；候选仍需用户在记忆面板确认。 */
+export interface WeeklyMemoryCandidates {
+  offered?: number
+  stored?: number
+  candidate_ids?: string[]
+  refused?: string
+  auto_write?: boolean
+}
+
+export interface WeeklyNoteResult {
+  run_id?: string
+  workflow_id?: string
+  memory_candidates?: WeeklyMemoryCandidates | null
+}
+
 /** 请求体只允许 timezone / end_date；actor/subject 一律由服务端授权提供。 */
 function body(payload: WeeklyStartPayload): Record<string, unknown> {
   const out: Record<string, unknown> = {}
@@ -107,5 +122,20 @@ export function recoverWeeklyRun(
   return instance.post<WeeklyRunView, WeeklyRunView>(
     `${base(relationId)}/${encodeURIComponent(runId)}/recover`,
     {},
+  )
+}
+
+/**
+ * 周报补充说明：只把明确陈述落成 pending 记忆候选，不直接写记忆事实。
+ * 返回的 candidate_ids 用于前端提示"已进入待确认"，确认仍走记忆候选接口。
+ */
+export function addWeeklyNote(
+  runId: string,
+  text: string,
+  relationId?: number | null,
+): Promise<WeeklyNoteResult> {
+  return instance.post<WeeklyNoteResult, WeeklyNoteResult>(
+    `${base(relationId)}/${encodeURIComponent(runId)}/notes`,
+    { text },
   )
 }

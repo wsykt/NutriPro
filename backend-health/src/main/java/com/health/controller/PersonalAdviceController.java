@@ -26,8 +26,11 @@ import java.util.Map;
  * 个人饮食建议入口（2026-11-22，第二阶段）。
  *
  * <p>链路：知衡 → 按需读档案 → 膳计出候选 → 服务端安全规则 → 用户查看候选。
- * 本控制器**没有采纳/写入端点**：候选不会自动保存成餐次，也不会替换用户
+ * 本控制器**没有餐次写入端点**：候选不会自动保存成餐次，也不会替换用户
  * 已选食物；用户采纳后仍走既有的饮食记录接口。</p>
+ *
+ * <p>采纳端点只把用户明确补充的长期偏好落成 pending 记忆候选，不写记忆事实；
+ * 候选需用户在记忆面板确认后才生效。</p>
  *
  * <p>安全判定由 ai_service 的服务端规则完成；这里只做登录态、错误码映射与
  * 白名单投影。不存在与越权的 run 一律 404 {@code RUN_NOT_FOUND}，不泄露
@@ -56,6 +59,13 @@ public class PersonalAdviceController {
     private static final List<String> CONTEXT_FIELDS = Arrays.asList(
             "run_id", "step_id", "role_id", "status", "state", "attempt",
             "task_id", "missing", "error_code", "message");
+
+    private static final List<String> ADOPT_FIELDS = Arrays.asList(
+            "run_id", "workflow_id", "subject_id", "adopted", "idempotent",
+            "source");
+
+    private static final List<String> MEMORY_CANDIDATE_FIELDS = Arrays.asList(
+            "offered", "stored", "candidate_ids", "refused", "auto_write");
 
     private final TeamWorkflowClient teamWorkflowClient;
 
@@ -136,7 +146,46 @@ public class PersonalAdviceController {
                 teamWorkflowClient.adviceStepContext(actorId, actorId, runId, stepId));
     }
 
-    // ---------------- 取消 / 恢复（无采纳/写入端点） ----------------
+    // ---------------- 采纳（只落记忆候选） / 取消 / 恢复 ----------------
+
+    @PostMapping("/runs/{runId}/adopt")
+    public ResponseEntity<ApiResponse<Object>> adopt(
+            @PathVariable("runId") String runId,
+            @RequestBody(required = false) Map<String, Object> body,
+            Authentication authentication) {
+        User user = AuthUtil.currentUser(authentication);
+        if (user == null || user.getUserId() == null) {
+            return AuthUtil.unauthorized();
+        }
+        if (body == null) {
+            return badRequest("ADVICE_ADOPT_INVALID", "请求体必须是 JSON 对象");
+        }
+        if (containsActor(body)) {
+            return badRequest(ErrorCode.ACTOR_IN_REQUEST_BODY,
+                    "actor/subject 由登录态提供，请求体不得指定");
+        }
+        Object text = body.get("text");
+        if (!(text instanceof String) || ((String) text).trim().isEmpty()) {
+            return badRequest("ADOPT_TEXT_REQUIRED", "text 不能为空");
+        }
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("text", ((String) text).trim());
+        Object conversationId = body.get("conversation_id");
+        if (conversationId instanceof String
+                && !((String) conversationId).trim().isEmpty()) {
+            payload.put("conversation_id", ((String) conversationId).trim());
+        }
+        Object turnSeq = body.get("turn_seq");
+        if (turnSeq != null) {
+            Long parsed = asNonNegativeInt(turnSeq);
+            if (parsed == null) {
+                return badRequest("TURN_SEQ_INVALID", "turn_seq 必须是非负整数");
+            }
+            payload.put("turn_seq", parsed);
+        }
+        int actorId = user.getUserId();
+        return mapAdopt(teamWorkflowClient.adoptAdviceRun(actorId, actorId, runId, payload));
+    }
 
     @PostMapping("/runs/{runId}/cancel")
     public ResponseEntity<ApiResponse<Object>> cancel(
@@ -205,6 +254,26 @@ public class PersonalAdviceController {
         return mapError(status, body);
     }
 
+    private ResponseEntity<ApiResponse<Object>> mapAdopt(
+            TeamTaskClient.UpstreamResponse upstream) {
+        int status = upstream.getStatus();
+        Map<String, Object> body = upstream.getBody();
+        if (hiddenRun(status, body)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(ApiResponse.error(HttpStatus.NOT_FOUND.value(),
+                            "RUN_NOT_FOUND", "建议任务不存在或无权访问"));
+        }
+        if (status >= 200 && status < 300) {
+            Object data = body.get("data");
+            if (data instanceof Map) {
+                return ResponseEntity.ok(
+                        ApiResponse.success(projectAdopt((Map<?, ?>) data)));
+            }
+            return upstreamFormatError();
+        }
+        return mapError(status, body);
+    }
+
     /**
      * 不存在的 run 与越权的 run 对页面必须完全一致：
      * 403 + RUN_FORBIDDEN 也返回 404，避免泄露“存在但无权”。
@@ -257,6 +326,16 @@ public class PersonalAdviceController {
         return projected;
     }
 
+    private static Map<String, Object> projectAdopt(Map<?, ?> source) {
+        Map<String, Object> projected = pick(source, ADOPT_FIELDS);
+        Object candidates = source.get("memory_candidates");
+        if (candidates instanceof Map) {
+            Map<String, Object> summary = pick(candidates, MEMORY_CANDIDATE_FIELDS);
+            projected.put("memory_candidates", summary);
+        }
+        return projected;
+    }
+
     private static List<Map<String, Object>> projectList(Object raw, List<String> fields) {
         List<Map<String, Object>> rows = new ArrayList<>();
         if (!(raw instanceof List)) {
@@ -297,5 +376,17 @@ public class PersonalAdviceController {
 
     private static String asText(Object value) {
         return value == null ? "" : String.valueOf(value).trim();
+    }
+
+    /** JSON 数字转非负整数；小数、负数、布尔与非数字一律视为非法。 */
+    private static Long asNonNegativeInt(Object value) {
+        if (value instanceof Boolean || !(value instanceof Number)) {
+            return null;
+        }
+        double raw = ((Number) value).doubleValue();
+        if (raw < 0 || raw != Math.rint(raw) || raw > Integer.MAX_VALUE) {
+            return null;
+        }
+        return (long) raw;
     }
 }

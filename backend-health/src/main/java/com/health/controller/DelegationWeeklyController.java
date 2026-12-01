@@ -101,4 +101,38 @@ public class DelegationWeeklyController {
         return WeeklyRunHttpSupport.map(teamWorkflowClient.recoverWeeklyRun(
                 user.getUserId(), grant.getWardId(), runId));
     }
+
+    /**
+     * 代管人补充周报说明：只在被监护人主体下落记忆候选，仍需本人确认。
+     * 这是写入主体候选的操作，按 WRITE 判定授权，不沿用只读的 READ。
+     */
+    @PostMapping("/{relationId}/weekly/runs/{runId}/notes")
+    public ResponseEntity<ApiResponse<Object>> note(
+            @PathVariable("relationId") Integer relationId,
+            @PathVariable("runId") String runId,
+            @RequestBody(required = false) Map<String, Object> body,
+            Authentication authentication) {
+        User user = AuthUtil.currentUser(authentication);
+        if (user == null || user.getUserId() == null) {
+            return AuthUtil.unauthorized();
+        }
+        DelegationGrant grant = delegationService.requireGrant(
+                user.getUserId(), relationId, AccessAction.WRITE);
+        if (body == null) {
+            return WeeklyRunHttpSupport.badRequest(
+                    "WEEKLY_NOTE_INVALID", "请求体必须是 JSON 对象");
+        }
+        if (WeeklyRunHttpSupport.containsActor(body)) {
+            return WeeklyRunHttpSupport.badRequest(ErrorCode.ACTOR_IN_REQUEST_BODY,
+                    "actor/subject 由服务端授权提供，请求体不得指定");
+        }
+        Map<String, Object> payload;
+        try {
+            payload = WeeklyRunHttpSupport.notePayload(body);
+        } catch (WeeklyRunHttpSupport.WeeklyRequestException e) {
+            return WeeklyRunHttpSupport.badRequest(e.getCode(), e.getMessage());
+        }
+        return WeeklyRunHttpSupport.mapNote(teamWorkflowClient.addWeeklyNote(
+                user.getUserId(), grant.getWardId(), runId, payload));
+    }
 }

@@ -12,9 +12,10 @@
   "tools": [
     {"tool_id": "build_weekly_stats", "target": "agent.weekly_stats.build_weekly_stats", "mode": "read"},
     {"tool_id": "weekly_report_generate", "target": "agent.weekly_report.WeeklyReportSummaryAgent.generate", "mode": "read"},
-    {"tool_id": "user_profile", "target": "agent.data_tools.user_profile", "mode": "read"}
+    {"tool_id": "user_profile", "target": "agent.data_tools.user_profile", "mode": "read"},
+    {"tool_id": "confirmed_memories", "target": "memory.store.MemoryStore.list", "mode": "read"}
   ],
-  "inputs": {"required": [], "optional": ["days", "allow_model"]},
-  "outputs": ["weekly_stats", "coverage", "data_quality", "report", "missing"],
+  "inputs": {"required": [], "optional": ["days", "allow_model", "memory_limit"]},
+  "outputs": ["weekly_stats", "coverage", "data_quality", "memory_summary", "report", "missing"],
   "system_prompt": "你是周报分析专员。覆盖不足时只陈述数据事实与缺口，不下整周结论、不给健康分。"
 }

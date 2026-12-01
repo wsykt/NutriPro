@@ -34,9 +34,21 @@ class WeeklyRunNotFound(LookupError):
     pass
 
 
+class WeeklyRunConflict(RuntimeError):
+    """周报任务状态不允许该操作（已取消/未完成/已过期）。"""
+
+    def __init__(self, code: str, message: str, *, status_code: int = 409) -> None:
+        super().__init__(message)
+        self.code = code
+        self.message = message
+        self.status_code = status_code
+
+
 class PersonalWeeklyRuns:
-    def __init__(self, store: WorkflowRunStore):
+    def __init__(self, store: WorkflowRunStore, gateway=None):
         self.store = store
+        # 代管场景的关系复查网关；None 时由 task_feedback 按生产配置解析。
+        self.gateway = gateway
 
     def submit(self, actor_id: int, subject_id: int, timezone: str, end_date: date | None):
         try:
@@ -76,6 +88,38 @@ class PersonalWeeklyRuns:
 
     def recover(self, run_id: str, actor_id: int, subject_id: int):
         return self._advance(self._owned(run_id, actor_id, subject_id))
+
+    def add_note(self, run_id: str, actor_id: int, subject_id: int, text: str,
+                 conversation_id: str = "", turn_seq=None):
+        """周报编辑后的明确陈述 → 记忆候选（不写记忆事实）。
+
+        只允许对已成功/部分完成的 run 补充说明；已取消、失败或已被更新的
+        周报任务取代（迟到）时拒绝，避免旧任务继续产生候选。
+        """
+        run = self._owned(run_id, actor_id, subject_id)
+        if run.get("status") == "cancelled":
+            raise WeeklyRunConflict("RUN_CANCELLED", "任务已取消，不能再补充说明")
+        if run.get("status") not in ("succeeded", "partial"):
+            raise WeeklyRunConflict("RUN_NOT_READY",
+                                    "周报尚未完成，暂不能补充说明")
+
+        from memory.task_feedback import (
+            SOURCE_WEEKLY_EDIT, TaskFeedbackError, offer_task_candidates,
+        )
+        try:
+            feedback = offer_task_candidates(
+                actor_id=actor_id, subject_id=subject_id, run_id=run_id,
+                text=text, source=SOURCE_WEEKLY_EDIT,
+                conversation_id=conversation_id, turn_seq=turn_seq,
+                store=self.store, gateway=self.gateway, strict=True)
+        except TaskFeedbackError as exc:
+            raise WeeklyRunConflict(exc.code, exc.message,
+                                    status_code=exc.status_code) from exc
+        return {
+            "run_id": run_id,
+            "workflow_id": WORKFLOW_ID,
+            "memory_candidates": feedback.as_dict(),
+        }
 
     def _owned(self, run_id, actor_id, subject_id):
         run = self.store.get(run_id)

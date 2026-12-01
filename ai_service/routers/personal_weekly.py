@@ -7,7 +7,9 @@ import logging
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, ConfigDict, Field
 
-from agent.team.personal_weekly import PersonalWeeklyRuns, WeeklyPeriodError, WeeklyRunNotFound
+from agent.team.personal_weekly import (
+    PersonalWeeklyRuns, WeeklyPeriodError, WeeklyRunConflict, WeeklyRunNotFound,
+)
 from agent.team.workflow_run_store import RunStoreError, WorkflowRunStore
 from config.settings import settings
 from routers.personal_advice import _auth, _run_sync
@@ -24,6 +26,14 @@ class WeeklyRequest(BaseModel):
     end_date: date | None = None
 
 
+class WeeklyNoteRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    text: str = Field(min_length=1, max_length=500)
+    conversation_id: str | None = Field(default=None, max_length=64)
+    turn_seq: int | None = Field(default=None, ge=0)
+
+
 @lru_cache(maxsize=1)
 def get_weekly_runs() -> PersonalWeeklyRuns:
     return PersonalWeeklyRuns(WorkflowRunStore())
@@ -38,6 +48,8 @@ async def _execute(request, operation, **kwargs):
                                subject_id=assertion["subject_id"], **kwargs)
     except WeeklyPeriodError as exc:
         return error_response(str(exc), 400, "WEEKLY_PERIOD_INVALID")
+    except WeeklyRunConflict as exc:
+        return error_response(exc.message, exc.status_code, exc.code)
     except WeeklyRunNotFound as exc:
         return error_response(str(exc), 404, "RUN_NOT_FOUND")
     except RunStoreError as exc:
@@ -64,3 +76,13 @@ async def read(request: Request, run_id: str, service=Depends(get_weekly_runs)):
 @router.post("/{run_id}/recover")
 async def recover(request: Request, run_id: str, service=Depends(get_weekly_runs)):
     return await _execute(request, service.recover, run_id=run_id)
+
+
+@router.post("/{run_id}/notes")
+async def add_note(request: Request, run_id: str, body: WeeklyNoteRequest,
+                   service=Depends(get_weekly_runs)):
+    """周报编辑后的明确陈述只落记忆候选（需用户在记忆抽屉再确认）。"""
+    return await _execute(request, service.add_note, run_id=run_id,
+                          text=body.text,
+                          conversation_id=body.conversation_id or "",
+                          turn_seq=body.turn_seq)

@@ -87,4 +87,36 @@ public class PersonalWeeklyController {
         return WeeklyRunHttpSupport.map(
                 teamWorkflowClient.recoverWeeklyRun(actorId, actorId, runId));
     }
+
+    /**
+     * 周报补充说明：用户对已完成周报的明确陈述只落记忆候选，
+     * 仍需用户在记忆面板确认后才成为记忆事实。
+     */
+    @PostMapping("/runs/{runId}/notes")
+    public ResponseEntity<ApiResponse<Object>> note(
+            @PathVariable("runId") String runId,
+            @RequestBody(required = false) Map<String, Object> body,
+            Authentication authentication) {
+        User user = AuthUtil.currentUser(authentication);
+        if (user == null || user.getUserId() == null) {
+            return AuthUtil.unauthorized();
+        }
+        if (body == null) {
+            return WeeklyRunHttpSupport.badRequest(
+                    "WEEKLY_NOTE_INVALID", "请求体必须是 JSON 对象");
+        }
+        if (WeeklyRunHttpSupport.containsActor(body)) {
+            return WeeklyRunHttpSupport.badRequest(ErrorCode.ACTOR_IN_REQUEST_BODY,
+                    "actor/subject 由登录态提供，请求体不得指定");
+        }
+        Map<String, Object> payload;
+        try {
+            payload = WeeklyRunHttpSupport.notePayload(body);
+        } catch (WeeklyRunHttpSupport.WeeklyRequestException e) {
+            return WeeklyRunHttpSupport.badRequest(e.getCode(), e.getMessage());
+        }
+        int actorId = user.getUserId();
+        return WeeklyRunHttpSupport.mapNote(
+                teamWorkflowClient.addWeeklyNote(actorId, actorId, runId, payload));
+    }
 }

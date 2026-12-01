@@ -206,6 +206,12 @@ async def attach_saved_meal(run_id: str, request: Request,
     items = body.get("items")
     if items is not None and not isinstance(items, list):
         return _invalid("items 必须是数组", "ITEMS_INVALID")
+    conversation_id = str(body.get("conversation_id") or "").strip()
+    turn_seq = body.get("turn_seq")
+    if turn_seq is not None and (isinstance(turn_seq, bool)
+                                 or not isinstance(turn_seq, int)
+                                 or turn_seq < 0):
+        return _invalid("turn_seq 必须是非负整数", "TURN_SEQ_INVALID")
     try:
         view = await _run_sync(
             coordinator.confirm_meal, run_id=run_id,
@@ -213,6 +219,8 @@ async def attach_saved_meal(run_id: str, request: Request,
             subject_id=int(assertion["subject_id"]),
             meal_id=int(meal_id),
             items=items,
+            conversation_id=conversation_id,
+            turn_seq=turn_seq,
         )
     except Exception as exc:  # noqa: BLE001
         return _rejected(exc)

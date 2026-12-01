@@ -146,7 +146,8 @@ def _nutrition_output(status: str = "complete") -> dict:
     }
 
 
-def _build(tmp_path, *, outputs=None, failures=None, reader=None):
+def _build(tmp_path, *, outputs=None, failures=None, reader=None,
+           constraint_reader=None):
     store = WorkflowRunStore(db_path=str(tmp_path / "runs.db"))
     dispatcher = FakeDispatcher(outputs=outputs, failures=failures)
     coordinator = PersonalDietCoordinator(
@@ -154,6 +155,8 @@ def _build(tmp_path, *, outputs=None, failures=None, reader=None):
         catalog=WorkflowCatalog.isolated([PERSONAL_DIET_WORKFLOW_ID]),
         dispatcher_factory=lambda: dispatcher,
         snapshot_reader=reader or (lambda subject, actor, meal: _snapshot(meal)),
+        # 旧用例不连记忆库：显式注入空读，避免读到开发机上的真实数据。
+        constraint_reader=constraint_reader or (lambda subject: []),
     )
     return coordinator, dispatcher, store
 
@@ -522,3 +525,106 @@ def test_quantity_review_exposes_estimate_basis_and_variants(tmp_path):
     assert pending and pending[0]["amount_text"] == "2个"
     assert pending[0]["weight_basis"] == "按 1个≈50g 折算"
     assert pending[0]["variants"][0]["food_name"] == "鸡蛋(全,煮)"
+
+
+# ---------------- 15. 记忆 P2 第二批：解析不注入 / 卡片提示 / 只落候选 ----------------
+
+def test_parse_step_payload_contains_no_memory(tmp_path):
+    """解析步骤输入只认原文与用法：没有记忆/事实注入字段。"""
+    coordinator, dispatcher, _ = _build(
+        tmp_path, outputs={"intake": _proposal()})
+    coordinator.submit(message="早餐吃了一碗米饭", actor_id=ACTOR,
+                       subject_id=SUBJECT)
+
+    step_inputs = dispatcher.calls[0]["payload"]["steps"][0]["inputs"]
+    assert set(step_inputs) == {"message", "usage", "preview_validate"}
+    assert not any("memory" in str(key).lower() or "facts" in str(key).lower()
+                   for key in step_inputs)
+
+
+def test_confirmation_card_shows_known_constraints_only(tmp_path):
+    rows = [
+        {"id": "m1", "kind": "constraint", "content": "对花生过敏"},
+        {"id": "m2", "kind": "constraint", "content": "不吃香菜"},
+    ]
+    coordinator, _, _ = _build(
+        tmp_path, outputs={"intake": _proposal(), "nutrition": _nutrition_output()},
+        constraint_reader=lambda subject: rows)
+
+    view = coordinator.submit(message="早餐吃了一碗米饭", actor_id=ACTOR,
+                              subject_id=SUBJECT)
+    known = view["proposal"]["known_constraints"]
+    assert known["count"] == 2
+    assert known["source"] == "memory_confirmed"
+    assert known["display_only"] is True
+    assert [item["content"] for item in known["items"]] == ["对花生过敏", "不吃香菜"]
+    # 只是提示：解析结果与待确认项不因记忆发生改写。
+    assert view["proposal"]["items"][0]["food_name"] == "米饭"
+    assert any(item["kind"] == "confirmation" for item in view["pending"])
+
+    done = coordinator.confirm_meal(run_id=view["run_id"], actor_id=ACTOR,
+                                    subject_id=SUBJECT, meal_id=321)
+    assert done["known_constraints"] is None
+    assert "known_constraints" not in (done["proposal"] or {})
+
+
+def test_default_constraint_reader_uses_confirmed_memory_only(tmp_path, monkeypatch):
+    from memory import store as mstore
+    from memory.store import KIND_CONSTRAINT, MemoryStore
+
+    mem = MemoryStore(db_path=str(tmp_path / "memories.db"))
+    mem.add(SUBJECT, "对花生过敏", KIND_CONSTRAINT)
+    mem.add(SUBJECT, "不吃香菜", KIND_CONSTRAINT, confirmation="pending")
+    monkeypatch.setattr(mstore, "memory_store", mem)
+
+    dispatcher = FakeDispatcher(outputs={"intake": _proposal()})
+    coordinator = PersonalDietCoordinator(
+        store=WorkflowRunStore(db_path=str(tmp_path / "runs.db")),
+        catalog=WorkflowCatalog.isolated([PERSONAL_DIET_WORKFLOW_ID]),
+        dispatcher_factory=lambda: dispatcher,
+        snapshot_reader=lambda s, a, m: _snapshot(m),
+    )
+    view = coordinator.submit(message="早餐一碗米饭", actor_id=ACTOR,
+                              subject_id=SUBJECT)
+
+    known = view["known_constraints"]
+    assert known["read_ok"] is True
+    assert known["count"] == 1
+    assert known["items"][0]["content"] == "对花生过敏"
+
+
+def test_confirmed_write_only_creates_memory_candidates(tmp_path, monkeypatch):
+    """写入完成后只落 pending 候选：不写 memories、不自动确认。"""
+    from memory import store as mstore
+    from memory.store import MemoryStore
+
+    mem = MemoryStore(db_path=str(tmp_path / "memories.db"))
+    monkeypatch.setattr(mstore, "memory_store", mem)
+
+    coordinator, _, _ = _build(
+        tmp_path, outputs={"intake": _proposal(), "nutrition": _nutrition_output()})
+    message = "我最近在减脂，早餐吃了一碗米饭"
+    view = coordinator.submit(message=message, actor_id=ACTOR,
+                              subject_id=SUBJECT)
+
+    # 解析阶段未写任何记忆/候选。
+    assert mem.list_candidates(SUBJECT) == []
+    assert mem.list(SUBJECT, limit=100) == []
+
+    done = coordinator.confirm_meal(run_id=view["run_id"], actor_id=ACTOR,
+                                    subject_id=SUBJECT, meal_id=321)
+
+    assert done["memory_candidates"] == {
+        "proposed": 1, "stored": 1, "auto_write": False, "error": ""}
+    candidates = mem.list_candidates(SUBJECT)
+    assert [item["content"] for item in candidates] == ["正在减脂"]
+    assert candidates[0]["kind"] == "goal"
+    assert candidates[0]["status"] == "pending"
+    # 没有自动写库：memories 仍为空。
+    assert mem.list(SUBJECT, limit=100) == []
+
+    # 同一餐重复确认是回放，不会重复抽取候选。
+    again = coordinator.confirm_meal(run_id=view["run_id"], actor_id=ACTOR,
+                                     subject_id=SUBJECT, meal_id=321)
+    assert again["replayed"] is True
+    assert len(mem.list_candidates(SUBJECT)) == 1

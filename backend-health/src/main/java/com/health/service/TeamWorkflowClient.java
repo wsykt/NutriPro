@@ -393,6 +393,18 @@ public class TeamWorkflowClient {
                 actorId, subjectId, new LinkedHashMap<>());
     }
 
+    /** 采纳建议后的明确补充：只落 pending 记忆候选，不写记忆事实、不写餐次。 */
+    public TeamTaskClient.UpstreamResponse adoptAdviceRun(int actorId, int subjectId,
+                                                          String runId,
+                                                          Map<String, Object> payload) {
+        if (runId == null || !RUN_ID_PATTERN.matcher(runId).matches()) {
+            return invalid("run_id 不合法");
+        }
+        return post(restClientConfig.getAiBaseUrl()
+                        + "/team/personal/advice/runs/" + runId + "/adopt",
+                actorId, subjectId, payload);
+    }
+
     // ---------------- 个人独立周报（2026-11-29） ----------------
 
     /** 发起一次带冻结区间的周报 run；subject 由调用方（本人或 relationId）决定。 */
@@ -420,6 +432,18 @@ public class TeamWorkflowClient {
         return post(restClientConfig.getAiBaseUrl()
                         + "/team/personal/weekly/runs/" + runId + "/recover",
                 actorId, subjectId, new LinkedHashMap<>());
+    }
+
+    /** 周报补充说明：只把用户明确陈述转成记忆候选，不直接写记忆事实。 */
+    public TeamTaskClient.UpstreamResponse addWeeklyNote(int actorId, int subjectId,
+                                                         String runId,
+                                                         Map<String, Object> payload) {
+        if (runId == null || !RUN_ID_PATTERN.matcher(runId).matches()) {
+            return invalid("run_id 不合法");
+        }
+        return post(restClientConfig.getAiBaseUrl()
+                        + "/team/personal/weekly/runs/" + runId + "/notes",
+                actorId, subjectId, payload);
     }
 
     private TeamTaskClient.UpstreamResponse post(URI uri, int actorId, int subjectId,

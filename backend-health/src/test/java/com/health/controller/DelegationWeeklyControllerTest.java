@@ -267,6 +267,47 @@ class DelegationWeeklyControllerTest {
         verifyNoInteractions(client);
     }
 
+    @Test
+    @DisplayName("补充说明：按 WRITE 判定，候选落到 wardId 且回执只投影候选字段")
+    void noteUsesWriteGrantAndWardSubject() throws Exception {
+        DelegationGrant grant = grantWithScope(2, "READ,WRITE");
+        when(delegationService.requireGrant(1, 10, AccessAction.WRITE)).thenReturn(grant);
+        Map<String, Object> candidates = new LinkedHashMap<>();
+        candidates.put("stored", 1);
+        candidates.put("candidate_ids", Arrays.asList("c1"));
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("run_id", "run-w1");
+        data.put("workflow_id", "personal_weekly_report");
+        data.put("memory_candidates", candidates);
+        when(client.addWeeklyNote(eq(1), eq(2), eq("run-w1"), any())).thenReturn(ok(data));
+
+        mvc.perform(post("/api/delegation/10/weekly/runs/run-w1/notes")
+                        .principal(auth)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"text\":\"最近胃口不好\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.run_id").value("run-w1"))
+                .andExpect(jsonPath("$.data.memory_candidates.stored").value(1));
+
+        verify(client).addWeeklyNote(eq(1), eq(2), eq("run-w1"), any());
+    }
+
+    @Test
+    @DisplayName("补充说明：只读授权或撤权都在调 ai_service 之前拒绝")
+    void noteRequiresWriteScope() throws Exception {
+        when(delegationService.requireGrant(1, 10, AccessAction.WRITE))
+                .thenThrow(DelegationDeniedException.from(AccessDenialReason.ACTION_NOT_IN_SCOPE));
+
+        mvc.perform(post("/api/delegation/10/weekly/runs/run-w1/notes")
+                        .principal(auth)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"text\":\"最近胃口不好\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.errorCode").value("ACTION_NOT_IN_SCOPE"));
+
+        verifyNoInteractions(client);
+    }
+
     /**
      * 用真实 {@link DelegationService}（只把关系仓库换成内存行）搭入口，
      * 让撤销/过期/越界走生产判定代码，而不是在控制器测试里伪造拒绝结果。
@@ -314,12 +355,16 @@ class DelegationWeeklyControllerTest {
     }
 
     private static DelegationGrant grant(int wardId) {
+        return grantWithScope(wardId, "READ");
+    }
+
+    private static DelegationGrant grantWithScope(int wardId, String scope) {
         FamilyRelation relation = new FamilyRelation();
         relation.setRelationId(10);
         relation.setGuardianId(1);
         relation.setWardId(wardId);
         relation.setStatus("confirmed");
-        relation.setScope("READ");
+        relation.setScope(scope);
         relation.setEffectiveFrom(LocalDateTime.now().minusDays(1));
         relation.setEffectiveUntil(LocalDateTime.now().plusDays(1));
         relation.setAuthorizedAt(LocalDateTime.now().minusDays(1));

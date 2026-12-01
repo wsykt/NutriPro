@@ -60,6 +60,7 @@ ERR_RUN_NOT_FOUND = "RUN_NOT_FOUND"
 ERR_RUN_FORBIDDEN = "RUN_FORBIDDEN"
 ERR_RUN_CANCELLED = "RUN_CANCELLED"
 ERR_RUN_FINISHED = "RUN_ALREADY_FINISHED"
+ERR_RUN_NOT_ADOPTABLE = "RUN_NOT_ADOPTABLE"
 ERR_CLIENT_TOKEN_REUSED = "CLIENT_TOKEN_REUSED"
 ERR_INTENT_REQUIRED = "ADVICE_INTENT_REQUIRED"
 ERR_CONTEXT_FAILED = "ADVICE_CONTEXT_FAILED"
@@ -138,6 +139,7 @@ class PersonalAdviceCoordinator:
         dispatcher_factory: Optional[Callable[[], Any]] = None,
         profile_reader: Optional[Callable[[int], Optional[Dict[str, Any]]]] = None,
         model_stub: Optional[bool] = None,
+        gateway: Any = None,
     ) -> None:
         self.store = store or WorkflowRunStore()
         self.catalog = catalog or WorkflowCatalog.from_env()
@@ -145,6 +147,8 @@ class PersonalAdviceCoordinator:
         self.specs = specs if specs is not None else load_personal_specs()
         self.dispatcher_factory = dispatcher_factory or _default_dispatcher_factory
         self.profile_reader = profile_reader or _default_profile_reader
+        # 代管关系复查网关（采纳写候选前重新判定，撤权即拒绝）。
+        self.gateway = gateway
         # 显式传入优先（测试/隔离验收）；否则按当前 LLM 配置决定真实或替身。
         self.model_stub = (_default_model_stub() if model_stub is None
                            else bool(model_stub))
@@ -296,6 +300,45 @@ class PersonalAdviceCoordinator:
             finished_at=time.time())
         return self.view(self._require(run_id), actor_id=actor_id,
                          subject_id=subject_id)
+
+    def adopt(self, *, run_id: str, actor_id: int, subject_id: int,
+              text: str, conversation_id: str = "", turn_seq: Any = None
+              ) -> Dict[str, Any]:
+        """用户采纳建议后的明确陈述 → 记忆候选（不写记忆事实）。
+
+        采纳本身不改任务状态；候选归属 run 的 ``subject_id``，并带
+        run/conversation/turn 来源。已取消/失败/迟到（有更新任务）时拒绝。
+        """
+        run = self._require(run_id)
+        self._authorize(run, actor_id, subject_id)
+        if run["status"] == ST_CANCELLED:
+            raise PersonalAdviceError(ERR_RUN_CANCELLED,
+                                      "任务已取消，不能采纳", status_code=409)
+        if run["status"] not in (ST_SUCCEEDED, ST_PARTIAL):
+            raise PersonalAdviceError(ERR_RUN_NOT_ADOPTABLE,
+                                      "建议尚未生成候选，不能采纳", status_code=409)
+
+        from memory.task_feedback import (
+            SOURCE_ADVICE_ADOPT, TaskFeedbackError, offer_task_candidates,
+        )
+        try:
+            feedback = offer_task_candidates(
+                actor_id=actor_id, subject_id=subject_id, run_id=run_id,
+                text=text, source=SOURCE_ADVICE_ADOPT,
+                conversation_id=conversation_id, turn_seq=turn_seq,
+                store=self.store, gateway=self.gateway, strict=True)
+        except TaskFeedbackError as exc:
+            raise PersonalAdviceError(exc.code, exc.message,
+                                      status_code=exc.status_code) from exc
+        return {
+            "run_id": run_id,
+            "workflow_id": run.get("workflow_id"),
+            "subject_id": int(run.get("subject_id") or 0),
+            "adopted": True,
+            "idempotent": feedback.stored == 0,
+            "source": SOURCE_ADVICE_ADOPT,
+            "memory_candidates": feedback.as_dict(),
+        }
 
     def recover(self, *, run_id: str, actor_id: int,
                 subject_id: int) -> Dict[str, Any]:

@@ -61,9 +61,9 @@ CANDIDATE_PENDING = "pending"
 CANDIDATE_CONFIRMED = "confirmed"
 CANDIDATE_REJECTED = "rejected"
 CANDIDATE_STATUSES = (CANDIDATE_PENDING, CANDIDATE_CONFIRMED, CANDIDATE_REJECTED)
-# 来源字段（回答"这条记忆来自哪次对话/哪一轮"）
+# 来源字段（回答"这条记忆来自哪次对话/哪一轮/哪次任务"）
 ORIGIN_FIELDS = ("origin_conversation_id", "origin_turn_seq",
-                 "origin_run_id", "origin_trace_id")
+                 "origin_run_id", "origin_trace_id", "origin_actor_id")
 
 _DEFAULT_DURABILITY = {
     KIND_CONSTRAINT: DURABILITY_STABLE,
@@ -74,6 +74,19 @@ _DEFAULT_DURABILITY = {
 }
 
 _UNSET = object()
+
+
+class CandidateResolveError(Exception):
+    """候选确认/拒绝失败（带稳定机器码与 HTTP 状态码）。
+
+    事务内抛出的失败会随连接关闭整笔回滚：候选状态、记忆事实、审计
+    三者要么全部生效，要么都不生效。
+    """
+
+    def __init__(self, code: str, status_code: int = 409):
+        self.code = code
+        self.status_code = status_code
+        super().__init__(code)
 
 # 注入块里使用的短标签（记忆块可读性）
 KIND_LABELS = {
@@ -102,6 +115,15 @@ def _now_iso() -> str:
     return datetime.now().isoformat(timespec="microseconds")
 
 
+def _actor_label(origin_actor_id: Any, subject_id: str) -> str:
+    """审计里的操作人标签：本人写记为 user，代管写记为 guardian:<id>。"""
+    try:
+        actor = int(origin_actor_id)
+    except (TypeError, ValueError):
+        return "user"
+    return "user" if str(actor) == str(subject_id) else f"guardian:{actor}"
+
+
 class MemoryStore:
     """长期记忆存储（SQLite）。
 
@@ -124,16 +146,21 @@ class MemoryStore:
     # ------------------------------------------------------------
 
     @contextmanager
-    def _cursor(self):
+    def _cursor(self, immediate: bool = False):
         # 统一走 get_conn（WAL + busy_timeout）：此前裸 sqlite3.connect 拿不到
         # WAL 与锁等待，并发下更易 database is locked（与其它 store 行为不一致）。
         from utils.sqlite_utils import get_conn
         conn = get_conn(self.db_path)
         conn.row_factory = sqlite3.Row
         try:
+            if immediate:
+                # 需要「读-判断-写」一致的事务（候选确认/拒绝）必须一开始就拿
+                # 写锁：否则两个连接可能读到同一个 pending 快照，各自写成功。
+                conn.execute("BEGIN IMMEDIATE")
             yield conn
             conn.commit()
         finally:
+            # 未 commit 就退出（含异常）时 close 触发回滚，整笔事务不生效。
             conn.close()
 
     def _ensure_table(self) -> None:
@@ -194,10 +221,13 @@ class MemoryStore:
                 ("deleted_at", "TEXT"),
                 ("deleted_reason", "TEXT"),
                 # P1 来源字段：一条记忆来自哪次对话/哪一轮/哪次运行/trace。
+                # P3 补 origin_actor_id：代管场景下 actor 与 subject 是两个主体，
+                # 只记 subject（user_id）无法回答"谁替谁写下了这条记忆"。
                 ("origin_conversation_id", "TEXT"),
                 ("origin_turn_seq", "INTEGER"),
                 ("origin_run_id", "TEXT"),
                 ("origin_trace_id", "TEXT"),
+                ("origin_actor_id", "INTEGER"),
             ):
                 if name not in cols:
                     conn.execute(f"ALTER TABLE memories ADD COLUMN {name} {ddl}")
@@ -240,6 +270,7 @@ class MemoryStore:
                 ("origin_turn_seq", "INTEGER"),
                 ("origin_run_id", "TEXT"),
                 ("origin_trace_id", "TEXT"),
+                ("origin_actor_id", "INTEGER"),
             ):
                 if name not in audit_cols:
                     conn.execute(
@@ -263,6 +294,7 @@ class MemoryStore:
                     origin_turn_seq       INTEGER,
                     origin_run_id         TEXT,
                     origin_trace_id       TEXT,
+                    origin_actor_id       INTEGER,
                     created_at            TEXT,
                     resolved_at           TEXT,
                     resolved_memory_id    TEXT DEFAULT '',
@@ -284,21 +316,33 @@ class MemoryStore:
                origin_conversation_id: str = "",
                origin_turn_seq: Any = None,
                origin_run_id: str = "",
-               origin_trace_id: str = "") -> None:
-        """写一条审计行（失败不阻断主操作）。"""
+               origin_trace_id: str = "",
+               origin_actor_id: Any = None,
+               strict: bool = False) -> None:
+        """写一条审计行。
+
+        默认失败不阻断主操作（审计是旁路）；``strict=True`` 时向上抛出，
+        供"记忆事实 + 候选状态 + 审计"同事务的原子路径使用 —— 审计写不进去
+        就整笔回滚，避免出现"记忆生效了但没留痕"。
+
+        P3：审计行也带 ``origin_*`` —— 回答"哪次任务/哪一轮改了什么记忆"。
+        """
         try:
             conn.execute(
                 "INSERT INTO memory_audit (memory_id, user_id, action, actor, "
                 "reason, before_content, after_content, created_at, "
                 "origin_conversation_id, origin_turn_seq, origin_run_id, "
-                "origin_trace_id) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "origin_trace_id, origin_actor_id) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (memory_id, user_id, action, actor or "user",
                  (reason or "")[:200], (before_content or "")[:500],
                  (after_content or "")[:500], _now_iso(),
                  origin_conversation_id or None, origin_turn_seq,
-                 origin_run_id or None, origin_trace_id or None))
+                 origin_run_id or None, origin_trace_id or None,
+                 origin_actor_id))
         except sqlite3.Error as e:
+            if strict:
+                raise
             logger.debug("记忆审计写入失败：%s", e)
 
     # 冲突判定：同一 kind 下、同一对象、极性相反才算矛盾。
@@ -340,7 +384,8 @@ class MemoryStore:
 
     def _supersede_conflicts(self, conn, *, uid: str, kind: str, content: str,
                              new_id: str, actor: str,
-                             origin: Optional[Dict[str, Any]] = None) -> List[str]:
+                             origin: Optional[Dict[str, Any]] = None,
+                             strict_audit: bool = False) -> List[str]:
         """把与新记忆矛盾的活动记录标为 superseded（保留行与审计）。"""
         subject, polarity = self._subject_polarity(content, kind)
         if not subject or polarity == 0:
@@ -364,32 +409,28 @@ class MemoryStore:
                             action="supersede", actor=actor,
                             reason=f"由 {new_id} 取代",
                             before_content=row["content"],
-                            after_content=content, **(origin or {}))
+                            after_content=content, strict=strict_audit,
+                            **(origin or {}))
                 replaced.append(row["id"])
         return replaced
 
-    def add(self, user_id: Any, content: str, kind: str,
-            source: str = "chat", confidence: float = 0.8,
-            source_text: str = "", expires_at: str = "",
-            durability: Optional[str] = None,
-            confirmation: str = CONFIRM_CONFIRMED,
-            actor: str = "user", asserted_at: str = "",
-            supersede_conflicts: bool = True,
-            origin_conversation_id: str = "",
-            origin_turn_seq: Any = None,
-            origin_run_id: str = "",
-            origin_trace_id: str = "") -> Optional[dict]:
-        """写入一条记忆。重复（同用户同类型同内容）或非法输入返回 None。
+    def _insert_memory(self, conn, *, user_id: Any, content: str, kind: str,
+                       source: str = "chat", confidence: float = 0.8,
+                       source_text: str = "", expires_at: str = "",
+                       durability: Optional[str] = None,
+                       confirmation: str = CONFIRM_CONFIRMED,
+                       actor: str = "user", asserted_at: str = "",
+                       supersede_conflicts: bool = True,
+                       origin_conversation_id: str = "",
+                       origin_turn_seq: Any = None,
+                       origin_run_id: str = "",
+                       origin_trace_id: str = "",
+                       origin_actor_id: Any = None,
+                       strict_audit: bool = False) -> Optional[dict]:
+        """在**调用方给定的连接/事务**里插入记忆行（去重 + 审计 + 冲突取代）。
 
-        依据留痕（docs/216）：``source`` 区分 ``chat_statement``（用户明确陈述）/
-        ``manual``（用户手动确认添加）/ ``import`` 等；``source_text`` 截取用户
-        原话片段作为证据，不存整段对话。
-
-        治理（长期记忆）：
-        - ``durability``：stable/phase 入库；transient（一次性偏好）返回 None；
-        - ``confirmation``：pending 的推断**照存但不参与生成**（可被用户确认）；
-        - ``supersede_conflicts``：新信息与旧记录矛盾时，旧行标 superseded
-          并保留审计，不静默覆盖。
+        与 ``add`` 的唯一区别：不动事务边界。候选确认需要把这一步与候选
+        状态更新放进同一个事务，事务提交/回滚由调用方决定。
         """
         content = (content or "").strip()
         uid = str(user_id).strip() if user_id is not None else ""
@@ -403,43 +444,85 @@ class MemoryStore:
         mid = uuid.uuid4().hex[:12]
         now = _now_iso()
         confirmed_at = now if confirmation == CONFIRM_CONFIRMED else None
+        cur = conn.execute(
+            "INSERT OR IGNORE INTO memories "
+            "(id, user_id, kind, content, source, status, confidence, "
+            "created_at, updated_at, source_text, expires_at, "
+            "durability, confirmation, confirmed_at, asserted_at, actor, "
+            "origin_conversation_id, origin_turn_seq, origin_run_id, "
+            "origin_trace_id, origin_actor_id) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, "
+            "?, ?, ?, ?, ?)",
+            (mid, uid, kind, content, source, STATUS_ACTIVE,
+             float(confidence), now, now,
+             (source_text or "")[:120], expires_at or None,
+             durability, confirmation, confirmed_at,
+             (asserted_at or now), actor or "user",
+             origin_conversation_id or None, origin_turn_seq,
+             origin_run_id or None, origin_trace_id or None,
+             origin_actor_id))
+        if cur.rowcount == 0:
+            return None
+        origin = {
+            "origin_conversation_id": origin_conversation_id,
+            "origin_turn_seq": origin_turn_seq,
+            "origin_run_id": origin_run_id,
+            "origin_trace_id": origin_trace_id,
+            "origin_actor_id": origin_actor_id,
+        }
+        self._audit(conn, memory_id=mid, user_id=uid, action="add",
+                    actor=actor, reason=f"{durability}/{confirmation}",
+                    after_content=content, strict=strict_audit, **origin)
+        if supersede_conflicts and confirmation == CONFIRM_CONFIRMED:
+            self._supersede_conflicts(
+                conn, uid=uid, kind=kind, content=content,
+                new_id=mid, actor=actor, origin=origin,
+                strict_audit=strict_audit)
+        row = conn.execute("SELECT * FROM memories WHERE id=?",
+                           (mid,)).fetchone()
+        return dict(row) if row else None
+
+    def add(self, user_id: Any, content: str, kind: str,
+            source: str = "chat", confidence: float = 0.8,
+            source_text: str = "", expires_at: str = "",
+            durability: Optional[str] = None,
+            confirmation: str = CONFIRM_CONFIRMED,
+            actor: str = "user", asserted_at: str = "",
+            supersede_conflicts: bool = True,
+            origin_conversation_id: str = "",
+            origin_turn_seq: Any = None,
+            origin_run_id: str = "",
+            origin_trace_id: str = "",
+            origin_actor_id: Any = None) -> Optional[dict]:
+        """写入一条记忆。重复（同用户同类型同内容）或非法输入返回 None。
+
+        依据留痕（docs/216）：``source`` 区分 ``chat_statement``（用户明确陈述）/
+        ``manual``（用户手动确认添加）/ ``import`` 等；``source_text`` 截取用户
+        原话片段作为证据，不存整段对话。
+
+        治理（长期记忆）：
+        - ``durability``：stable/phase 入库；transient（一次性偏好）返回 None；
+        - ``confirmation``：pending 的推断**照存但不参与生成**（可被用户确认）；
+        - ``supersede_conflicts``：新信息与旧记录矛盾时，旧行标 superseded
+          并保留审计，不静默覆盖。
+        """
         try:
             with self._cursor() as conn:
-                cur = conn.execute(
-                    "INSERT OR IGNORE INTO memories "
-                    "(id, user_id, kind, content, source, status, confidence, "
-                    "created_at, updated_at, source_text, expires_at, "
-                    "durability, confirmation, confirmed_at, asserted_at, actor, "
-                    "origin_conversation_id, origin_turn_seq, origin_run_id, "
-                    "origin_trace_id) "
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, "
-                    "?, ?, ?, ?)",
-                    (mid, uid, kind, content, source, STATUS_ACTIVE,
-                     float(confidence), now, now,
-                     (source_text or "")[:120], expires_at or None,
-                     durability, confirmation, confirmed_at,
-                     (asserted_at or now), actor or "user",
-                     origin_conversation_id or None, origin_turn_seq,
-                     origin_run_id or None, origin_trace_id or None))
-                if cur.rowcount == 0:
-                    return None
-                origin = {
-                    "origin_conversation_id": origin_conversation_id,
-                    "origin_turn_seq": origin_turn_seq,
-                    "origin_run_id": origin_run_id,
-                    "origin_trace_id": origin_trace_id,
-                }
-                self._audit(conn, memory_id=mid, user_id=uid, action="add",
-                            actor=actor, reason=f"{durability}/{confirmation}",
-                            after_content=content, **origin)
-                if supersede_conflicts and confirmation == CONFIRM_CONFIRMED:
-                    self._supersede_conflicts(
-                        conn, uid=uid, kind=kind, content=content,
-                        new_id=mid, actor=actor, origin=origin)
+                return self._insert_memory(
+                    conn, user_id=user_id, content=content, kind=kind,
+                    source=source, confidence=confidence,
+                    source_text=source_text, expires_at=expires_at,
+                    durability=durability, confirmation=confirmation,
+                    actor=actor, asserted_at=asserted_at,
+                    supersede_conflicts=supersede_conflicts,
+                    origin_conversation_id=origin_conversation_id,
+                    origin_turn_seq=origin_turn_seq,
+                    origin_run_id=origin_run_id,
+                    origin_trace_id=origin_trace_id,
+                    origin_actor_id=origin_actor_id)
         except sqlite3.Error as e:
             logger.warning("记忆写入失败：%s", e)
             return None
-        return self.get(mid)
 
     # ------------------------------------------------------------
     # P1 候选：抽取 → pending → 用户确认/拒绝
@@ -453,12 +536,23 @@ class MemoryStore:
             return None
         try:
             with self._cursor() as conn:
-                row = conn.execute(
-                    "SELECT * FROM memories WHERE user_id=? AND kind=? "
-                    "AND content=? LIMIT 1", (uid, kind, text)).fetchone()
-                return dict(row) if row else None
+                return self._find_row_in_conn(conn, uid, kind, text)
         except sqlite3.Error:
             return None
+
+    @staticmethod
+    def _find_row_in_conn(conn, uid: str, kind: str,
+                          text: str) -> Optional[dict]:
+        row = conn.execute(
+            "SELECT * FROM memories WHERE user_id=? AND kind=? "
+            "AND content=? LIMIT 1", (uid, kind, text)).fetchone()
+        return dict(row) if row else None
+
+    @staticmethod
+    def _memory_row_in_conn(conn, memory_id: str) -> Optional[dict]:
+        row = conn.execute("SELECT * FROM memories WHERE id=?",
+                           (memory_id,)).fetchone()
+        return dict(row) if row else None
 
     def add_candidate(self, user_id: Any, content: str, kind: str, *,
                       confidence: float = 0.8, source: str = "chat_statement",
@@ -466,11 +560,16 @@ class MemoryStore:
                       origin_conversation_id: str = "",
                       origin_turn_seq: Any = None,
                       origin_run_id: str = "",
-                      origin_trace_id: str = "") -> Optional[dict]:
+                      origin_trace_id: str = "",
+                      origin_actor_id: Any = None) -> Optional[dict]:
         """落一条 pending 候选（去重；拒绝过的同内容可重新变回 pending）。
 
         返回候选 dict；重复的 pending/已确认候选返回 None（调用方按"无新增"计）。
         候选不写入 ``memories``，因此注入/硬约束在任何代码路径都看不到它。
+
+        P3 同 run 重放幂等：同一 ``origin_run_id`` 已经产过同内容候选时
+        **直接返回 None**，即使那条候选后来被用户拒绝也**不复活** —— 否则
+        任务重放会把用户明确忽略的候选又推回待确认队列。
         """
         content = (content or "").strip()
         uid = str(user_id).strip() if user_id is not None else ""
@@ -483,37 +582,69 @@ class MemoryStore:
         now = _now_iso()
         try:
             with self._cursor() as conn:
+                existing = conn.execute(
+                    "SELECT * FROM memory_candidates WHERE user_id=? "
+                    "AND kind=? AND content=?", (uid, kind, content)).fetchone()
+                if existing and origin_run_id and \
+                        str(existing["origin_run_id"] or "") == str(origin_run_id):
+                    return None  # 同一 run 重放：不新增、不复活
                 cur = conn.execute(
                     "INSERT OR IGNORE INTO memory_candidates "
                     "(id, user_id, kind, content, confidence, source, "
                     "source_text, status, origin_conversation_id, "
                     "origin_turn_seq, origin_run_id, origin_trace_id, "
-                    "created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    "origin_actor_id, created_at) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     (cid, uid, kind, content, float(confidence), source,
                      (source_text or "")[:120], CANDIDATE_PENDING,
                      origin_conversation_id or None, origin_turn_seq,
-                     origin_run_id or None, origin_trace_id or None, now))
+                     origin_run_id or None, origin_trace_id or None,
+                     origin_actor_id, now))
                 if cur.rowcount == 0:
                     row = conn.execute(
                         "SELECT * FROM memory_candidates WHERE user_id=? "
                         "AND kind=? AND content=?", (uid, kind, content)).fetchone()
                     if not row or row["status"] != CANDIDATE_REJECTED:
                         return None
-                    # 用户之前拒绝过、这次又说了一遍：重置为 pending 候选
+                    # 用户之前拒绝过、这次又说了一遍：重置为 pending 候选。
+                    # 带上新来源，审计才能回答"这次是哪次任务重新提出的"。
                     conn.execute(
                         "UPDATE memory_candidates SET status=?, confidence=?, "
                         "source=?, source_text=?, origin_conversation_id=?, "
                         "origin_turn_seq=?, origin_run_id=?, origin_trace_id=?, "
-                        "created_at=?, resolved_at=NULL, resolved_memory_id='', "
-                        "rejected_reason='' WHERE id=?",
+                        "origin_actor_id=?, created_at=?, resolved_at=NULL, "
+                        "resolved_memory_id='', rejected_reason='' WHERE id=?",
                         (CANDIDATE_PENDING, float(confidence), source,
                          (source_text or "")[:120],
                          origin_conversation_id or None, origin_turn_seq,
                          origin_run_id or None, origin_trace_id or None,
-                         now, row["id"]))
+                         origin_actor_id, now, row["id"]))
+                    self._audit(
+                        conn, memory_id=row["id"], user_id=uid,
+                        action="candidate_repropose",
+                        actor=_actor_label(origin_actor_id, uid),
+                        reason=source, after_content=content,
+                        origin_conversation_id=origin_conversation_id,
+                        origin_turn_seq=origin_turn_seq,
+                        origin_run_id=origin_run_id,
+                        origin_trace_id=origin_trace_id,
+                        origin_actor_id=origin_actor_id)
                     return dict(conn.execute(
                         "SELECT * FROM memory_candidates WHERE id=?",
                         (row["id"],)).fetchone())
+
+                # 任务产物提出的候选留一条审计（对话抽取不写，避免审计噪声）。
+                if origin_run_id:
+                    self._audit(
+                        conn, memory_id=cid, user_id=uid,
+                        action="candidate_propose",
+                        actor=_actor_label(origin_actor_id, uid),
+                        reason=source, after_content=content,
+                        origin_conversation_id=origin_conversation_id,
+                        origin_turn_seq=origin_turn_seq,
+                        origin_run_id=origin_run_id,
+                        origin_trace_id=origin_trace_id,
+                        origin_actor_id=origin_actor_id)
                 return dict(conn.execute(
                     "SELECT * FROM memory_candidates WHERE id=?",
                     (cid,)).fetchone())
@@ -526,7 +657,8 @@ class MemoryStore:
                        origin_conversation_id: str = "",
                        origin_turn_seq: Any = None,
                        origin_run_id: str = "",
-                       origin_trace_id: str = "") -> int:
+                       origin_trace_id: str = "",
+                       origin_actor_id: Any = None) -> int:
         """批量落候选，返回实际新增条数（重复计 0）。"""
         added = 0
         for item in items or []:
@@ -536,7 +668,8 @@ class MemoryStore:
                 source=source, source_text=source_text,
                 origin_conversation_id=origin_conversation_id,
                 origin_turn_seq=origin_turn_seq, origin_run_id=origin_run_id,
-                origin_trace_id=origin_trace_id)
+                origin_trace_id=origin_trace_id,
+                origin_actor_id=origin_actor_id)
             if rec:
                 added += 1
         return added
@@ -576,25 +709,35 @@ class MemoryStore:
 
     def resolve_candidate(self, candidate_id: str, user_id: Any, status: str,
                           *, memory_id: str = "", reason: str = "") -> Optional[dict]:
-        """把候选置为 confirmed/rejected，并写一条审计（拒绝也留痕）。"""
+        """把候选置为 confirmed/rejected，并写一条审计（拒绝也留痕）。
+
+        并发安全：状态迁移用 ``WHERE status='pending'`` 做 CAS，两个请求
+        同时确认/拒绝时只有一个能改到行；重复提交同一状态幂等返回当前行
+        （不重复写审计），反向状态返回 None。
+        """
         cid = str(candidate_id or "").strip()
         uid = str(user_id or "").strip()
         if not cid or not uid or status not in CANDIDATE_STATUSES:
             return None
         try:
-            with self._cursor() as conn:
+            with self._cursor(immediate=True) as conn:
                 row = conn.execute(
                     "SELECT * FROM memory_candidates WHERE id=? AND user_id=?",
                     (cid, uid)).fetchone()
                 if not row:
                     return None
-                conn.execute(
+                if row["status"] != CANDIDATE_PENDING:
+                    # 已被另一方处理：同状态幂等，异状态冲突。
+                    return dict(row) if row["status"] == status else None
+                cur = conn.execute(
                     "UPDATE memory_candidates SET status=?, resolved_at=?, "
                     "resolved_memory_id=?, rejected_reason=? "
-                    "WHERE id=? AND user_id=?",
+                    "WHERE id=? AND user_id=? AND status=?",
                     (status, _now_iso(), memory_id or "",
                      (reason or "")[:200] if status == CANDIDATE_REJECTED else "",
-                     cid, uid))
+                     cid, uid, CANDIDATE_PENDING))
+                if cur.rowcount == 0:  # 并发竞争者先落库
+                    return None
                 self._audit(
                     conn, memory_id=memory_id or cid, user_id=uid,
                     action=("candidate_confirm" if status == CANDIDATE_CONFIRMED
@@ -606,7 +749,8 @@ class MemoryStore:
                         row["origin_conversation_id"] or ""),
                     origin_turn_seq=row["origin_turn_seq"],
                     origin_run_id=str(row["origin_run_id"] or ""),
-                    origin_trace_id=str(row["origin_trace_id"] or ""))
+                    origin_trace_id=str(row["origin_trace_id"] or ""),
+                    origin_actor_id=row["origin_actor_id"])
                 return dict(conn.execute(
                     "SELECT * FROM memory_candidates WHERE id=?",
                     (cid,)).fetchone())
@@ -614,9 +758,103 @@ class MemoryStore:
             logger.warning("记忆候选状态更新失败：%s", e)
             return None
 
-    def confirm(self, memory_id: str, *, user_id: Any = None,
-                reason: str = "用户确认") -> Optional[dict]:
-        """把一条 pending 记忆（历史遗留行）转为已确认，供确认路径去重时使用。"""
+    def confirm_candidate(self, candidate_id: str, user_id: Any, *,
+                          content: str = "", kind: str = "",
+                          reason: str = "用户确认") -> Dict[str, Any]:
+        """原子确认候选：候选状态 + 记忆事实 + 两条审计在**同一个事务**里。
+
+        失败的两种可能都不留半截状态：
+        - 记忆写入/冲突取代/任一条审计抛错 → 连接不提交，整笔回滚；
+        - 并发确认/拒绝时只有一方迁移成功，另一方拿到 409 冲突码。
+
+        返回 ``{"candidate", "memory", "idempotent"}``；失败抛
+        ``CandidateResolveError``（带稳定机器码与建议 HTTP 状态码）。
+        """
+        cid = str(candidate_id or "").strip()
+        uid = str(user_id or "").strip()
+        if not cid or not uid:
+            raise CandidateResolveError("CANDIDATE_NOT_FOUND", 404)
+        try:
+            with self._cursor(immediate=True) as conn:
+                row = conn.execute(
+                    "SELECT * FROM memory_candidates WHERE id=? AND user_id=?",
+                    (cid, uid)).fetchone()
+                if not row:
+                    raise CandidateResolveError("CANDIDATE_NOT_FOUND", 404)
+                if row["status"] == CANDIDATE_REJECTED:
+                    raise CandidateResolveError("CANDIDATE_ALREADY_REJECTED", 409)
+                if row["status"] == CANDIDATE_CONFIRMED:
+                    # 重复确认幂等：返回首次确认生成的那条记忆，不新增审计。
+                    mid = str(row["resolved_memory_id"] or "")
+                    rec = (self._memory_row_in_conn(conn, mid) if mid else None)
+                    return {"candidate": dict(row), "memory": rec,
+                            "idempotent": True}
+                if row["status"] != CANDIDATE_PENDING:
+                    raise CandidateResolveError("CANDIDATE_STATE_CONFLICT", 409)
+
+                text = str(content or row["content"] or "").strip()
+                k = str(kind or row["kind"] or "").strip()
+                if not text or k not in KINDS:
+                    raise CandidateResolveError(
+                        "INVALID_CANDIDATE_FIELDS", 400)
+
+                origin = {
+                    "origin_conversation_id": str(
+                        row["origin_conversation_id"] or ""),
+                    "origin_turn_seq": row["origin_turn_seq"],
+                    "origin_run_id": str(row["origin_run_id"] or ""),
+                    "origin_trace_id": str(row["origin_trace_id"] or ""),
+                    "origin_actor_id": row["origin_actor_id"],
+                }
+                actor = _actor_label(row["origin_actor_id"], uid)
+                rec = self._insert_memory(
+                    conn, user_id=uid, content=text, kind=k,
+                    source=str(row["source"] or "candidate_confirm"),
+                    confidence=float(row["confidence"] or 0.8),
+                    source_text=str(row["source_text"] or text),
+                    confirmation=CONFIRM_CONFIRMED, actor=actor,
+                    strict_audit=True, **origin)
+                if rec is None:
+                    # 已有同内容记忆（含历史 pending 行）：确认它并复用，
+                    # 同样在本事务内完成，避免"记忆复用了但候选没落状态"。
+                    rec = self._find_row_in_conn(conn, uid, k, text)
+                    if rec is None:
+                        raise CandidateResolveError(
+                            "DUPLICATE_OR_INVALID", 409)
+                    if rec.get("confirmation") != CONFIRM_CONFIRMED:
+                        rec = self._confirm_in_conn(
+                            conn, str(rec["id"]), user_id=uid,
+                            reason="候选确认（复用已有记录）",
+                            strict_audit=True)
+                        if rec is None:
+                            raise CandidateResolveError(
+                                "DUPLICATE_OR_INVALID", 409)
+
+                cur = conn.execute(
+                    "UPDATE memory_candidates SET status=?, resolved_at=?, "
+                    "resolved_memory_id=?, rejected_reason='' "
+                    "WHERE id=? AND user_id=? AND status=?",
+                    (CANDIDATE_CONFIRMED, _now_iso(), str(rec["id"]),
+                     cid, uid, CANDIDATE_PENDING))
+                if cur.rowcount == 0:  # 并发竞争者先落库 → 整笔回滚
+                    raise CandidateResolveError("CANDIDATE_CONFLICT", 409)
+                self._audit(
+                    conn, memory_id=str(rec["id"]), user_id=uid,
+                    action="candidate_confirm", actor="user", reason=reason,
+                    before_content=str(row["content"] or ""),
+                    after_content=str(rec.get("content") or text),
+                    strict=True, **origin)
+                cand = dict(conn.execute(
+                    "SELECT * FROM memory_candidates WHERE id=?",
+                    (cid,)).fetchone())
+                return {"candidate": cand, "memory": rec, "idempotent": False}
+        except sqlite3.Error as e:
+            logger.warning("候选确认事务失败：%s", e)
+            raise CandidateResolveError("MEMORY_WRITE_FAILED", 500)
+
+    def _confirm_in_conn(self, conn, memory_id: str, *, user_id: Any = None,
+                         reason: str = "用户确认",
+                         strict_audit: bool = False) -> Optional[dict]:
         mid = str(memory_id or "").strip()
         if not mid:
             return None
@@ -627,30 +865,43 @@ class MemoryStore:
         if user_id is not None:
             sql += " AND user_id=?"
             args.append(str(user_id))
+        cur = conn.execute(sql, args)
+        if cur.rowcount == 0:
+            return None
+        rec = self._memory_row_in_conn(conn, mid)
+        if rec:
+            self._audit(conn, memory_id=mid, user_id=str(rec["user_id"]),
+                        action="confirm", actor="user", reason=reason,
+                        after_content=str(rec["content"] or ""),
+                        strict=strict_audit,
+                        origin_conversation_id=str(
+                            rec["origin_conversation_id"] or ""),
+                        origin_turn_seq=rec["origin_turn_seq"],
+                        origin_run_id=str(rec["origin_run_id"] or ""),
+                        origin_trace_id=str(rec["origin_trace_id"] or ""),
+                        origin_actor_id=rec["origin_actor_id"])
+        return rec
+
+    def confirm(self, memory_id: str, *, user_id: Any = None,
+                reason: str = "用户确认") -> Optional[dict]:
+        """把一条 pending 记忆（历史遗留行）转为已确认，供确认路径去重时使用。"""
+        mid = str(memory_id or "").strip()
+        if not mid:
+            return None
         try:
             with self._cursor() as conn:
-                cur = conn.execute(sql, args)
-                if cur.rowcount == 0:
-                    return None
-                rec = conn.execute("SELECT * FROM memories WHERE id=?",
-                                   (mid,)).fetchone()
-                if rec:
-                    self._audit(conn, memory_id=mid, user_id=str(rec["user_id"]),
-                                action="confirm", actor="user", reason=reason,
-                                after_content=str(rec["content"] or ""),
-                                origin_conversation_id=str(
-                                    rec["origin_conversation_id"] or ""),
-                                origin_turn_seq=rec["origin_turn_seq"],
-                                origin_run_id=str(rec["origin_run_id"] or ""),
-                                origin_trace_id=str(rec["origin_trace_id"] or ""))
-                return dict(rec) if rec else None
+                return self._confirm_in_conn(conn, mid, user_id=user_id,
+                                             reason=reason)
         except sqlite3.Error as e:
             logger.warning("记忆确认失败：%s", e)
             return None
 
     def list_audit(self, user_id: Any, memory_id: str = "",
-                   limit: int = 100) -> List[dict]:
-        """审计历史（本人）；删除后的 before/after 仍可查，但不参与生成。"""
+                   limit: int = 100, run_id: str = "") -> List[dict]:
+        """审计历史（本人）；删除后的 before/after 仍可查，但不参与生成。
+
+        ``run_id`` 过滤用 Origin 字段回答"这次任务改了什么记忆"。
+        """
         uid = str(user_id).strip() if user_id is not None else ""
         if not uid:
             return []
@@ -659,6 +910,9 @@ class MemoryStore:
         if memory_id:
             sql += " AND memory_id=?"
             args.append(str(memory_id))
+        if run_id:
+            sql += " AND origin_run_id=?"
+            args.append(str(run_id))
         sql += " ORDER BY id DESC LIMIT ?"
         args.append(int(limit))
         try:

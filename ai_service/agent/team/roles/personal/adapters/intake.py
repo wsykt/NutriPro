@@ -16,7 +16,9 @@
    带 ``expectedRevision``，新增饮食没有 revision 字段。本适配器不发起删除，
    因此 ``revision.required`` 如实写 false，不伪造版本号。
 
-本适配器不写库、不写记忆、不发起模型调用。
+本适配器不写库、不写记忆、不发起模型调用。**解析阶段不读取长期记忆**：
+过敏/忌口不参与"这餐吃了什么"的识别，避免记忆污染解析结果；记忆只在写入
+完成后由协调器落成候选（pending），并在确认卡上以只读提示展示。
 """
 
 from __future__ import annotations
@@ -192,6 +194,7 @@ def run(inputs: Dict[str, Any], ctx: Dict[str, Any] | None = None) -> Dict[str, 
         "used_purpose": str(inputs.get("usage") or "record_write"),
     }
     notes = ["intake 只产出提议：未调用任何写接口，未生成确认动作",
+             "解析阶段不读取长期记忆：过敏/忌口不参与食物识别",
              "实际饮食记录不套用推荐的过敏/禁忌阻断规则"]
     if hard_blocked:
         notes.append("提议被阻断，不进入确认流程")

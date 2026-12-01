@@ -14,6 +14,10 @@
 ``model_usage.unattributed=true``，不把 0 当成"没花钱"。
 
 本适配器不写库、不写记忆。
+
+长期记忆边界（本批）：只把**已确认**的长期目标与禁忌（限条数）作为提示词的
+单独一节交给正文生成；统计事实块 ``weekly_stats`` 完全不受记忆影响，覆盖规则
+（未记录日不是 0、coverage<1 不得判断达标）优先级高于记忆。
 """
 
 from __future__ import annotations
@@ -27,6 +31,47 @@ from agent.team.roles.personal.adapters import (
 ROLE_ID = "report"
 WEEKLY_SOURCE_KEYS = {"diet_recent": "diet", "exercise_recent": "exercise", "body_trend": "body"}
 
+# 只取这两类已确认记忆：长期目标与禁忌。偏好/习惯不进周报，避免提示词膨胀。
+MEMORY_KINDS = ("constraint", "goal")
+DEFAULT_MEMORY_LIMIT = 5
+MAX_MEMORY_LIMIT = 10
+
+
+def _memory_summary(uid: int, limit: int) -> Dict[str, Any]:
+    """长期目标与禁忌摘要（只读、只取已确认、限条数）。
+
+    读不到就如实标注 ``read_ok=false`` 并返回空列表，不阻断周报统计；
+    记忆是个性化增益，不是周报数据源。
+    """
+    summary: Dict[str, Any] = {
+        "confirmed_only": True,
+        "kinds": list(MEMORY_KINDS),
+        "limit": int(limit),
+        "read_ok": False,
+        "items": [],
+        "count": 0,
+        "error": "",
+    }
+    try:
+        from memory import store as _store
+
+        rows: List[Dict[str, Any]] = []
+        for kind in MEMORY_KINDS:
+            rows.extend(_store.memory_store.list(
+                uid, kind=kind, status="active", limit=limit, strict=True,
+                confirmation=_store.CONFIRM_CONFIRMED))
+        # 安全相关先行：禁忌排在目标前；同类型按时间倒序（list 已保证）。
+        rows.sort(key=lambda row: (0 if row.get("kind") == "constraint" else 1))
+        items = [
+            {"id": row.get("id"), "kind": row.get("kind"),
+             "content": row.get("content")}
+            for row in rows[:limit]
+        ]
+        summary.update(read_ok=True, items=items, count=len(items))
+    except Exception as exc:  # noqa: BLE001 - 读不到记忆不能拖垮统计
+        summary["error"] = f"{type(exc).__name__}: {str(exc)[:120]}"
+    return summary
+
 
 def run(inputs: Dict[str, Any], ctx: Dict[str, Any] | None = None) -> Dict[str, Any]:
     from agent.data_tools import user_profile
@@ -36,9 +81,12 @@ def run(inputs: Dict[str, Any], ctx: Dict[str, Any] | None = None) -> Dict[str, 
     uid = subject_id(inputs, ctx)
     days = max(1, min(int(inputs.get("days") or 7), 31))
     allow_model = bool(inputs.get("allow_model", False))
+    memory_limit = max(1, min(int(inputs.get("memory_limit") or DEFAULT_MEMORY_LIMIT),
+                              MAX_MEMORY_LIMIT))
 
     stats = build_weekly_stats(uid, days=days)
     profile = user_profile(uid) or {}
+    memory_summary = _memory_summary(uid, memory_limit)
     # build_weekly_stats 的覆盖块键名是 week_coverage（含 statement 与 nutrients）
     coverage = stats.get("week_coverage") or stats.get("coverage") or {}
     data_quality = str(stats.get("data_quality") or "unknown")
@@ -48,9 +96,15 @@ def run(inputs: Dict[str, Any], ctx: Dict[str, Any] | None = None) -> Dict[str, 
     notes: List[str] = ["report 默认只产出确定性事实（allow_model=false）"]
 
     if allow_model:
-        report = WeeklyReportSummaryAgent.generate(profile, stats)
+        report = WeeklyReportSummaryAgent.generate(profile, stats,
+                                                   memory_summary=memory_summary)
         usage = {"tokens": 0, "calls": 1, "unattributed": True}
         notes.append("已调用周报模型；token 用量无法归到本任务（共享路由不带任务上下文）")
+    if memory_summary["items"]:
+        notes.append("并入长期目标与禁忌摘要 "
+                     f"{memory_summary['count']} 条（仅已确认记忆，上限 {memory_limit} 条）")
+    elif not memory_summary["read_ok"]:
+        notes.append("已确认记忆读取失败：周报不使用任何记忆推断")
 
     missing = [
         {"kind": "weekly_source", "key": WEEKLY_SOURCE_KEYS[source["name"]], "reason": "fetch_failed"}
@@ -72,6 +126,7 @@ def run(inputs: Dict[str, Any], ctx: Dict[str, Any] | None = None) -> Dict[str, 
         "weekly_stats": stats,
         "coverage": coverage,
         "data_quality": data_quality,
+        "memory_summary": memory_summary,
         "report": report,
         "narrative_skipped": report is None,
         "model_usage": usage,

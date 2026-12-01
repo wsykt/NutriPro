@@ -96,6 +96,13 @@ function editCandidate(c: any) {
 }
 
 
+/** 任务编号缩写：抽屉/卡片只需看出"来自哪次任务"。 */
+function shortId(id?: string): string {
+  const s = String(id || '')
+  return s.length > 10 ? `${s.slice(0, 6)}…${s.slice(-4)}` : s
+}
+
+
 async function enableProactive() {
   busy.value = 'optin'
   try {
@@ -259,6 +266,7 @@ onMounted(async () => {
           <div class="c-head">
             <span class="c-kind">{{ c.kind }}</span>
             <span v-if="c.origin_turn_seq" class="badge">来自 #{{ c.origin_turn_seq }}</span>
+            <span v-if="c.origin_run_id" class="badge" :title="c.origin_run_id">任务 {{ shortId(c.origin_run_id) }}</span>
           </div>
           <template v-if="editingCandidate === c.id">
             <input v-model="candidateDraft" maxlength="40" style="width:100%;height:32px;margin-top:6px" />

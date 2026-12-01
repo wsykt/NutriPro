@@ -86,6 +86,26 @@ class TeamWorkflowClientWeeklyTest {
     }
 
     @Test
+    @DisplayName("补充说明：POST notes 固定路径，body 只带用户陈述")
+    void addNotePostsToNotesPath() {
+        server.expect(requestTo(BASE_URL + "/team/personal/weekly/runs/w1/notes"))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(jsonPath("$.text").value("晚上不吃主食"))
+                .andExpect(jsonPath("$.actor_id").doesNotExist())
+                .andExpect(jsonPath("$.subject_id").doesNotExist())
+                .andRespond(withSuccess(
+                        "{\"code\":200,\"data\":{\"run_id\":\"w1\"}}",
+                        MediaType.APPLICATION_JSON));
+
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("text", "晚上不吃主食");
+        TeamTaskClient.UpstreamResponse response = client.addWeeklyNote(1, 2, "w1", payload);
+
+        server.verify();
+        assertEquals(200, response.getStatus());
+    }
+
+    @Test
     @DisplayName("非法 run_id：本地 400，不发 HTTP")
     void invalidRunIdShortCircuits() {
         TeamTaskClient.UpstreamResponse response = client.weeklyRun(1, 2, "../etc/passwd");

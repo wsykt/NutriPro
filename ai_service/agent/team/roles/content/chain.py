@@ -9,6 +9,14 @@
 没有第二套任务执行路径：任务仍由 ``GenerationTaskService`` 落库并拉起子进程，
 只是把 ``runner_cmd`` 换成组内执行器（因为底座 runner 只模拟步骤，且本轮不
 允许修改共享文件）。
+
+个人数据边界（本批明确）
+------------------------
+文章生成链路**不注入任何个人记忆/档案**：研究、写作、核查的输入只来自主题、
+人群与固定证据包（``evidence_pack_ref``）；本包内不得 import ``memory`` /
+``services.subject_facts`` 等个人数据模块，相关边界由
+``tests/test_content_agents.py::test_content_chain_never_imports_personal_memory``
+静态断言守住，防止个人数据从文章链路外泄。
 """
 
 from __future__ import annotations

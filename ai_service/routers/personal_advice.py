@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 """第二阶段：个人饮食建议入口（用户侧，真实 run，只读建议）。
 
-与记录链的分工：本路由只负责"提出建议、查看候选、取消/恢复"；没有保存餐次、
-没有采纳写入端点。鉴权与错误契约沿用记录链：内部令牌 + actor 断言，
-``actor_id`` 只来自断言，请求体出现一律 400；actor/subject 必须与创建时一致。
+与记录链的分工：本路由只负责"提出建议、查看候选、采纳（只落记忆候选）、
+取消/恢复"；没有保存餐次或写入记忆事实的端点。鉴权与错误契约沿用记录链：
+内部令牌 + actor 断言，``actor_id`` 只来自断言，请求体出现一律 400；
+actor/subject 必须与创建时一致。
 """
 
 from __future__ import annotations
@@ -169,7 +170,38 @@ async def get_advice_step_context(run_id: str, step_id: str, request: Request,
     return success_response(data=view)
 
 
-# ---------------- 取消 / 恢复（没有采纳/写入端点） ----------------
+# ---------------- 采纳（只落记忆候选）/ 取消 / 恢复 ----------------
+
+@router.post("/api/v1/team/personal/advice/runs/{run_id}/adopt")
+async def adopt_advice_run(run_id: str, request: Request,
+                           coordinator=Depends(get_personal_advice_coordinator)):
+    """用户采纳建议后的明确陈述只落记忆候选，不写记忆事实。"""
+    assertion, denied = _auth(request)
+    if denied is not None:
+        return denied
+    body, error = await _body(request)
+    if error is not None:
+        return error
+    text = str(body.get("text") or "").strip()
+    if not text:
+        return _invalid("text 不能为空", "ADOPT_TEXT_REQUIRED")
+    conversation_id = str(body.get("conversation_id") or "").strip()
+    turn_seq = body.get("turn_seq")
+    if turn_seq is not None and (isinstance(turn_seq, bool)
+                                 or not isinstance(turn_seq, int)
+                                 or turn_seq < 0):
+        return _invalid("turn_seq 必须是非负整数", "TURN_SEQ_INVALID")
+    try:
+        view = await _run_sync(
+            coordinator.adopt, run_id=run_id,
+            actor_id=int(assertion["actor_id"]),
+            subject_id=int(assertion["subject_id"]),
+            text=text, conversation_id=conversation_id, turn_seq=turn_seq,
+        )
+    except Exception as exc:  # noqa: BLE001
+        return _rejected(exc)
+    return success_response(data=view)
+
 
 @router.post("/api/v1/team/personal/advice/runs/{run_id}/cancel")
 async def cancel_advice_run(run_id: str, request: Request,

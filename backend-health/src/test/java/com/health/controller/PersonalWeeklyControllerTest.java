@@ -178,6 +178,83 @@ class PersonalWeeklyControllerTest {
                 .andExpect(jsonPath("$.errorCode").value("AI_SERVICE_UNAVAILABLE"));
     }
 
+    @Test
+    @DisplayName("补充说明：text 只来自用户，回执投影候选字段且不泄漏内部字段")
+    void noteForwardsAndProjectsCandidates() throws Exception {
+        Map<String, Object> candidates = new LinkedHashMap<>();
+        candidates.put("offered", 1);
+        candidates.put("stored", 1);
+        candidates.put("candidate_ids", Arrays.asList("c1"));
+        candidates.put("refused", "");
+        candidates.put("auto_write", false);
+        candidates.put("internal", "SHOULD_NOT_LEAK");
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("run_id", "run-w1");
+        data.put("workflow_id", "personal_weekly_report");
+        data.put("memory_candidates", candidates);
+        data.put("plan_json", "SECRET");
+        when(client.addWeeklyNote(eq(101), eq(101), eq("run-w1"), any()))
+                .thenReturn(ok(data));
+
+        mvc.perform(post("/api/ai/team/personal/weekly/runs/run-w1/notes")
+                        .principal(auth(101))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"text\":\"最近改成晚上不吃主食\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.run_id").value("run-w1"))
+                .andExpect(jsonPath("$.data.memory_candidates.stored").value(1))
+                .andExpect(jsonPath("$.data.memory_candidates.candidate_ids[0]").value("c1"))
+                .andExpect(jsonPath("$.data.memory_candidates.internal").doesNotExist())
+                .andExpect(jsonPath("$.data.plan_json").doesNotExist());
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<Map<String, Object>> captor = ArgumentCaptor.forClass(Map.class);
+        verify(client).addWeeklyNote(eq(101), eq(101), eq("run-w1"), captor.capture());
+        assertEquals("最近改成晚上不吃主食", captor.getValue().get("text"));
+    }
+
+    @Test
+    @DisplayName("补充说明：空文本/未知字段/自报 subject 在本地拒绝")
+    void noteRejectsInvalidBody() throws Exception {
+        mvc.perform(post("/api/ai/team/personal/weekly/runs/run-w1/notes")
+                        .principal(auth(101))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"text\":\"  \"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value("WEEKLY_NOTE_INVALID"));
+
+        mvc.perform(post("/api/ai/team/personal/weekly/runs/run-w1/notes")
+                        .principal(auth(101))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"text\":\"不吃香菜\",\"foo\":1}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value("WEEKLY_NOTE_INVALID"));
+
+        mvc.perform(post("/api/ai/team/personal/weekly/runs/run-w1/notes")
+                        .principal(auth(101))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"text\":\"不吃香菜\",\"subject_id\":202}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value("ACTOR_IN_REQUEST_BODY"));
+
+        verifyNoInteractions(client);
+    }
+
+    @Test
+    @DisplayName("补充说明：未完成/已取消的 409 原样透传")
+    void noteConflictPreserved() throws Exception {
+        when(client.addWeeklyNote(eq(101), eq(101), eq("run-w1"), any()))
+                .thenReturn(new TeamTaskClient.UpstreamResponse(
+                        409, error(409, "RUN_NOT_READY")));
+
+        mvc.perform(post("/api/ai/team/personal/weekly/runs/run-w1/notes")
+                        .principal(auth(101))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"text\":\"不吃香菜\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.errorCode").value("RUN_NOT_READY"));
+    }
+
     private static TeamTaskClient.UpstreamResponse ok(Map<String, Object> data) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("success", true);

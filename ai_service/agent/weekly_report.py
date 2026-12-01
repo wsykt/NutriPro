@@ -43,6 +43,35 @@ Few-Shot 示例：
 # 能支撑"整周摄入高低"判断的核心营养素。
 CORE_NUTRIENTS = ("calorie", "protein", "fat", "carb")
 
+# 长期记忆里可以进入周报提示词的两类（只取已确认记忆，条数由调用方限制）。
+MEMORY_KIND_LABELS = {"constraint": "禁忌", "goal": "目标"}
+
+
+def _memory_prompt_block(memory_summary: dict | None) -> str:
+    """长期目标与禁忌摘要（单独一节）。
+
+    只做措辞与建议方向的个性化，**不改覆盖口径**：未记录日仍不是 0，
+    ``coverage.statement/scope`` 的结论优先于本节任何信息。
+    """
+    items = (memory_summary or {}).get("items") or []
+    if not items:
+        return ""
+    lines = [
+        f"- {MEMORY_KIND_LABELS.get(str(item.get('kind') or ''), '记忆')}："
+        f"{item.get('content')}"
+        for item in items
+        if item.get("content")
+    ]
+    if not lines:
+        return ""
+    return (
+        "\n【长期目标与禁忌】（仅来自用户已确认的长期记忆，只用于措辞与建议方向）\n"
+        + "\n".join(lines)
+        + "\n本节优先级低于覆盖规则：不得把未记录日当作 0，不得改变 "
+        "coverage.statement / coverage.scope 的结论，也不得据此判断某营养素"
+        "达标或超标。\n"
+    )
+
 
 def _coverage(weekly_stats: dict) -> dict:
     cov = weekly_stats.get("week_coverage")
@@ -161,9 +190,11 @@ class WeeklyReportSummaryAgent(BaseAgent):
         return _deterministic_report(weekly_stats, _coverage(weekly_stats))
 
     @staticmethod
-    def generate(user_profile: dict, weekly_stats: dict) -> dict:
+    def generate(user_profile: dict, weekly_stats: dict,
+                 memory_summary: dict | None = None) -> dict:
         cov = _coverage(weekly_stats)
         # 覆盖范围不明 / 不足 / 核心数据不完整 → 不让模型下整周结论。
+        # 长期记忆不能把这条挡住：覆盖规则永远优先于个性化记忆。
         if not cov or not _core_complete(cov):
             return WeeklyReportSummaryAgent.summarize_facts(weekly_stats)
 
@@ -174,6 +205,7 @@ class WeeklyReportSummaryAgent(BaseAgent):
         prompt = WEEKLY_REPORT_PROMPT + "\n\n"
         prompt += f"用户信息：{user_profile}\n"
         prompt += f"事实块（唯一数据来源）：{facts}\n"
+        prompt += _memory_prompt_block(memory_summary)
         prompt += (
             "\n本周期覆盖完整（7/7 天），可以使用\"本周平均\"；"
             "但 coverage.nutrients 中 coverage<1 的营养素仍不得判断不足或超标。\n"
