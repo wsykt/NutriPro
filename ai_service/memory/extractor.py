@@ -131,6 +131,15 @@ _HABIT = re.compile(
     r"(?:我)?(?:习惯|通常|一般|经常|平时|每天|常常|基本)(?:都)?(?:在|会|是|靠|吃)?"
     r"([\u4e00-\u9fa5A-Za-z0-9]{2,16}?)(?=[，,。.！!？?；;、\s]|$)")
 
+# 正向偏好：喜欢吃辣 / 爱喝豆浆 / 偏爱清淡
+# 只认**明确的第一人称陈述**：否定的"不喜欢"走上面的忌口规则（constraint），
+# 问句、第三人称、假设句一律不记（与其它规则同一道闸门）。
+_PREFER = re.compile(
+    r"(?:我)?(?:特别|最|很|非常|比较|挺|更)?(?:喜欢|爱吃|爱喝|偏爱|偏好)"
+    r"(?:吃|喝)?(?:的)?"
+    r"([\u4e00-\u9fa5A-Za-z0-9]{1,8}?)"
+    r"(?=[，,。.！!？?；;、\s]|$|吗|呢|啊|吧|呀|了|啦|哦|和|跟|还有)")
+
 # 健康声明：第一人称 + 患病动词（折叠自 v1.0 旧系统，修掉"问病错标得病"）
 _CHRONIC_DECL = re.compile(r"我(?:有|患有|查出了?|确诊了?|被诊断为?|得了)")
 _CHRONIC_DISEASES = (
@@ -245,6 +254,25 @@ def extract(text: str) -> List[Dict[str, Any]]:
         if _subject_reject(text, m.start()):
             continue
         _push(_store.KIND_GOAL, f"正在{m.group(1)}", 0.8)
+
+    for m in _PREFER.finditer(text):
+        token = m.group(1)
+        if token in _STOPWORDS or token in _PARTICLES or token in ("吃", "喝", "的"):
+            continue
+        # "我喜欢这个建议/那个方案"是评价，不是饮食偏好；宁漏勿错。
+        if token.startswith(("这个", "那个", "这样", "这种", "这些", "那些")) \
+                or token in ("它", "你", "他", "她", "建议", "方案", "回答", "答案"):
+            continue
+        if _subject_reject(text, m.start()):
+            continue
+        # 否定句不是正向偏好（"我不喜欢吃香菜"由忌口规则记成 constraint）。
+        before = text[max(0, m.start() - 6):m.start()]
+        if _NEG_BEFORE.search(before) or re.search(
+                r"不(?:太|怎么|是|会|想)?\s*$", before):
+            continue
+        if _QUESTION_AFTER.search(text[m.end():m.end() + 4] or ''):
+            continue
+        _push(_store.KIND_PREFERENCE, f"喜欢{token}", 0.85)
 
     for m in _HABIT.finditer(text):
         if _subject_reject(text, m.start()):

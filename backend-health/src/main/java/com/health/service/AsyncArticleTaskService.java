@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.core.task.TaskRejectedException;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
@@ -75,12 +76,19 @@ public class AsyncArticleTaskService {
         log.info("异步任务已提交, taskId={}, type={}, topic={}", taskId, type, topic);
 
         // 通过 self 代理调用 @Async 方法，保证异步注解生效（避免自调用绕过代理）
-        if ("hybrid".equals(type)) {
-            self.runHybridGenerationAsync(taskId, topic, persona);
-        } else if ("regenerate".equals(type)) {
-            self.runRegenerateAsync(taskId, articleId);
-        } else {
-            self.runArticleGenerationAsync(taskId, topic, persona);
+        try {
+            if ("hybrid".equals(type)) {
+                self.runHybridGenerationAsync(taskId, topic, persona);
+            } else if ("regenerate".equals(type)) {
+                self.runRegenerateAsync(taskId, articleId);
+            } else {
+                self.runArticleGenerationAsync(taskId, topic, persona);
+            }
+        } catch (TaskRejectedException e) {
+            // 线程池已满且不再退回 HTTP 线程执行（AsyncConfig 改用 AbortPolicy）：
+            // 任务不会有任何线程去跑，必须立即标记失败，避免前端一直轮询 PENDING。
+            log.warn("异步任务被线程池拒绝（已满）: taskId={}, type={}", taskId, type);
+            fail(taskId, e);
         }
         return taskId;
     }

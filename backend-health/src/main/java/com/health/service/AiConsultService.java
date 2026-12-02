@@ -24,6 +24,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
@@ -274,7 +275,8 @@ public class AiConsultService {
     public void consultStream(SseEmitter emitter, Integer userId, String question, boolean highPerformance,
                               List<String> images, Map<String, Object> capabilityHint, String anonToken,
                               String conversationId) {
-        aiTaskExecutor.execute(() -> {
+        try {
+            aiTaskExecutor.execute(() -> {
             HttpURLConnection conn = null;
             // SSE 生命周期句柄：客户端断开或超时时，必须能主动掐断上游读取。
             // 此前完全没有注册 onTimeout/onError —— 客户端一断，转发线程仍阻塞在
@@ -408,7 +410,19 @@ public class AiConsultService {
                 readerRef.set(null);
                 if (conn != null) conn.disconnect();
             }
-        });
+            });
+        } catch (RejectedExecutionException e) {
+            // 线程池已满且不再退回调用线程执行（docs/14 CallerRunsPolicy 缺口）：
+            // 就地回 SSE error 事件并结束，避免 Tomcat 请求线程被长流占用。
+            log.warn("AI 流式咨询线程池已满，拒绝本次请求");
+            try {
+                emitter.send(SseEmitter.event().name("error")
+                        .data("{\"message\":\"当前咨询人数较多，请稍后重试\",\"errorCode\":\"AI_BUSY\"}"));
+            } catch (Exception ignore) {
+                // emitter 已断开，忽略
+            }
+            emitter.complete();
+        }
     }
 
     /**

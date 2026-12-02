@@ -25,6 +25,8 @@ from fastapi import APIRouter
 
 from agent import data_tools
 from agent.food_quality import check_nutrition
+from nutrition.calorie_fallback import lookup_calorie
+from nutrition.portion_policy import portion_policy_snapshot
 from utils.response_utils import success_response, error_response
 
 router = APIRouter()
@@ -38,6 +40,25 @@ def _num(v: Any) -> float:
         return float(v) if v is not None else 0.0
     except (TypeError, ValueError):
         return 0.0
+
+
+@router.get("/api/v1/food/portion-policy")
+async def portion_policy():
+    """份量口径说明（只读）：没有登记默认时不给克重，不用全局兜底。"""
+    return success_response(portion_policy_snapshot())
+
+
+@router.get("/api/v1/food/calorie-lookup")
+async def calorie_lookup(name: str, state: str = "", require_confirmed: bool = True):
+    """精确名热量查询：不做子串匹配，未审核/形态不符返回 available=false。
+
+    当前内部食物源尚未暴露 basis_review_status，因此默认全部按 pending 处理
+    —— 宁可不显示数值，也不复用旧硬编码表。
+    """
+    records = data_tools.foods() or []
+    result = lookup_calorie(name, records, state=state or None,
+                            require_confirmed=require_confirmed)
+    return success_response(result.to_dict())
 
 
 @router.get("/api/v1/food/library-audit")

@@ -139,4 +139,46 @@ class AiContextControllerMemoryCandidateTest {
         assertTrue(resp.getBody().getMessage().contains("不能再拒绝"));
         server.verify();
     }
+
+    @Test
+    @DisplayName("更正失败保留 404 与机器码，不折成 502")
+    void updatePreservesNotFound() {
+        server.expect(requestTo(BASE_URL + "/memory/m1"))
+                .andExpect(method(HttpMethod.PATCH))
+                .andExpect(content().string(containsString("\"user_id\":\"8\"")))
+                .andRespond(withStatus(HttpStatus.NOT_FOUND)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body("{\"success\":false,\"code\":404,"
+                                + "\"message\":\"记忆不存在、归属不符或内容重复\","
+                                + "\"detail\":\"NOT_FOUND_OR_DUPLICATE\"}"));
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("content", "不吃葱花");
+
+        ResponseEntity<ApiResponse<Object>> resp =
+                controller.memoryUpdate(auth, "m1", body);
+
+        assertEquals(404, resp.getStatusCodeValue());
+        assertEquals("NOT_FOUND_OR_DUPLICATE", resp.getBody().getErrorCode());
+        server.verify();
+    }
+
+    @Test
+    @DisplayName("撤回已退休记忆保留 404，前端可区分幂等状态")
+    void retirePreservesNotFound() {
+        server.expect(requestTo(BASE_URL + "/memory/m1/retire"))
+                .andExpect(method(HttpMethod.POST))
+                .andRespond(withStatus(HttpStatus.NOT_FOUND)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body("{\"success\":false,\"code\":404,"
+                                + "\"message\":\"记忆不存在或已退休\","
+                                + "\"detail\":\"NOT_FOUND\"}"));
+
+        ResponseEntity<ApiResponse<Object>> resp =
+                controller.memoryRetire(auth, "m1");
+
+        assertEquals(404, resp.getStatusCodeValue());
+        assertEquals("NOT_FOUND", resp.getBody().getErrorCode());
+        server.verify();
+    }
 }

@@ -169,7 +169,8 @@
               <label class="w">
                 <input v-model.number="it.weight" type="number" min="1" max="5000" step="any"
                        :aria-label="it.foodName + ' 克重'" placeholder="填克重" @input="it.weightSource = 'user'" /> g
-                <small v-if="it.weightSource === 'estimated'">估算</small>
+                <small v-if="it.weightSource === 'estimated'">估算，请核对</small>
+                <small v-else-if="!voiceWeightValid(it.weight)" class="warn">待确认克重</small>
               </label>
               <span class="st">{{ it.foodId ? '已匹配' : '库内未匹配' }}</span>
             </div>
@@ -693,8 +694,9 @@ async function handleVoiceText(text: string) {
     const parsed: VoiceMealItem[] = []
     for (const it of items) {
       const food = matchFoodByName(it?.food_name)
-      const source = it?.weight_source
-      const weight = (source === 'stated' || source === 'estimated') && voiceWeightValid(it?.weight)
+      const source = String(it?.weight_source || '').trim().toLowerCase()
+      // 有克重且不是「未说明」就保留；weightSource 原样带入，不再丢掉 user/food_default
+      const weight = source !== 'unspecified' && source !== '' && voiceWeightValid(it?.weight)
         ? Number(it.weight) : ''
       parsed.push({
         foodName: String(it?.food_name || '未知食物'), weight,

@@ -42,6 +42,14 @@ class ProductionStartupGuardTest {
     }
 
     @Test
+    void sqliteUrlQueryParametersDoNotBreakPathParsing() {
+        List<String> problems = ProductionStartupGuard.collectViolations(
+                ABS_DB + "?journal_mode=WAL&busy_timeout=5000", ABS_UPLOAD, "prod", Boolean.FALSE);
+
+        assertTrue(problems.isEmpty(), "连接参数不应被当成路径，实际：" + problems);
+    }
+
+    @Test
     void memoryDatabaseIsRejected() {
         List<String> problems = ProductionStartupGuard.collectViolations(
                 "jdbc:sqlite::memory:", ABS_UPLOAD, "prod", Boolean.FALSE);

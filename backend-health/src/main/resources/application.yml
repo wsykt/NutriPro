@@ -6,7 +6,10 @@ spring:
     # 生产必须显式指定绝对路径（HEALTH_DB_PATH=/app/data/health.db）。
     # 保留相对默认是为了本地开发开箱即用 —— 但相对路径依赖进程工作目录，
     # 换一种启动方式（jar / systemd / docker）就会静默指向不同的库文件。
-    url: jdbc:sqlite:${HEALTH_DB_PATH:./data/health.db}
+    # 新库统一开 WAL + busy_timeout：并发读写不再直接抛 database is locked，
+    # 写锁冲突最多等待 5s（sqlite-jdbc 支持在 URL 上配置 PRAGMA）。
+    # 生产仍必须用 HEALTH_DB_PATH 指定绝对路径（见 ProductionStartupGuard）。
+    url: jdbc:sqlite:${HEALTH_DB_PATH:./data/health.db}?journal_mode=WAL&busy_timeout=5000
     driver-class-name: org.sqlite.JDBC
   servlet:
     multipart:

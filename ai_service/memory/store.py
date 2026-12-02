@@ -952,10 +952,31 @@ class MemoryStore:
         if require_active:
             sql += " AND status=?"
             args.append(STATUS_ACTIVE)
+        action = {STATUS_RETIRED: "retire",
+                  STATUS_EXPIRED: "expire"}.get(status, "status_change")
         try:
             with self._cursor() as conn:
+                # 更正/撤销也要留 before/after（表注释的既有承诺）。
+                # 读取与更新在同一事务里，避免并发下审计到别的快照。
+                before = self._memory_row_in_conn(conn, mid)
                 cur = conn.execute(sql, args)
                 ok = cur.rowcount > 0
+                if ok and before:
+                    self._audit(
+                        conn, memory_id=mid,
+                        user_id=str(before["user_id"]),
+                        action=action, actor="user",
+                        reason=reason or (
+                            "用户撤回" if status == STATUS_RETIRED
+                            else "用户标记失效"),
+                        before_content=str(before["content"] or ""),
+                        after_content=str(before["content"] or ""),
+                        origin_conversation_id=str(
+                            before["origin_conversation_id"] or ""),
+                        origin_turn_seq=before["origin_turn_seq"],
+                        origin_run_id=str(before["origin_run_id"] or ""),
+                        origin_trace_id=str(before["origin_trace_id"] or ""),
+                        origin_actor_id=before["origin_actor_id"])
             if ok:
                 self.detach_memory(mid)  # 块内引用一并摘除
             return ok
@@ -981,8 +1002,14 @@ class MemoryStore:
         mid = str(memory_id or "").strip()
         if not mid:
             return None
-        sets: List[str] = ["status=?", "updated_at=?", "invalidated_reason=NULL"]
-        args: List[Any] = [STATUS_ACTIVE, _now_iso()]
+        now = _now_iso()
+        sets: List[str] = [
+            "status=?", "updated_at=?", "invalidated_reason=NULL",
+            # 更正 = 用户重新确认；历史 pending/superseded 行也回到已确认。
+            "confirmation=?", "confirmed_at=COALESCE(confirmed_at, ?)",
+            "superseded_by=NULL",
+        ]
+        args: List[Any] = [STATUS_ACTIVE, now, CONFIRM_CONFIRMED, now]
         if content is not None:
             text = str(content).strip()
             if not text:
@@ -1007,9 +1034,26 @@ class MemoryStore:
             args.append(str(user_id))
         try:
             with self._cursor() as conn:
+                before = self._memory_row_in_conn(conn, mid)
+                if not before:
+                    return None
                 cur = conn.execute(sql, args)
                 if cur.rowcount == 0:
                     return None
+                after_text = (str(content).strip() if content is not None
+                              else str(before["content"] or ""))
+                # 更正留 before/after：审计能回答"改前是什么、改后是什么"。
+                self._audit(
+                    conn, memory_id=mid, user_id=str(before["user_id"]),
+                    action="update", actor="user", reason="用户更正",
+                    before_content=str(before["content"] or ""),
+                    after_content=after_text,
+                    origin_conversation_id=str(
+                        before["origin_conversation_id"] or ""),
+                    origin_turn_seq=before["origin_turn_seq"],
+                    origin_run_id=str(before["origin_run_id"] or ""),
+                    origin_trace_id=str(before["origin_trace_id"] or ""),
+                    origin_actor_id=before["origin_actor_id"])
             rec = self.get(mid)
             if rec:
                 if content is not None or kind is not None:
@@ -1037,8 +1081,21 @@ class MemoryStore:
             args.append(str(user_id))
         try:
             with self._cursor() as conn:
+                before = self._memory_row_in_conn(conn, mid)
                 cur = conn.execute(sql, args)
                 ok = cur.rowcount > 0
+                if ok and before:
+                    # 行被移除，但审计保留"遗忘前是什么"。
+                    self._audit(
+                        conn, memory_id=mid, user_id=str(before["user_id"]),
+                        action="delete", actor="user", reason="用户遗忘",
+                        before_content=str(before["content"] or ""),
+                        origin_conversation_id=str(
+                            before["origin_conversation_id"] or ""),
+                        origin_turn_seq=before["origin_turn_seq"],
+                        origin_run_id=str(before["origin_run_id"] or ""),
+                        origin_trace_id=str(before["origin_trace_id"] or ""),
+                        origin_actor_id=before["origin_actor_id"])
             if ok:
                 self.detach_memory(mid)
             return ok

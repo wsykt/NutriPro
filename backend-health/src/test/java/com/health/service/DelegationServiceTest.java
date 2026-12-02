@@ -28,10 +28,15 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import org.springframework.dao.CannotAcquireLockException;
 
 /**
  * 代管服务端判定：subject 推导、范围/时间窗、撤销复查、同构拒绝、审计。
@@ -222,6 +227,28 @@ class DelegationServiceTest {
         List<DelegationAuditLog> rows = service.listAudit(2, 10);
 
         assertEquals(1, rows.size());
+    }
+
+    @Test
+    @DisplayName("撤销遇到 SQLite 写锁：退避后重试成功（docs/333 SEC-05）")
+    void revokeRetriesOnTransientWriteLock() {
+        doThrow(new CannotAcquireLockException("database is locked"))
+                .doNothing()
+                .when(relationService).deleteRelation(1, 10);
+
+        service.revoke(1, 10);
+
+        verify(relationService, times(2)).deleteRelation(1, 10);
+    }
+
+    @Test
+    @DisplayName("撤销写锁持续冲突：重试耗尽后原样抛出，由全局处理器映射 503")
+    void revokeRethrowsAfterRetriesExhausted() {
+        doThrow(new CannotAcquireLockException("database is locked"))
+                .when(relationService).deleteRelation(1, 10);
+
+        assertThrows(CannotAcquireLockException.class, () -> service.revoke(1, 10));
+        verify(relationService, times(3)).deleteRelation(1, 10);
     }
 
     @Test

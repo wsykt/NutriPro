@@ -154,6 +154,153 @@ class ChromaRetriever:
     def _all_collection_names(self):
         return [c["name"] for c in self.COLLECTION_DEFS]
 
+    # ------------------------------------------------------------
+    # 中文别名索引集合（docs/344、docs/347）
+    #
+    # 别名集合与正文集合物理分离：别名文档只用于语义/BM25 命中与精排，
+    # 命中后按 metadata 的 _alias_target_collection / _alias_target_id
+    # 回到原记录，再统一过治理过滤与引用授权。别名集合不写主库、不参与
+    # 默认全库检索，必须由调用方显式传入。
+    # ------------------------------------------------------------
+
+    ALIAS_TARGET_COLLECTION_KEY = "_alias_target_collection"
+    ALIAS_TARGET_ID_KEY = "_alias_target_id"
+
+    def _get_collection(self, name):
+        """按需打开集合（含别名集合），不改变 __init__ 的默认五库清单。"""
+        col = self.collections.get(name)
+        if col is None:
+            col = self.client.get_collection(
+                name, embedding_function=BGEEmbeddingFunction()
+            )
+            self.collections[name] = col
+        return col
+
+    def _ensure_alias_collection(self, name):
+        """为别名集合准备 BM25 状态；只索引一次，后续复用。"""
+        self._get_collection(name)
+        state = self._bm25_states.get(name)
+        if state is None:
+            state = {"dirty": False, "pending": {"documents": [], "metadatas": []},
+                     "bm25": BM25Retriever()}
+            self._bm25_states[name] = state
+        if state["bm25"]._is_indexed:
+            return
+        collection = self.collections[name]
+        total = collection.count()
+        if total <= 0:
+            return
+        data = collection.get(include=["documents", "metadatas"])
+        docs = data.get("documents") or []
+        metas = data.get("metadatas") or []
+        ids = data.get("ids") or []
+        if not docs:
+            return
+        index_metas = []
+        for i, meta in enumerate(metas):
+            item = dict(meta or {})
+            item["_collection"] = name
+            if i < len(ids):
+                item["_document_id"] = ids[i]
+            index_metas.append(item)
+        state["bm25"].index(docs, index_metas)
+        _logger.info(f"BM25 索引已建立 [{name}]，共 {len(docs)} 条记录")
+
+    def _resolve_alias_hits(self, results, alias_collections, rerank_text="content"):
+        """把别名命中替换成原记录；解析失败/原记录经治理拦截则丢弃。"""
+        alias_set = set(alias_collections or [])
+        resolved, unresolved = [], 0
+        for hit in results:
+            meta = hit.get("metadata") or {}
+            target_col = meta.get(self.ALIAS_TARGET_COLLECTION_KEY)
+            target_id = meta.get(self.ALIAS_TARGET_ID_KEY)
+            # 融合层可能保留 metadata._collection 而丢掉顶层 _collection，两处都认。
+            hit_col = hit.get("_collection") or meta.get("_collection")
+            hit_id = hit.get("_id") or meta.get("_document_id")
+            if hit_col not in alias_set or not target_col or not target_id:
+                resolved.append(hit)
+                continue
+            alias_text = hit.get("content") or ""
+            try:
+                target = self._get_collection(target_col).get(
+                    ids=[str(target_id)], include=["documents", "metadatas"]
+                )
+                docs = target.get("documents") or []
+                metas = target.get("metadatas") or []
+                if not docs or not metas:
+                    unresolved += 1
+                    continue
+                base_meta = dict(metas[0] or {})
+                base_meta["_collection"] = target_col
+                base_meta["_document_id"] = str(target_id)
+                base_meta["_alias_collection"] = hit_col
+                base_meta["_alias_id"] = hit_id
+                new_hit = {
+                    "content": docs[0],
+                    "similarity": hit.get("similarity", 0),
+                    "metadata": base_meta,
+                    "_id": str(target_id),
+                    "_collection": target_col,
+                }
+                if rerank_text == "alias":
+                    new_hit["rerank_text"] = alias_text
+                if "rerank_score" in hit:
+                    new_hit["rerank_score"] = hit["rerank_score"]
+                resolved.append(new_hit)
+            except Exception as exc:
+                unresolved += 1
+                _logger.warning(f"别名命中解析失败 [{hit.get('_collection')}/{hit.get('_id')}]: {exc}")
+        return resolved, unresolved
+
+    @staticmethod
+    def _family_key(result):
+        """同族键 = 来源 + 表格/列（严格模式；没有表列定位就不分组）。"""
+        meta = result.get("metadata") or {}
+        locator = meta.get("locator")
+        table = column = None
+        if isinstance(locator, dict):
+            table, column = locator.get("table"), locator.get("column")
+        elif isinstance(locator, str) and locator:
+            try:
+                import json as _json
+                parsed = _json.loads(locator)
+                if isinstance(parsed, dict):
+                    table, column = parsed.get("table"), parsed.get("column")
+            except Exception:
+                pass
+            if not table:
+                import re as _re
+                m = _re.search(r"table=([^&;,\s]+)", locator)
+                if m:
+                    table = m.group(1)
+                m = _re.search(r"column=([^&;,\s]+)", locator)
+                if m:
+                    column = m.group(1)
+        if not table:
+            return None
+        source = meta.get("source_id") or meta.get("source") or meta.get("_collection") or ""
+        return f"{source}|{table}|{column or ''}"
+
+    def _apply_family_policy(self, results, policy):
+        """同族上限实验开关：超出的同族结果后移，不直接删除（可回滚/可对照）。"""
+        if not policy or not results:
+            return results, 0
+        cap = int(policy.get("cap", 2))
+        if cap <= 0:
+            return results, 0
+        counts, kept, deferred = {}, [], []
+        for item in results:
+            key = self._family_key(item)
+            if key is None:
+                kept.append(item)
+                continue
+            counts[key] = counts.get(key, 0) + 1
+            if counts[key] <= cap:
+                kept.append(item)
+            else:
+                deferred.append(item)
+        return kept + deferred, len(deferred)
+
     @chromadb_retry
     def search(self, query, top_k=3, target_crowd=None, collections=None, doc_level=None,
                usage=None, diagnostics=None):
@@ -184,7 +331,7 @@ class ChromaRetriever:
 
         for col_name in col_names:
             try:
-                collection = self.collections[col_name]
+                collection = self._get_collection(col_name)
                 collection_count = collection.count()
             except Exception as e:
                 diag["collections_failed"] += 1
@@ -391,7 +538,8 @@ class ChromaRetriever:
             return len(common) / len(all_chars) if all_chars else 0.0
 
     def hybrid_retrieve(self, query, top_k=5, target_crowd=None, collections=None, doc_level=None,
-                        use_rerank=True, usage=None, diagnostics=None):
+                        use_rerank=True, usage=None, diagnostics=None,
+                        alias_collections=None, rerank_text="content", family_policy=None):
         """BM25 + 向量双路融合检索（五库隔离：可指定 collections 并行多库检索）
 
         doc_level: document/paragraph/fact 三级检索粒度过滤（None → 不限）
@@ -401,18 +549,29 @@ class ChromaRetriever:
         由调用方合并后统一精排一次，避免 CPU 交叉编码器被反复调用）。
         usage: 用途授权；None 时仍执行撤回过滤并标注来源等级。
         diagnostics: 可选诊断字典，输出状态/失败集合/治理拦截统计。
+        alias_collections: 中文别名索引集合（docs/344）。只在显式传入时检索；
+        命中后先换回原记录再治理，引用仍指向原文。
+        rerank_text: content（默认，旧行为）| alias（精排读中文别名索引文本）。
+        family_policy: 同族上限实验开关，例如 {"cap": 2}；超限结果后移不删除。
         """
         diag = diagnostics if diagnostics is not None else {}
         vec_diag = {}
+        alias_collections = list(alias_collections or [])
 
         # 检索前合并重建各集合 BM25 索引（批量摄入后仅在此处重建一次）
         self._rebuild_bm25_if_dirty()
+        for alias_name in alias_collections:
+            self._ensure_alias_collection(alias_name)
 
         candidate_k = top_k * settings.RERANKER_CANDIDATE_MULTIPLIER
+        search_collections = list(collections) if collections else self._all_collection_names()
+        for alias_name in alias_collections:
+            if alias_name not in search_collections:
+                search_collections.append(alias_name)
 
         def vector_search_fn(q, top_k=top_k):
             return self.search(q, top_k=top_k, target_crowd=target_crowd,
-                               collections=collections, doc_level=doc_level,
+                               collections=search_collections, doc_level=doc_level,
                                usage=usage, diagnostics=vec_diag)
 
         try:
@@ -421,7 +580,7 @@ class ChromaRetriever:
                 query=query,
                 vector_search_fn=vector_search_fn,
                 bm25_states=self._bm25_states,
-                collections=collections if collections else self._all_collection_names(),
+                collections=search_collections,
                 top_k=candidate_k,
                 vector_weight=0.6,
                 bm25_weight=0.4,
@@ -431,6 +590,36 @@ class ChromaRetriever:
             _logger.warning(f"混合检索降级为纯向量检索: {e}")
             results = vector_search_fn(query, candidate_k)
 
+        # 别名命中先解析回原记录：治理、引用授权与撤回都必须作用在原文 metadata。
+        alias_resolved = alias_unresolved = 0
+        if alias_collections:
+            results, alias_unresolved = self._resolve_alias_hits(
+                results, alias_collections, rerank_text=rerank_text)
+            alias_resolved = sum(
+                1 for r in results if (r.get("metadata") or {}).get("_alias_collection"))
+            # 别名文档可能把同一条原文重复带回，按原记录去重，保留最高分。
+            dedup, by_key = [], {}
+            for hit in sorted(results, key=lambda x: x.get("similarity", 0), reverse=True):
+                meta = hit.get("metadata") or {}
+                key = (hit.get("_collection") or meta.get("_collection"),
+                       hit.get("_id") or meta.get("_document_id"))
+                if not any(key):
+                    dedup.append(hit)
+                    continue
+                kept = by_key.get(key)
+                if kept is None:
+                    by_key[key] = hit
+                    dedup.append(hit)
+                    continue
+                # 同一原文既被正文命中又被别名命中时，保留高分那条，
+                # 但把别名文本与来源标注补上，供精排读取。
+                if not kept.get("rerank_text") and hit.get("rerank_text"):
+                    kept["rerank_text"] = hit["rerank_text"]
+                    kept_meta = kept.setdefault("metadata", {})
+                    kept_meta["_alias_collection"] = meta.get("_alias_collection")
+                    kept_meta["_alias_id"] = meta.get("_alias_id")
+            results = dedup
+
         # 融合结果里可能含 BM25-only 命中，必须在精排前统一过治理规则，
         # 否则未授权的低等级知识会占用候选位、把合规结果挤掉。
         raw_count = len(results)
@@ -439,12 +628,21 @@ class ChromaRetriever:
         # 本地 reranker 精排（不可用时原样返回，此处统一截断到 top_k）
         if use_rerank and results:
             results = reranker.rerank(query, results, top_k=top_k, usage=usage)
+        family_moved = 0
+        if family_policy:
+            results, family_moved = self._apply_family_policy(results, family_policy)
         final_results = results[:top_k]
 
         diag.update(vec_diag)
         diag["governance"] = governance
         diag["raw_hits"] = raw_count
         diag["returned"] = len(final_results)
+        diag["alias_collections"] = alias_collections
+        diag["alias_resolved"] = alias_resolved
+        diag["alias_unresolved"] = alias_unresolved
+        diag["alias_rerank_text"] = rerank_text
+        diag["family_policy"] = family_policy
+        diag["family_moved"] = family_moved
         diag["status"] = rc.decide_status(
             raw_hits=raw_count,
             kept_hits=len(final_results),

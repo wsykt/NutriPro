@@ -114,6 +114,33 @@ class TestStore:
         assert "不吃香菜" not in summaries, summaries
         assert "对香菜过敏" in summaries, summaries
 
+    def test_correction_retire_delete_leave_before_after_audit(self, store):
+        """更正/撤回/遗忘都留审计（表注释承诺），更正前后可对照。"""
+        rec = store.add("1", "不吃香菜", KIND_CONSTRAINT)
+        updated = store.update(rec["id"], user_id="1", content="不吃葱花")
+        assert updated and updated["content"] == "不吃葱花"
+        update_row = next(a for a in store.list_audit("1")
+                          if a["action"] == "update")
+        assert update_row["before_content"] == "不吃香菜"
+        assert update_row["after_content"] == "不吃葱花"
+
+        assert store.retire(rec["id"], user_id="1")
+        retire_row = next(a for a in store.list_audit("1")
+                          if a["action"] == "retire")
+        assert retire_row["before_content"] == "不吃葱花"
+
+        rec2 = store.add("1", "正在减脂", KIND_GOAL)
+        assert store.delete(rec2["id"], user_id="1")
+        assert any(a["action"] == "delete" and a["memory_id"] == rec2["id"]
+                   for a in store.list_audit("1"))
+
+    def test_cross_kind_same_object_do_not_supersede(self, store):
+        """偏好与禁忌是不同 kind：喜欢香菜不会取代不吃香菜。"""
+        store.add("1", "不吃香菜", KIND_CONSTRAINT)
+        store.add("1", "喜欢香菜", KIND_PREFERENCE)
+        active = {m["content"] for m in store.list("1")}
+        assert active == {"不吃香菜", "喜欢香菜"}
+
 
 # ============================================================
 # 2. 规则抽取层
@@ -140,6 +167,25 @@ class TestExtractor:
         items = extract("我习惯早上运动")
         assert any(i["kind"] == KIND_HABIT and i["content"] == "早上运动"
                    for i in items)
+
+    def test_positive_preference_extracted(self):
+        """明确第一人称正向偏好 → preference 候选内容（与忌口分开）。"""
+        items = extract("我特别喜欢吃香菜")
+        assert (KIND_PREFERENCE, "喜欢香菜") in {
+            (i["kind"], i["content"]) for i in items}
+
+    def test_negative_preference_not_extracted_as_positive(self):
+        """不喜欢/不太喜欢不得被抽成正向偏好。"""
+        for text in ("我不喜欢吃香菜", "我不太喜欢吃香菜"):
+            items = extract(text)
+            assert all(i["kind"] != KIND_PREFERENCE for i in items), text
+        assert any(i["kind"] == KIND_CONSTRAINT
+                   for i in extract("我不喜欢吃香菜"))
+
+    def test_preference_question_and_third_party_rejected(self):
+        assert extract("我喜欢吃香菜吗") == []
+        assert extract("我妈喜欢吃香菜") == []
+        assert extract("我喜欢这个建议") == []
 
     def test_capture_stops_at_punctuation(self):
         """"不吃香菜可以吗" → 只抽"不吃香菜"，不吃进"可以吗"。"""

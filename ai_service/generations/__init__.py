@@ -18,6 +18,12 @@ from generations.prompt_rollback import (
     remove_override,
     write_override,
 )
+from generations.article_claim_review import (
+    build_review_packet,
+    freeze_guard,
+    load_profile,
+    validate_profile,
+)
 
 __all__ = [
     "GenerationStore",
@@ -26,4 +32,8 @@ __all__ = [
     "list_overrides",
     "remove_override",
     "write_override",
+    "build_review_packet",
+    "freeze_guard",
+    "load_profile",
+    "validate_profile",
 ]

@@ -18,7 +18,11 @@ import java.util.concurrent.ThreadPoolExecutor;
  *
  * 关键设计：
  * 1. 核心 2 / 最大 8 / 队列 20：单机竞赛场景足够，避免线程过度扩张
- * 2. CallerRunsPolicy 拒绝策略：满载时由调用线程执行，保证任务不丢失（同步兜底）
+ * 2. AbortPolicy 拒绝策略：满载时快速失败，**不得**把任务退回调用线程执行。
+ *    本池同时承载 SSE 长流（单条最长 300s），CallerRunsPolicy 会让 Tomcat
+ *    请求线程直接跑长流，占住请求线程直至结束（docs/14、docs/210 §5.3 已列为缺口）。
+ *    调用方需各自捕获 {@link java.util.concurrent.RejectedExecutionException}：
+ *    SSE 就地回 error 事件并 complete，后台任务标记失败。
  * 3. TaskDecorator 透传 MDC：异步线程继承主线程的 traceId / userId，保证全链路日志可串联
  */
 @Configuration
@@ -35,7 +39,8 @@ public class AsyncConfig {
         executor.setThreadNamePrefix("ai-task-");
         executor.setWaitForTasksToCompleteOnShutdown(true);
         executor.setAwaitTerminationSeconds(30);
-        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
+        // 满载快速失败；绝不能由调用线程（Tomcat 请求线程）执行 SSE 长流。
+        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.AbortPolicy());
         // TraceId / userId 全链路透传：异步线程继承调用线程的 MDC 上下文
         executor.setTaskDecorator(mdcPropagateDecorator());
         executor.initialize();

@@ -1,0 +1,19 @@
+{"claim_id": "cb-4471b11e9b7df1e8", "editorial_status": "rejected", "machine_bucket": "unsupported", "expected_codes": ["claim_population_scope_not_retained", "claim_sentence_support_insufficient"]}
+{"claim_id": "cb-1bc3077dbf41cdc2", "editorial_status": "rejected", "machine_bucket": "unsupported", "expected_codes": ["claim_citation_missing"]}
+{"claim_id": "cb-0ff61adc143f5644", "editorial_status": "rejected", "machine_bucket": "unsupported", "expected_codes": ["claim_citation_missing", "claim_abstract_scope_overreach"]}
+{"claim_id": "cb-42579cc19d7a68fa", "editorial_status": "pending", "machine_bucket": "insufficient", "expected_codes": ["claim_sentence_support_undetermined"]}
+{"claim_id": "cb-3e7987d5df46637a", "editorial_status": "pending", "machine_bucket": "supported_surface", "expected_codes": []}
+{"claim_id": "cb-42d2d7a5ddafd57f", "editorial_status": "pending", "machine_bucket": "insufficient", "expected_codes": ["claim_sentence_support_undetermined"]}
+{"claim_id": "cb-325e5296a16cf46d", "editorial_status": "rejected", "machine_bucket": "unsupported", "expected_codes": ["claim_population_scope_not_retained"]}
+{"claim_id": "cb-2a9e168ae55bcc95", "editorial_status": "rejected", "machine_bucket": "unsupported", "expected_codes": ["claim_population_scope_not_retained"]}
+{"claim_id": "cb-fd958a8136aa8c19", "editorial_status": "rejected", "machine_bucket": "unsupported", "expected_codes": ["claim_source_page_span_not_unique", "claim_sentence_support_undetermined"]}
+{"claim_id": "cb-9df817e444d0c5be", "editorial_status": "pending", "machine_bucket": "insufficient", "expected_codes": ["claim_sentence_support_undetermined"]}
+{"claim_id": "cb-487063ac6ad68041", "editorial_status": "pending", "machine_bucket": "insufficient", "expected_codes": ["claim_sentence_support_undetermined"]}
+{"claim_id": "cb-13c5b1868528c486", "editorial_status": "rejected", "machine_bucket": "unsupported", "expected_codes": ["claim_source_page_span_not_unique", "claim_sentence_support_undetermined"]}
+{"claim_id": "cb-2ff557c7da228085", "editorial_status": "pending", "machine_bucket": "insufficient", "expected_codes": ["claim_sentence_support_undetermined"]}
+{"claim_id": "cb-5062317c3a51a1bf", "editorial_status": "rejected", "machine_bucket": "unsupported", "expected_codes": ["chart_range_closes_open_bound", "chart_title_row_mismatch", "claim_numbers_only_no_sentence_support"]}
+{"claim_id": "cb-38f8e56b1677ddb0", "editorial_status": "pending", "machine_bucket": "unsupported", "expected_codes": ["claim_sentence_support_insufficient"]}
+{"claim_id": "cb-d37cb3e33283673c", "editorial_status": "pending", "machine_bucket": "insufficient", "expected_codes": ["claim_sentence_support_undetermined"]}
+{"claim_id": "cb-01702dcd7a54e2e3", "editorial_status": "rejected", "machine_bucket": "unsupported", "expected_codes": ["claim_sentence_support_insufficient", "claim_specialist_condition_missing"]}
+{"claim_id": "cb-49aae69c27e11ec8", "editorial_status": "pending", "machine_bucket": "unsupported", "expected_codes": ["claim_sentence_support_insufficient"]}
+{"claim_id": "cb-cd2f251a6e58a102", "editorial_status": "rejected", "machine_bucket": "unsupported", "expected_codes": ["claim_citation_missing", "claim_abstract_scope_overreach"]}

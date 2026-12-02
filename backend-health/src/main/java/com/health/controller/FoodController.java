@@ -3,6 +3,7 @@ package com.health.controller;
 import com.health.dto.ApiResponse;
 import com.health.dto.FoodDTO;
 import com.health.entity.Food;
+import com.health.repository.FoodRepository;
 import com.health.service.FoodService;
 import com.health.util.ErrorResponses;
 import org.springframework.http.ResponseEntity;
@@ -19,11 +20,14 @@ public class FoodController {
 
     private final FoodService foodService;
     private final com.health.service.AiChatClientService aiChatClient;
+    private final FoodRepository foodRepository;
 
     public FoodController(FoodService foodService,
-                          com.health.service.AiChatClientService aiChatClient) {
+                          com.health.service.AiChatClientService aiChatClient,
+                          FoodRepository foodRepository) {
         this.foodService = foodService;
         this.aiChatClient = aiChatClient;
+        this.foodRepository = foodRepository;
     }
 
     /**
@@ -87,6 +91,67 @@ public class FoodController {
             return ResponseEntity.badRequest().body(ApiResponse.error("食物不存在"));
         }
         return ResponseEntity.ok(ApiResponse.success(food));
+    }
+
+    /**
+     * 精确名热量查询（docs/333 CAL）：
+     * 只接受已通过口径审核的目标记录，不做子串匹配，不落默认值。
+     * 未命中/未审核/生熟不符/同名歧义时 available=false。
+     */
+    @GetMapping("/calorie-lookup")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> calorieLookup(
+            @RequestParam(name = "name") String name,
+            @RequestParam(name = "state", defaultValue = "") String state) {
+        String target = name == null ? "" : name.trim().replace("（", "(").replace("）", ")");
+        Map<String, Object> out = new java.util.LinkedHashMap<>();
+        out.put("name", target);
+        if (target.isEmpty()) {
+            out.put("available", false);
+            out.put("reason", "empty_name");
+            return ResponseEntity.ok(ApiResponse.success(out));
+        }
+        List<Food> rows = foodRepository.findByNameExact(target);
+        rows = rows.stream()
+                .filter(f -> "confirmed".equalsIgnoreCase(f.getBasisReviewStatus()))
+                .collect(java.util.stream.Collectors.toList());
+        if (rows.isEmpty()) {
+            out.put("available", false);
+            out.put("reason", "not_found_or_basis_pending");
+            return ResponseEntity.ok(ApiResponse.success(out));
+        }
+        if (state != null && !state.trim().isEmpty()) {
+            String want = state.trim().toLowerCase();
+            rows = rows.stream()
+                    .filter(f -> want.equalsIgnoreCase(f.getFoodState()))
+                    .collect(java.util.stream.Collectors.toList());
+            if (rows.isEmpty()) {
+                out.put("available", false);
+                out.put("reason", "state_mismatch");
+                return ResponseEntity.ok(ApiResponse.success(out));
+            }
+        }
+        java.util.Set<java.math.BigDecimal> values = rows.stream()
+                .map(Food::getCalorie).filter(java.util.Objects::nonNull)
+                .collect(java.util.stream.Collectors.toSet());
+        if (values.isEmpty()) {
+            out.put("available", false);
+            out.put("reason", "calorie_missing");
+            return ResponseEntity.ok(ApiResponse.success(out));
+        }
+        if (values.size() > 1) {
+            out.put("available", false);
+            out.put("reason", "ambiguous");
+            return ResponseEntity.ok(ApiResponse.success(out));
+        }
+        Food best = rows.get(0);
+        out.put("available", true);
+        out.put("reason", "ok");
+        out.put("kcal_per_100g", best.getCalorie());
+        out.put("matched_food_id", best.getFoodId());
+        out.put("matched_name", best.getFoodName());
+        out.put("food_state", best.getFoodState());
+        out.put("basis_review_status", best.getBasisReviewStatus());
+        return ResponseEntity.ok(ApiResponse.success(out));
     }
 
     @PostMapping("/batch-lookup")

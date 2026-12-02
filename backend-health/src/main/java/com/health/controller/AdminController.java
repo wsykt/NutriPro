@@ -7,6 +7,7 @@ import com.health.entity.ArticleAnalysis;
 import com.health.entity.ExerciseRecord;
 import com.health.entity.FamilyRelation;
 import com.health.entity.Food;
+import com.health.entity.FoodBasisAudit;
 import com.health.entity.Recipe;
 import com.health.entity.User;
 import com.health.service.ArticleAnalysisService;
@@ -17,6 +18,8 @@ import com.health.service.ExerciseRecordService;
 import com.health.service.FamilyRelationService;
 import com.health.service.FoodBasisReviewService;
 import com.health.service.FoodService;
+import com.health.repository.FoodBasisAuditRepository;
+import com.health.repository.FoodRepository;
 import com.health.service.ProfileService;
 import com.health.service.RecipeService;
 import com.health.util.AuthUtil;
@@ -42,6 +45,8 @@ public class AdminController {
     private final ProfileService profileService;
     private final FoodService foodService;
     private final FoodBasisReviewService foodBasisReviewService;
+    private final FoodBasisAuditRepository foodBasisAuditRepository;
+    private final FoodRepository foodRepository;
     private final FamilyRelationService relationService;
     private final ExerciseRecordService exerciseRecordService;
     private final RecipeService recipeService;
@@ -52,6 +57,8 @@ public class AdminController {
 
     public AdminController(ProfileService profileService, FoodService foodService,
                            FoodBasisReviewService foodBasisReviewService,
+                           FoodBasisAuditRepository foodBasisAuditRepository,
+                           FoodRepository foodRepository,
                            FamilyRelationService relationService,
                            ExerciseRecordService exerciseRecordService, RecipeService recipeService,
                            ArticleService articleService, ArticleAnalysisService articleAnalysisService,
@@ -60,6 +67,8 @@ public class AdminController {
         this.profileService = profileService;
         this.foodService = foodService;
         this.foodBasisReviewService = foodBasisReviewService;
+        this.foodBasisAuditRepository = foodBasisAuditRepository;
+        this.foodRepository = foodRepository;
         this.relationService = relationService;
         this.exerciseRecordService = exerciseRecordService;
         this.recipeService = recipeService;
@@ -283,6 +292,53 @@ public class AdminController {
         result.put("operator", operator);
         return ResponseEntity.ok(ApiResponse.success(
                 "confirm".equals(action) ? "食物口径已确认" : "食物口径已撤回", result));
+    }
+
+    /**
+     * 食物口径审核事件（只读，docs/355 §1.3）。
+     *
+     * <p>管理端要能回答"谁在什么时候、基于哪一版来源、把状态从什么改成什么、为什么"。
+     * 审计表只追加，本接口不改任何状态；{@code evidenceJson} 原样返回，便于复核
+     * 数值范围、生熟/可食部口径与操作者留痕。</p>
+     */
+    @GetMapping("/food/{foodId}/basis-audit")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> basisAudit(@PathVariable Integer foodId) {
+        Food food = foodRepository.findById(foodId).orElse(null);
+        if (food == null) {
+            throw BusinessException.notFound("食物不存在");
+        }
+        List<FoodBasisAudit> audits = foodBasisAuditRepository.findByFoodIdOrderByAuditIdAsc(foodId);
+        List<Map<String, Object>> items = new ArrayList<>();
+        for (FoodBasisAudit a : audits) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("auditId", a.getAuditId());
+            row.put("action", a.getAction());
+            row.put("fromStatus", a.getFromStatus());
+            row.put("toStatus", a.getToStatus());
+            row.put("reason", a.getReason());
+            row.put("evidenceVersion", a.getEvidenceVersion());
+            row.put("evidenceLocator", a.getEvidenceLocator());
+            row.put("evidenceJson", a.getEvidenceJson());
+            row.put("operatorId", a.getOperatorId());
+            row.put("operatorName", a.getOperatorName());
+            row.put("requestId", a.getRequestId());
+            row.put("createdAt", a.getCreatedAt());
+            items.add(row);
+        }
+        Map<String, Object> current = new LinkedHashMap<>();
+        current.put("foodId", food.getFoodId());
+        current.put("foodName", food.getFoodName());
+        current.put("basisReviewStatus", food.getBasisReviewStatus());
+        current.put("sourceVersion", food.getSourceVersion());
+        current.put("foodState", food.getFoodState());
+        current.put("preparationMethod", food.getPreparationMethod());
+        current.put("basisMassG", food.getBasisMassG());
+        current.put("edibleBasis", food.getEdibleBasis());
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("current", current);
+        result.put("count", items.size());
+        result.put("items", items);
+        return ResponseEntity.ok(ApiResponse.success(result));
     }
 
     @GetMapping("/stats/crowd-type")

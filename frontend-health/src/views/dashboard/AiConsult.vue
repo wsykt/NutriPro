@@ -512,6 +512,9 @@
         <!-- ===== P2 长期记忆（D4：可见即可控）===== -->
         <div class="rail-h mt"><Brain :size="11" />AI 记住的我</div>
         <div class="mem-panel">
+          <div class="mem-hint">
+            待确认候选点「记住」后才成为长期记忆；确认记忆只影响后续建议，不等于已记餐。
+          </div>
           <!-- 待确认：抽到候选先摆出来，用户点「记住」才写入记忆 -->
           <div v-if="pendingItems.length || pendingLoading" class="mem-pending">
             <div class="mem-pending-h">待确认 <span>{{ pendingItems.length }}</span></div>
@@ -2707,6 +2710,11 @@ onMounted(async () => {
 .mem-panel {
   padding: 8px 9px; border-radius: 10px;
   background: rgba(255, 255, 255, .6); border: 1px solid rgba(217, 162, 74, .16);
+}
+.mem-hint {
+  font-size: 9px; line-height: 1.6; color: #A89575;
+  padding: 0 0 6px; border-bottom: 1px dashed rgba(217, 162, 74, .12);
+  margin-bottom: 2px;
 }
 .mem-row {
   display: flex; align-items: center; gap: 6px;

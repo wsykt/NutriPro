@@ -249,7 +249,8 @@ public class AiContextController {
         Map<String, Object> payload = new HashMap<>(body);
         // 归属只认登录态，防止改他人记忆
         payload.put("user_id", String.valueOf(current.getUserId()));
-        return forwardExchange(HttpMethod.PATCH, "/memory/" + memoryId,
+        // 更正失败的原因对用户可判定（重复/归属不符为 404）；不能折成 502。
+        return forwardExchangePreservingStatus(HttpMethod.PATCH, "/memory/" + memoryId,
                 payload, "更正记忆");
     }
 
@@ -277,7 +278,7 @@ public class AiContextController {
         }
         String path = "/memory/" + memoryId + "?user_id="
                 + urlEncode(String.valueOf(current.getUserId()));
-        return forwardExchange(HttpMethod.DELETE, path, null, "删除记忆");
+        return forwardExchangePreservingStatus(HttpMethod.DELETE, path, null, "删除记忆");
     }
 
     @PostMapping("/memory/{memoryId}/retire")
@@ -290,7 +291,9 @@ public class AiContextController {
         }
         Map<String, Object> payload = new HashMap<>();
         payload.put("user_id", current.getUserId());
-        return forwardPost("/memory/" + memoryId + "/retire", payload, "退役记忆");
+        // 已退休再撤回是幂等 404；保留 4xx 让前端能区分"已撤回"和"服务故障"。
+        return forwardExchangePreservingStatus(HttpMethod.POST,
+                "/memory/" + memoryId + "/retire", payload, "退役记忆");
     }
 
     // ------------------------------------------------------------------
@@ -640,14 +643,37 @@ public class AiContextController {
         }
     }
 
-    /** 转发 PATCH/DELETE 等非 POST 请求（payload 为 null 时不带 body）。 */
-    private ResponseEntity<ApiResponse<Object>> forwardExchange(
+    /**
+     * 转发 PATCH/DELETE/POST 并保留 AI 的 4xx 状态码。
+     *
+     * <p>更正与撤回需要区分「归属不符/重复/已撤回」这类可判定结果；
+     * 折成 502 会让前端把用户操作失败误判成服务故障。机器码同样经
+     * {@link #machineCodeOf} 透出。
+     */
+    @SuppressWarnings("unchecked")
+    private ResponseEntity<ApiResponse<Object>> forwardExchangePreservingStatus(
             HttpMethod method, String path, Map<String, Object> payload, String what) {
         try {
             HttpEntity<Object> entity = payload == null ? null : new HttpEntity<>(payload);
             Map<?, ?> resp = aiRestTemplate.exchange(
                     restClientConfig.getAiBaseUrl() + path, method, entity, Map.class).getBody();
             return unwrap(resp);
+        } catch (HttpStatusCodeException e) {
+            int code = e.getRawStatusCode();
+            String message = what + "失败";
+            Map<?, ?> body = null;
+            try {
+                body = new com.fasterxml.jackson.databind.ObjectMapper()
+                        .readValue(e.getResponseBodyAsString(), Map.class);
+                if (body != null && body.get("message") != null) {
+                    message = String.valueOf(body.get("message"));
+                }
+            } catch (Exception ignored) {
+                // 解析失败时仍保留状态码，消息用兜底文案
+            }
+            log.warn("{}失败({}): {}", what, code, message);
+            return ResponseEntity.status(code >= 400 && code < 600 ? code : 502)
+                    .body(ApiResponse.error(code, machineCodeOf(body), message));
         } catch (Exception e) {
             log.warn("{}失败: {}", what, e.getMessage());
             return ResponseEntity.status(HttpStatus.BAD_GATEWAY)

@@ -7,6 +7,20 @@
       <div><span>待审核</span><strong>{{ summary ? (summary.statuses.pending_review || 0) : '—' }}</strong></div>
     </div>
     <p class="knowledge-notice">本页展示扩充候选。核对过来源页面与完成医学审核是两项记录；是否进入正式检索仍需单独验证和启用。</p>
+    <div v-if="officialEntries.length" class="official-candidates" aria-label="官网候选核对">
+      <h4>官网候选（按实际 ID 分开核对）</h4>
+      <p class="muted">
+        中国营养学会、WHO、国家卫健委的候选分别核对原始页面、段落锚点与快照；
+        未记录公开引用用途时按待审处理，不进入公开稿，也不得把数值跨人群使用。
+      </p>
+      <ul>
+        <li v-for="entry in officialEntries" :key="entry.id">
+          <span class="ad-chip">{{ officialCandidateGroup(entry) }}</span>
+          <strong>{{ entry.title }}</strong>
+          <span class="muted">{{ entry.id }} · {{ knowledgeStatusLabel(entry.review_status) }} · 公开引用用途未记录时保持待审</span>
+        </li>
+      </ul>
+    </div>
     <div class="knowledge-cycle" aria-label="知识改进任务">
       <h4>知识改进任务</h4>
       <template v-if="improvement?.available">
@@ -61,7 +75,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { knowledgeReviewApi, type KnowledgeCandidate, type KnowledgeCatalog, type KnowledgeImprovement } from '@/api/knowledgeReview'
-import { safeSourceUrl, numericBasisRows, knowledgeStatusLabel, validKnowledgeCatalog, validKnowledgeCandidate, knowledgePageLabel, knowledgeClassLabel } from '@/utils/knowledgeReview'
+import { safeSourceUrl, numericBasisRows, knowledgeStatusLabel, validKnowledgeCatalog, validKnowledgeCandidate, knowledgePageLabel, knowledgeClassLabel, officialCandidateGroup } from '@/utils/knowledgeReview'
 const sourceClass = ref('')
 const keyword = ref(''), status = ref(''), page = ref(0), total = ref(0), totalPages = ref(0)
 const loading = ref(false), error = ref(''), items = ref<KnowledgeCandidate[]>([])
@@ -70,6 +84,7 @@ function cycleStatus(status: string) { return ({ completed: '已完成', failed:
 const summary = ref<KnowledgeCatalog['summary'] | null>(null)
 const selectedId = ref(''), detail = ref<KnowledgeCandidate | null>(null), detailLoading = ref(false), detailError = ref('')
 const basis = computed(() => numericBasisRows(detail.value?.numeric_basis))
+const officialEntries = computed(() => items.value.filter(entry => !!officialCandidateGroup(entry)))
 let listSequence = 0, detailSequence = 0
 function closeDetail() { detailSequence++; selectedId.value = ''; detail.value = null; detailError.value = ''; detailLoading.value = false }
 function load() { return loadPage(true) }
@@ -116,6 +131,10 @@ onUnmounted(() => { listSequence++; detailSequence++ })
 .knowledge-summary > div { padding:16px;border:1px solid var(--ad-line);border-radius:12px;display:grid;gap:8px; }
 .knowledge-summary span { color:var(--ad-sub);font-size:12px; }.knowledge-summary strong { color:var(--ad-title);font-size:26px; }
 .knowledge-notice { background:var(--ad-accent-soft);padding:14px;border-radius:10px;line-height:1.8;font-size:13px; }
+.official-candidates { margin:14px 0;padding:14px;border:1px solid #e7d9b8;border-radius:10px;background:#fffdf7;font-size:13px;line-height:1.8; }
+.official-candidates h4 { margin:0 0 6px;color:var(--ad-title); }
+.official-candidates ul { margin:8px 0 0;padding-left:18px; }
+.official-candidates li { margin:6px 0; }
 .ad-filters label { display:grid;gap:6px; }.knowledge-layout { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:start; }
 .knowledge-layout:not(:has(.knowledge-detail)) { grid-template-columns:1fr; }
 .knowledge-list { display:grid;gap:12px; }.knowledge-entry { text-align:left;background:var(--ad-card);color:var(--ad-text);border:1px solid var(--ad-line);border-radius:12px;padding:18px;cursor:pointer;font:inherit; }

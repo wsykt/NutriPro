@@ -124,15 +124,23 @@ public class ProductionStartupGuard implements CommandLineRunner {
         return problems;
     }
 
-    /** 从 jdbc:sqlite:xxx 中取出文件路径；非 SQLite URL 返回 null。 */
+    /**
+     * 从 jdbc:sqlite:xxx 中取出文件路径；非 SQLite URL 返回 null。
+     *
+     * <p>URL 可能带连接参数（如 {@code ?journal_mode=WAL&busy_timeout=5000}，见
+     * application.yml），参数不属于文件路径，必须剥掉再判定绝对路径与内存库。</p>
+     */
     static String sqlitePath(String datasourceUrl) {
         if (datasourceUrl == null) {
             return null;
         }
         String prefix = "jdbc:sqlite:";
-        return datasourceUrl.startsWith(prefix)
-                ? datasourceUrl.substring(prefix.length())
-                : null;
+        if (!datasourceUrl.startsWith(prefix)) {
+            return null;
+        }
+        String path = datasourceUrl.substring(prefix.length());
+        int query = path.indexOf('?');
+        return query >= 0 ? path.substring(0, query) : path;
     }
 
     private static boolean isAbsolutePath(String raw) {

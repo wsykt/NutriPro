@@ -9,7 +9,9 @@ import com.health.security.AccessAction;
 import com.health.security.AccessDenialReason;
 import com.health.security.DelegationDeniedException;
 import com.health.security.DelegationGrant;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -78,9 +80,34 @@ public class DelegationService {
         return relationService.confirmRelation(wardId, relationId);
     }
 
-    /** 监护人主动解除或被监护人撤销；撤销时间与撤销人写入关系行。 */
+    /**
+     * 监护人主动解除或被监护人撤销；撤销时间与撤销人写入关系行。
+     *
+     * <p>SQLite 写锁竞争下撤销可能瞬时失败（docs/333 SEC-05）。撤销本身幂等
+     * （{@code FamilyRelationService.deleteRelation} 对已撤销行直接返回），
+     * 这里做有限次退避重试，尽量让"撤销一次必成"；重试耗尽仍失败则原样抛出，
+     * 由 {@code GlobalExceptionHandler} 统一映射为 503 {@code RETRY_LATER}。</p>
+     */
     public void revoke(Integer actorId, Integer relationId) {
-        relationService.deleteRelation(actorId, relationId);
+        for (int attempt = 1; ; attempt++) {
+            try {
+                relationService.deleteRelation(actorId, relationId);
+                return;
+            } catch (DataAccessException e) {
+                if (!isLockBusy(e) || attempt >= REVOKE_MAX_ATTEMPTS) {
+                    throw e;
+                }
+                long backoff = REVOKE_BACKOFF_BASE_MS * attempt;
+                log.warn("撤销代管关系遇到写锁竞争 relationId={} attempt={}，{}ms 后重试",
+                        relationId, attempt, backoff);
+                try {
+                    Thread.sleep(backoff);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw e;
+                }
+            }
+        }
     }
 
     /**
@@ -144,6 +171,7 @@ public class DelegationService {
      * <p>落库前重新判定一次：即使请求开始时关系还有效，只要在写入前已被撤销，
      * 本次写入也必须失败。归属人全程取关系推导值，不取请求里的任何 ID。</p>
      */
+    @Transactional
     public DietMeal writeMeal(Integer actorId, Integer relationId, AddMealRequest request,
                               String requestId) {
         // 第一次判定：快速拒绝明显无效的请求
@@ -151,6 +179,8 @@ public class DelegationService {
         // 落库前复查：撤销/过期在两次判定之间发生时，这里会拒绝
         DelegationGrant grant = requireGrant(actorId, relationId, AccessAction.WRITE, requestId);
         DietMeal meal = dietService.addMeal(grant.getWardId(), request);
+        // 审计与业务写入同事务（docs/333 SEC-04）：审计失败则业务一起回滚，
+        // 不会出现"数据已写、审计缺失"的不可举证状态。
         auditAllow(grant, AccessAction.WRITE, requestId,
                 "diet;mealId=" + (meal == null ? null : meal.getMealId()));
         return meal;
@@ -177,6 +207,39 @@ public class DelegationService {
     }
 
     // —— 内部工具 ——
+
+    private static final org.slf4j.Logger log =
+            org.slf4j.LoggerFactory.getLogger(DelegationService.class);
+
+    /** 撤销重试上限与退避基数（50ms、100ms）。 */
+    private static final int REVOKE_MAX_ATTEMPTS = 3;
+    private static final long REVOKE_BACKOFF_BASE_MS = 50L;
+
+    /**
+     * 是否是"锁冲突/忙"这类可重试的数据库错误。
+     *
+     * <p>与 {@code GlobalExceptionHandler.isLockBusy} 同口径：SQLite 的
+     * SQLITE_BUSY 会被 Hibernate/Spring 包好几层，必须逐层看 cause。</p>
+     */
+    private static boolean isLockBusy(Throwable e) {
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (t instanceof org.springframework.dao.CannotAcquireLockException
+                    || t instanceof org.springframework.dao.PessimisticLockingFailureException
+                    || t instanceof org.springframework.dao.QueryTimeoutException) {
+                return true;
+            }
+            String msg = t.getMessage();
+            if (msg != null) {
+                String m = msg.toLowerCase();
+                if (m.contains("sqlite_busy") || m.contains("database is locked")
+                        || m.contains("database table is locked")) {
+                    return true;
+                }
+            }
+            if (t.getCause() == t) break;
+        }
+        return false;
+    }
 
     /**
      * 强制从数据库读最新关系。
@@ -209,8 +272,7 @@ public class DelegationService {
                     action.name(), "DENY", reason.name(), requestId, "denied");
         } catch (RuntimeException e) {
             // 审计失败不能把"拒绝"变成 500：拒绝仍应返回给调用方
-            org.slf4j.LoggerFactory.getLogger(DelegationService.class)
-                    .warn("代管拒绝审计写入失败 relationId={}: {}", grant.getRelationId(), e.getMessage());
+            log.warn("代管拒绝审计写入失败 relationId={}: {}", grant.getRelationId(), e.getMessage());
         }
     }
 }

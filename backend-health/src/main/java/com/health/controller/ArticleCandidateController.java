@@ -3,8 +3,13 @@ package com.health.controller;
 import com.health.entity.ArticleCandidate;
 import com.health.service.ArticleCandidateService;
 import com.health.service.ArticleCandidateGenerationService;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.security.core.Authentication;
@@ -17,9 +22,12 @@ import javax.validation.constraints.NotNull;
 public class ArticleCandidateController {
     private final ArticleCandidateService service;
     private final ArticleCandidateGenerationService generator;
-    public ArticleCandidateController(ArticleCandidateService service, ArticleCandidateGenerationService generator) {
+    private final ObjectMapper mapper;
+    public ArticleCandidateController(ArticleCandidateService service, ArticleCandidateGenerationService generator,
+                                      ObjectMapper mapper) {
         this.service = service;
         this.generator = generator;
+        this.mapper = mapper;
     }
     @GetMapping
     public List<ArticleCandidate> list(@PathVariable Integer articleId) { return service.list(articleId); }
@@ -113,6 +121,58 @@ public class ArticleCandidateController {
     public List<com.health.entity.ArticleReviewLedger> reviewLedger(
             @PathVariable Integer articleId, @PathVariable Integer candidateId) {
         return service.reviewLedger(articleId, candidateId);
+    }
+
+    /**
+     * 逐条论断复核包（只读）。
+     *
+     * <p>返回 Python 已产出的 {@code claim_binding.review_packet} 与显式的
+     * 医学/发布签字状态。签字状态固定为 pending：本接口不提供签字动作，
+     * 也不把机器清单当成审核结论。</p>
+     */
+    @GetMapping("/{candidateId}/claim-review")
+    public Map<String, Object> claimReview(@PathVariable Integer articleId,
+                                           @PathVariable Integer candidateId) {
+        ArticleCandidate row = service.list(articleId).stream()
+                .filter(item -> candidateId.equals(item.getId()))
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "候选稿不存在"));
+        Map<String, Object> report = parseMap(row.getReportJson());
+        Object generationContext = report.get("generationContext");
+        Map<String, Object> binding = generationContext instanceof Map
+                ? mapValue(((Map<?, ?>) generationContext).get("claim_binding"))
+                : Collections.emptyMap();
+
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("candidateId", candidateId);
+        out.put("claimBinding", binding);
+        out.put("reviewPacket", mapValue(binding.get("review_packet")));
+        out.put("hardFail", binding.get("hard_fail"));
+        out.put("clinicalReviewComplete", false);
+        out.put("automaticPublicationAllowed", false);
+        Map<String, Object> signoff = new LinkedHashMap<>();
+        signoff.put("medicalReview", "pending");
+        signoff.put("publicationReview", "pending");
+        signoff.put("automaticSigning", false);
+        signoff.put("note", "医学审核与发布审批必须由具名人员分别留痕；程序不代签。");
+        out.put("signoff", signoff);
+        return out;
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> parseMap(String json) {
+        if (json == null || json.trim().isEmpty()) return Collections.emptyMap();
+        try {
+            Object value = mapper.readValue(json, Object.class);
+            return value instanceof Map ? (Map<String, Object>) value : Collections.emptyMap();
+        } catch (Exception ex) {
+            return Collections.emptyMap();
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> mapValue(Object value) {
+        return value instanceof Map ? (Map<String, Object>) value : Collections.emptyMap();
     }
 
     /**

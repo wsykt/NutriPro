@@ -322,15 +322,21 @@ export interface ReviewPacketView {
   claim_review_written?: Record<string, unknown>
 }
 
+// 工作流/团队接口的 actor 只由登录态决定，不接受 targetUserId；
+// 显式 skipActAs，避免代管态被拦截器补上已收口的旧参数。
+const IDENTITY_SCOPED = { skipActAs: true } as any
+
 /** 工作流目录：关闭的工作流也会返回，enabled=false 由页面如实展示。 */
 export function fetchWorkflowCatalog(): Promise<WorkflowCatalogView> {
-  return instance.get<WorkflowCatalogView, WorkflowCatalogView>('/ai/team/workflows/catalog')
+  return instance.get<WorkflowCatalogView, WorkflowCatalogView>(
+    '/ai/team/workflows/catalog', IDENTITY_SCOPED)
 }
 
 /** 按 run_id 读取只读状态。 */
 export function fetchWorkflowRun(runId: string): Promise<WorkflowRunView> {
   return instance.get<WorkflowRunView, WorkflowRunView>(
     `/ai/team/workflows/runs/${encodeURIComponent(runId)}`,
+    IDENTITY_SCOPED,
   )
 }
 
@@ -341,6 +347,7 @@ export function fetchStepContext(
 ): Promise<WorkflowStepContextView> {
   return instance.get<WorkflowStepContextView, WorkflowStepContextView>(
     `/ai/team/workflows/runs/${encodeURIComponent(runId)}/steps/${encodeURIComponent(stepId)}/context`,
+    IDENTITY_SCOPED,
   )
 }
 
@@ -348,6 +355,7 @@ export function fetchStepContext(
 export function fetchReviewPacket(runId: string): Promise<ReviewPacketView> {
   return instance.get<ReviewPacketView, ReviewPacketView>(
     `/ai/team/workflows/runs/${encodeURIComponent(runId)}/review-packet`,
+    IDENTITY_SCOPED,
   )
 }
 
@@ -361,6 +369,7 @@ export function reviewClaim(
   return instance.post<ReviewPacketView, ReviewPacketView>(
     `/ai/team/workflows/runs/${encodeURIComponent(runId)}/claims/${encodeURIComponent(claimId)}/review`,
     { decision, reason },
+    IDENTITY_SCOPED,
   )
 }
 

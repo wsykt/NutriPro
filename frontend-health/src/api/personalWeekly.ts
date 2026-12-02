@@ -98,11 +98,13 @@ function base(relationId?: number | null): string {
     : '/ai/team/personal/weekly/runs'
 }
 
+// 周报入口的 actor/subject 只来自登录态或 relationId；显式 skipActAs，
+// 避免代管态被拦截器补上 targetUserId（旧入口语义，服务端会忽略但口径不干净）。
 export function startWeeklyRun(
   payload: WeeklyStartPayload = {},
   relationId?: number | null,
 ): Promise<WeeklyRunView> {
-  return instance.post<WeeklyRunView, WeeklyRunView>(base(relationId), body(payload))
+  return instance.post<WeeklyRunView, WeeklyRunView>(base(relationId), body(payload), { skipActAs: true } as any)
 }
 
 export function fetchWeeklyRun(
@@ -111,6 +113,7 @@ export function fetchWeeklyRun(
 ): Promise<WeeklyRunView> {
   return instance.get<WeeklyRunView, WeeklyRunView>(
     `${base(relationId)}/${encodeURIComponent(runId)}`,
+    { skipActAs: true } as any,
   )
 }
 
@@ -122,6 +125,7 @@ export function recoverWeeklyRun(
   return instance.post<WeeklyRunView, WeeklyRunView>(
     `${base(relationId)}/${encodeURIComponent(runId)}/recover`,
     {},
+    { skipActAs: true } as any,
   )
 }
 
@@ -137,5 +141,6 @@ export function addWeeklyNote(
   return instance.post<WeeklyNoteResult, WeeklyNoteResult>(
     `${base(relationId)}/${encodeURIComponent(runId)}/notes`,
     { text },
+    { skipActAs: true } as any,
   )
 }

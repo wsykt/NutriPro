@@ -105,7 +105,10 @@ class LocalReranker:
         if model is None:
             return results
         try:
-            pairs = [(query, str(r.get("content", ""))[:500] or "") for r in results]
+            # 中文别名索引（docs/347）：精排读“查询词命中的中文索引文本”，
+            # 引用仍返回原始正文。没有 rerank_text 时保持旧行为。
+            pairs = [(query, str(r.get("rerank_text") or r.get("content", ""))[:500] or "")
+                     for r in results]
             scores = model.predict(pairs)
             for r, s in zip(results, scores):
                 r["rerank_score"] = float(s)

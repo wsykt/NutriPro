@@ -3,6 +3,7 @@ package com.health.controller;
 import com.health.dto.ApiResponse;
 import com.health.entity.FamilyRelation;
 import com.health.entity.User;
+import com.health.service.DelegationService;
 import com.health.service.FamilyRelationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,9 +20,12 @@ import com.health.util.ErrorResponses;
 public class FamilyRelationController {
 
     private final FamilyRelationService relationService;
+    private final DelegationService delegationService;
 
-    public FamilyRelationController(FamilyRelationService relationService) {
+    public FamilyRelationController(FamilyRelationService relationService,
+                                    DelegationService delegationService) {
         this.relationService = relationService;
+        this.delegationService = delegationService;
     }
 
     @PostMapping("/add")
@@ -94,7 +98,9 @@ public class FamilyRelationController {
         User user = extractUser(authentication);
         if (user == null) return AuthUtil.unauthorized();
         try {
-            relationService.deleteRelation(user.getUserId(), relationId);
+            // 走 DelegationService.revoke：与 /api/delegation/{id}/revoke 同一套
+            // 幂等撤销 + SQLite 写锁退避重试（docs/333 SEC-05）。
+            delegationService.revoke(user.getUserId(), relationId);
             // 2026-11-14 起解除关系是"写终态"而非物理删除，撤销即时生效（docs/203）。
             // 前端提示语建议由"已删除"调整为"已解除代管"（本包只记录，不改前端）。
             return ResponseEntity.ok(ApiResponse.success("关系已解除", null));

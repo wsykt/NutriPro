@@ -3,16 +3,43 @@ package com.health.config;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClientBuilder;
+import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.web.client.RestTemplate;
 
+import javax.annotation.PreDestroy;
 import java.util.Collections;
 
 @Configuration
 public class RestClientConfig {
+
+    /**
+     * AI 调用共用连接池（docs/210 §5.3 建议值：总 40 / 每路由 20）。
+     *
+     * <p>此前使用 Apache 默认池（总 20、每路由 2）且没有连接租借超时
+     * （默认 -1，无限等待）：AI 稍慢时请求会在租借阶段排队，错误还表现为
+     * 通用超时而不是"池满"。这里显式配置池大小与租借超时，让瓶颈可观测。</p>
+     */
+    private static final int MAX_TOTAL_CONNECTIONS = 40;
+    private static final int MAX_CONNECTIONS_PER_ROUTE = 20;
+    private static final int CONNECTION_REQUEST_TIMEOUT_MS = 5000;
+
+    private final PoolingHttpClientConnectionManager connectionManager = buildConnectionManager();
+
+    private static PoolingHttpClientConnectionManager buildConnectionManager() {
+        PoolingHttpClientConnectionManager manager = new PoolingHttpClientConnectionManager();
+        manager.setMaxTotal(MAX_TOTAL_CONNECTIONS);
+        manager.setDefaultMaxPerRoute(MAX_CONNECTIONS_PER_ROUTE);
+        return manager;
+    }
+
+    @PreDestroy
+    public void closeConnectionManager() {
+        connectionManager.close();
+    }
 
     /** AI 服务 URL，从配置文件读取，默认 localhost:8002 */
     @Value("${health.ai-service.url:http://localhost:8002}")
@@ -41,16 +68,7 @@ public class RestClientConfig {
      */
     @Bean("aiRestTemplate")
     public RestTemplate aiRestTemplate() {
-        RequestConfig requestConfig = RequestConfig.custom()
-                .setConnectTimeout(5000)
-                .setSocketTimeout(300000)
-                .build();
-        CloseableHttpClient httpClient = HttpClientBuilder.create()
-                .setDefaultRequestConfig(requestConfig)
-                .build();
-        RestTemplate template = new RestTemplate(new HttpComponentsClientHttpRequestFactory(httpClient));
-        template.setInterceptors(Collections.singletonList(tracePropagationInterceptor));
-        return template;
+        return buildRestTemplate(5000, 300000);
     }
 
     /**
@@ -59,16 +77,7 @@ public class RestClientConfig {
      */
     @Bean("aiRestTemplateFast")
     public RestTemplate aiRestTemplateFast() {
-        RequestConfig requestConfig = RequestConfig.custom()
-                .setConnectTimeout(5000)
-                .setSocketTimeout(30000)
-                .build();
-        CloseableHttpClient httpClient = HttpClientBuilder.create()
-                .setDefaultRequestConfig(requestConfig)
-                .build();
-        RestTemplate template = new RestTemplate(new HttpComponentsClientHttpRequestFactory(httpClient));
-        template.setInterceptors(Collections.singletonList(tracePropagationInterceptor));
-        return template;
+        return buildRestTemplate(5000, 30000);
     }
 
     /**
@@ -78,11 +87,23 @@ public class RestClientConfig {
      */
     @Bean("aiRestTemplateLong")
     public RestTemplate aiRestTemplateLong() {
+        return buildRestTemplate(5000, 300000);
+    }
+
+    /**
+     * 用共享连接池构建 RestTemplate：池大小由 {@link #buildConnectionManager()} 决定，
+     * 单次请求的租借等待上限为 {@link #CONNECTION_REQUEST_TIMEOUT_MS}。
+     */
+    private RestTemplate buildRestTemplate(int connectTimeoutMs, int socketTimeoutMs) {
         RequestConfig requestConfig = RequestConfig.custom()
-                .setConnectTimeout(5000)
-                .setSocketTimeout(300000)
+                .setConnectTimeout(connectTimeoutMs)
+                .setConnectionRequestTimeout(CONNECTION_REQUEST_TIMEOUT_MS)
+                .setSocketTimeout(socketTimeoutMs)
                 .build();
         CloseableHttpClient httpClient = HttpClientBuilder.create()
+                .setConnectionManager(connectionManager)
+                // 三个 RestTemplate 共用同一个池：任一客户端关闭时不得连带关闭池
+                .setConnectionManagerShared(true)
                 .setDefaultRequestConfig(requestConfig)
                 .build();
         RestTemplate template = new RestTemplate(new HttpComponentsClientHttpRequestFactory(httpClient));

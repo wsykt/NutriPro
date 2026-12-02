@@ -222,6 +222,37 @@
           <!-- 论断与证据：Python 的 paragraph_claim_report 一直存在，
                但管理端此前没展示 —— 看不到就等于没有。 -->
           <ArticleClaimReview :report-json="row.reportJson" />
+          <!-- 逐条论断复核（docs/327 的 review_packet）。
+               只展示机器核查与人工待决；医学/发布签字不在本组件产生。 -->
+          <details v-if="claimPacket(row)" class="claim-packet" data-test="claim-packet">
+            <summary>
+              逐条论断复核（{{ claimPacket(row).items.length }} 项）· 医学/发布审核未签字
+            </summary>
+            <p class="ad-muted">
+              医学审核与发布审批分别由具名人员留痕，程序不代签。下表是机器清单，
+              不等于论断已被证据支持，也不构成可发布结论。
+            </p>
+            <table class="claim-packet-table">
+              <thead>
+                <tr><th>#</th><th>分节</th><th>原句</th><th>检查项</th><th>要人工回答</th></tr>
+              </thead>
+              <tbody>
+                <tr v-for="(item, index) in claimPacket(row).items" :key="item.item_id || index">
+                  <td>{{ Number(index) + 1 }}</td>
+                  <td>{{ item.section || '—' }}</td>
+                  <td class="claim-packet-text">{{ item.text || '—' }}</td>
+                  <td>
+                    <span class="ad-chip">{{ claimCodeLabel(item.code) }}</span>
+                    <br /><span class="ad-muted">{{ item.code }}</span>
+                  </td>
+                  <td>
+                    {{ item.question || '待人工复核' }}
+                    <br /><span class="ad-muted">人工结论：{{ claimDecisionLabel(item.human_decision) }}</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </details>
           <!-- 图表：读的是**候选固定的那一版证据**。阻断时只显示原因，不显示裸图。 -->
           <ArticleCandidateChart :article-id="candidateArticle.id" :candidate-id="row.id" />
           <details><summary>检查报告</summary><pre class="candidate-text">{{ row.reportJson }}</pre></details>
@@ -891,6 +922,40 @@ function humanApprovalSummary(row: any): string {
 function shortHash(value?: string | null): string {
   return value ? value.slice(0, 12) : '缺失'
 }
+/**
+ * 从候选报告里取 Python 已产出的逐条论断复核包。
+ *
+ * 这是 review_packet（机器清单），不是专业审核结论；读取失败就返回 null，
+ * 页面显示"尚无论断检查记录"，绝不当成零问题。
+ */
+function claimPacket(row: any): any | null {
+  const report = parseJsonObject(row?.reportJson)
+  const binding = report?.generationContext?.claim_binding
+  const packet = binding?.review_packet
+  return packet && Array.isArray(packet.items) && packet.items.length ? packet : null
+}
+const CLAIM_CODE_LABELS: Record<string, string> = {
+  claim_population_scope_not_retained: '被引来源是专病人群，句子和段落都没保留人群',
+  claim_population_mismatch: '论断人群在来源里没有出现',
+  claim_citation_missing: '需要证据的句子没有引用',
+  claim_sentence_support_insufficient: '整句对齐不足，需人工复核',
+  claim_sentence_support_undetermined: '机器无法判定，需人工复核',
+  claim_source_page_span_not_unique: '跨页表把枚举项劈开，单页锚点不够',
+  chart_range_closes_open_bound: '开放上界被画成闭区间',
+  chart_title_row_mismatch: '图表标题与数据行对象不一致',
+  claim_specialist_condition_missing: '专项做法缺少适用前提',
+  claim_abstract_scope_overreach: '摘要把证据缺口写成范围外结论',
+  claim_numbers_only_no_sentence_support: '只有数字对齐，整句没有被支持'
+}
+function claimCodeLabel(code: unknown): string {
+  const key = String(code || '')
+  return CLAIM_CODE_LABELS[key] || key || '未命名检查项'
+}
+function claimDecisionLabel(decision: unknown): string {
+  if (decision === 'accepted') return '已接受'
+  if (decision === 'rejected') return '已退回'
+  return '待审'
+}
 function ledgerKindLabel(kind: string): string {
   if (kind === 'ai_precheck') return 'AI 预审（材料）'
   if (kind === 'human_review') return '人工审核'
@@ -1290,6 +1355,10 @@ onBeforeUnmount(stopGenerationPolling)
 .candidate-audit p { margin: 4px 0; }
 .candidate-food-search, .candidate-food-results { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
 .candidate-food-search input { flex: 1; min-width: 180px; }
+.claim-packet { margin: 12px 0; padding: 12px 14px; border: 1px solid #e7d9b8; border-radius: 12px; background: #fffdf7; }
+.claim-packet-table { width: 100%; border-collapse: collapse; font-size: 12px; line-height: 1.7; }
+.claim-packet-table th, .claim-packet-table td { border-bottom: 1px solid #eee5d2; padding: 6px 8px; text-align: left; vertical-align: top; }
+.claim-packet-text { max-width: 320px; overflow-wrap: anywhere; }
 @media (max-width: 700px) { .candidate-compare { grid-template-columns: 1fr; } }
 /* 质量报告弹窗内的清单与键值表（复用 admin-theme 的配色变量） */
 .rp-list {

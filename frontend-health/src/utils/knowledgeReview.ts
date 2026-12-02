@@ -6,6 +6,19 @@ export function safeSourceUrl(value: unknown): string | undefined {
   } catch { return undefined }
 }
 export const knowledgeStatusLabel = (status: string) => ({ pending_review: '待审核', approved: '已审核', rejected: '已退回', retired: '已停用' }[status] || '未知状态')
+/**
+ * 官网候选按发布机构分开核对（docs/309、docs/311）。
+ *
+ * 只做分组提示，不代表用途已批：中国营养学会、WHO、国家卫健委的候选
+ * 必须按各自实际 ID、原始页面、段落锚点和快照分别核对。
+ */
+export function officialCandidateGroup(entry: { id?: string; source_id?: string; title?: string; source_url?: string }): string {
+  const text = `${entry.id || ''} ${entry.source_id || ''} ${entry.title || ''} ${entry.source_url || ''}`.toLowerCase()
+  if (text.includes('who.int') || /\bwho\b/.test(text)) return 'WHO'
+  if (text.includes('nhc.gov.cn') || text.includes('nhc') || text.includes('卫健委')) return 'NHC'
+  if (text.includes('cnsoc') || text.includes('中国营养学会')) return 'CNS'
+  return ''
+}
 export function numericBasisRows(basis?: Record<string, unknown>) {
   if (!basis || typeof basis !== 'object' || Array.isArray(basis)) return []
   const labels: Record<string, string> = { period: '计量周期', population: '适用人群', metric: '指标', operator: '比较条件', value: '界限值', unit: '单位', age_years_min_exclusive: '年龄条件', sodium_equivalent_g: '钠折算参考（克）' }

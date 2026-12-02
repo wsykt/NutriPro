@@ -234,6 +234,58 @@ export const useUserStore = defineStore('user', {
       // 换成替亲属操作后，本人的训练/饮食/收藏不能继续留在界面上
       if (changed) resetIdentityBoundState()
     },
+    // 身份代次变化后的同步：另一标签页登录/切换账号时，本页的
+    // localStorage 已更新，但 Pinia state 还挂着上一个账号 —— 顶栏、
+    // 代管选择与页面卡片都会显示旧身份。这里以存储为准重新拉当前资料。
+    async refreshIdentity() {
+      this.actAsUserId = getActAsUserId()
+      const token = getToken()
+      if (!token) {
+        this.user = null
+        this.wards = []
+        this.actAsUserId = null
+        resetIdentityBoundState()
+        return
+      }
+      const storedUid = getCurrentUserId()
+      const currentUid = this.user?.user_id ?? this.user?.userId ?? this.user?.id
+      if (storedUid != null && currentUid != null
+          && Number(storedUid) === Number(currentUid)) {
+        // 同一账号只切换了代管对象：选择已同步，不需要重拉资料
+        return
+      }
+      // 账号确实换了：先清掉上一个账号留在内存里的个性化卡片数据
+      if (currentUid != null) resetIdentityBoundState()
+      try {
+        const { api } = await import('../api')
+        const info: any = await api.profile.getInfo()
+        if (!info) {
+          this.user = null
+          this.wards = []
+          return
+        }
+        const uid = info.id || info.user_id || info.userId || info.user?.id
+        this.user = {
+          username: info.username || info.user?.username || '',
+          avatar: info.avatar || info.user?.avatar || '',
+          token,
+          role: info.role || info.user?.role || 'user',
+          crowd_type: info.crowd_type || info.crowdType || info.user?.crowd_type || '普通人',
+          user_id: uid,
+          height: info.height || info.user?.height,
+          weight: info.weight || info.user?.weight,
+          age: info.age || info.user?.age,
+          gender: info.gender || info.user?.gender
+        }
+        if (uid != null) setCurrentUserId(uid)
+        try { await this.loadWards() } catch { this.wards = [] }
+      } catch {
+        // 新身份不可用时不保留旧账号名字，避免顶栏继续显示上一个账号
+        this.user = null
+        this.wards = []
+        resetIdentityBoundState()
+      }
+    },
     // 切换 AI 处理模式：true=高性能（云端直连），false=普通模式（默认）
     setHighPerformance(enabled: boolean) {
       this.highPerformance = enabled

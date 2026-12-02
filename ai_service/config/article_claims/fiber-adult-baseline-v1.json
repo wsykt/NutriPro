@@ -1,0 +1,1083 @@
+{
+  "schema": "article_claim_review_profile_v1",
+  "profile": "adult_fiber_general",
+  "version": 1,
+  "review_status": "pending_review",
+  "article": {
+    "title": "想多吃一点膳食纤维，日常三餐可以怎么调整？",
+    "audience": "普通成年人",
+    "run_id": "73540e1182d541d182e04f5f6d232ee4",
+    "article_sha256_prefix": "2e2215fd",
+    "article_chars": 3935,
+    "evidence_pack_id": "fep-3af22b2dafd70d7d",
+    "evidence_version_prefix": "3af22b2d",
+    "machine_review_doc": "docs/327",
+    "editorial_review_doc": "docs/311",
+    "original_page_review_doc": "docs/305",
+    "official_evidence_doc": "docs/309"
+  },
+  "baseline_counts": {
+    "claims_total": 19,
+    "editorial_rejected": 10,
+    "editorial_pending": 9,
+    "machine_unsupported": 12,
+    "machine_insufficient": 6,
+    "machine_supported_surface": 1,
+    "machine_bound": 16,
+    "citation_missing": 3
+  },
+  "priority_claim_indices": [
+    2,
+    3,
+    9,
+    12,
+    14,
+    17,
+    19
+  ],
+  "usage_policy": {
+    "required_usage": "public_citation",
+    "approved_usage_count": 0,
+    "note": "两条中国营养学会官网证据仍为 pending_review、public_citation_eligible=false；未获用途批准前不得冻结新包或重生成。"
+  },
+  "signoff_policy": {
+    "medical_review": "pending",
+    "publication_review": "pending",
+    "automatic_signing": false,
+    "note": "医学审核与发布审批分别由具名人员留痕；本配置文件与任何程序都不得代签。"
+  },
+  "article_scope_revision": {
+    "original": "本文覆盖成人肥胖人群与成人糖尿病人群的食养建议，以及食堂配餐和预包装食品标示的场景；普通成年人的统一膳食纤维目标不在本文覆盖范围内。",
+    "proposed": "本文面向普通成年人，讨论日常三餐里的食物多样和主食搭配。特殊人群的食养方案及食堂配餐标准不在本文讨论范围。",
+    "status": "editorial_only_pending_medical_review"
+  },
+  "claims": [
+    {
+      "index": 1,
+      "claim_id": "cb-4471b11e9b7df1e8",
+      "section": "SUMMARY_DEEP",
+      "original_text": "在控制总能量的前提下，主食粗细搭配、全谷物占谷物一半以上，蔬果品种多样化并减少高糖水果与高淀粉蔬菜，规律进餐、合理加餐，是提高膳食纤维摄入的可操作方向[1][2][3]。",
+      "editorial_status": "rejected",
+      "machine_bucket": "unsupported",
+      "machine_codes": [
+        "claim_population_scope_not_retained",
+        "claim_sentence_support_insufficient"
+      ],
+      "priority": false,
+      "disposition": "rewrite",
+      "proposed_text": "日常三餐可从增加食物种类入手，主食可安排全谷物和杂豆。",
+      "source": {
+        "reference": "1",
+        "title": "成人肥胖食养指南（2024年版）",
+        "physical_page": 8,
+        "printed_page": 6,
+        "paragraph": "鼓励主食以全谷物为主，至少占谷物的一半，适当增加粗粮并减少精白米面摄入。",
+        "locator": "local-pdf:成人肥胖食养指南（2024年版）.pdf#p8",
+        "page_anchor_state": "resolved",
+        "open_upper_bound": false
+      },
+      "population": "成人肥胖人群（减重期，控制总能量前提下）",
+      "usage": {
+        "requested": [
+          "public_citation"
+        ],
+        "allowed_usages": [],
+        "status": "pending_review",
+        "note": "用途未批；现行策略关闭公开引用"
+      },
+      "medical_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "publication_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "review_note": "把成人肥胖及成人糖尿病的建议混入通用摘要；改句只保留普通成人可用的定性方向，原比例和加餐要求留在退审记录。",
+      "checks": {}
+    },
+    {
+      "index": 2,
+      "claim_id": "cb-1bc3077dbf41cdc2",
+      "section": "SUMMARY_ALL",
+      "original_text": "现有食养指南把膳食纤维的主要来源指向全谷物、杂豆、薯类和蔬果，并给出分人群的克数区间；",
+      "editorial_status": "rejected",
+      "machine_bucket": "unsupported",
+      "machine_codes": [
+        "claim_citation_missing"
+      ],
+      "priority": true,
+      "disposition": "rewrite",
+      "proposed_text": "原稿使用了成人肥胖食养指南 [2] 和食堂配餐规范 [6]，两份材料分别面向特定人群的食养与供餐场景。",
+      "source": {
+        "reference": "2",
+        "title": "成人肥胖食养指南（2024年版）",
+        "physical_page": 13,
+        "printed_page": null,
+        "paragraph": "减重人群应增加每日新鲜蔬菜摄入量，要保证300～500g（生重）甚至更多，其中深色蔬菜的摄入量应占1/2以上。",
+        "locator": "local-pdf:成人肥胖食养指南（2024年版）.pdf#p13",
+        "page_anchor_state": "resolved",
+        "open_upper_bound": true
+      },
+      "population": "无引用（本稿证据覆盖声明）",
+      "usage": {
+        "requested": [
+          "public_citation"
+        ],
+        "allowed_usages": [],
+        "status": "pending_review",
+        "note": "用途未批；现行策略关闭公开引用"
+      },
+      "medical_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "publication_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "review_note": "来源归属和克数区间缺当前句引用；改句只陈述本稿已核材料的适用场景。",
+      "checks": {
+        "citation_missing": true
+      }
+    },
+    {
+      "index": 3,
+      "claim_id": "cb-0ff61adc143f5644",
+      "section": "SUMMARY_ALL",
+      "original_text": "这些建议多来自人群食养指导而非针对膳食纤维本身的干预试验，普通成年人的统一目标与长期结局仍属未决问题。",
+      "editorial_status": "rejected",
+      "machine_bucket": "unsupported",
+      "machine_codes": [
+        "claim_citation_missing"
+      ],
+      "priority": true,
+      "disposition": "rewrite",
+      "proposed_text": "这些建议来自人群食养指导与配餐规范，本文证据包未覆盖针对膳食纤维摄入本身的长期干预结局，也未覆盖普通成年人的统一目标。",
+      "source": {
+        "reference": null,
+        "title": null,
+        "physical_page": null,
+        "printed_page": null,
+        "paragraph": null,
+        "locator": null,
+        "page_anchor_state": "none",
+        "open_upper_bound": false
+      },
+      "population": "无引用（本稿证据覆盖声明）",
+      "usage": {
+        "requested": [
+          "public_citation"
+        ],
+        "allowed_usages": [],
+        "status": "pending_review",
+        "note": "用途未批；现行策略关闭公开引用"
+      },
+      "medical_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "publication_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "review_note": "缺引用；“未决”表述过强，改为“本文证据包未覆盖”。",
+      "checks": {
+        "citation_missing": true,
+        "scope_statement": {
+          "text": "普通成年人的统一目标与长期结局仍属未决问题",
+          "issue": "以检索缺口推断研究结论",
+          "evidence_coverage_limited": false
+        }
+      }
+    },
+    {
+      "index": 4,
+      "claim_id": "cb-42579cc19d7a68fa",
+      "section": "COMMON",
+      "original_text": "成人肥胖人群建议每日谷薯类总摄入量在150～300g，其中全谷物和杂豆50～150g，薯类50～100g[2]；",
+      "editorial_status": "pending",
+      "machine_bucket": "insufficient",
+      "machine_codes": [
+        "claim_sentence_support_undetermined"
+      ],
+      "priority": false,
+      "disposition": "delete_from_article",
+      "proposed_text": null,
+      "source": {
+        "reference": "2",
+        "title": "成人肥胖食养指南（2024年版）",
+        "physical_page": 13,
+        "printed_page": null,
+        "paragraph": "减重人群应增加每日新鲜蔬菜摄入量，要保证300～500g（生重）甚至更多，其中深色蔬菜的摄入量应占1/2以上。",
+        "locator": "local-pdf:成人肥胖食养指南（2024年版）.pdf#p13",
+        "page_anchor_state": "resolved",
+        "open_upper_bound": true
+      },
+      "population": "成人肥胖人群（减重期，控制总能量前提下）",
+      "usage": {
+        "requested": [
+          "public_citation"
+        ],
+        "allowed_usages": [],
+        "status": "pending_review",
+        "note": "用途未批；现行策略关闭公开引用"
+      },
+      "medical_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "publication_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "review_note": "机器数值逐字命中、人工复核未决；该段自带人群边界。建议从普通成人正文移除，原数值连同页码留在审稿表。",
+      "checks": {}
+    },
+    {
+      "index": 5,
+      "claim_id": "cb-3e7987d5df46637a",
+      "section": "COMMON",
+      "original_text": "每日新鲜蔬菜摄入量保证300～500g（生重）甚至更多，其中深色蔬菜应占1/2以上[2]。",
+      "editorial_status": "pending",
+      "machine_bucket": "supported_surface",
+      "machine_codes": [],
+      "priority": false,
+      "disposition": "keep",
+      "proposed_text": null,
+      "source": {
+        "reference": "2",
+        "title": "成人肥胖食养指南（2024年版）",
+        "physical_page": 13,
+        "printed_page": null,
+        "paragraph": "减重人群应增加每日新鲜蔬菜摄入量，要保证300～500g（生重）甚至更多，其中深色蔬菜的摄入量应占1/2以上。",
+        "locator": "local-pdf:成人肥胖食养指南（2024年版）.pdf#p13",
+        "page_anchor_state": "resolved",
+        "open_upper_bound": true
+      },
+      "population": "成人肥胖人群（减重期，控制总能量前提下）",
+      "usage": {
+        "requested": [
+          "public_citation"
+        ],
+        "allowed_usages": [],
+        "status": "pending_review",
+        "note": "用途未批；现行策略关闭公开引用"
+      },
+      "medical_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "publication_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "review_note": "仅表面支持：p13 原句有同样对象、数字与人群；仍是成人肥胖口径，不能迁移到普通成人。",
+      "checks": {}
+    },
+    {
+      "index": 6,
+      "claim_id": "cb-42d2d7a5ddafd57f",
+      "section": "COMMON",
+      "original_text": "食堂配餐场景中，膳食纤维的配餐目标为25g，谷薯类配餐目标为250～400g，蔬菜类为300～500g，水果类为200～350g[6]。",
+      "editorial_status": "pending",
+      "machine_bucket": "insufficient",
+      "machine_codes": [
+        "claim_sentence_support_undetermined"
+      ],
+      "priority": false,
+      "disposition": "keep_pending_table_note",
+      "proposed_text": null,
+      "source": {
+        "reference": "6",
+        "title": "健康食堂建设管理规范（T/CNSS 012—2021）",
+        "physical_page": 8,
+        "printed_page": 4,
+        "paragraph": "表2 能量及营养素为基础的营养配餐目标；4 以膳食食物量为基础的营养配餐目标。",
+        "locator": "local-pdf:健康食堂建设管理规范（TCNSS+012-2021）.pdf#p8",
+        "page_anchor_state": "resolved",
+        "open_upper_bound": false
+      },
+      "population": "食堂配餐场景（非个人摄入目标）",
+      "usage": {
+        "requested": [
+          "public_citation"
+        ],
+        "allowed_usages": [],
+        "status": "pending_review",
+        "note": "用途未批；现行策略关闭公开引用"
+      },
+      "medical_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "publication_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "review_note": "食堂独立口径；需补两张配餐目标表的表注，避免改写成个人摄入目标。",
+      "checks": {}
+    },
+    {
+      "index": 7,
+      "claim_id": "cb-325e5296a16cf46d",
+      "section": "COMMON",
+      "original_text": "（一）主食：鼓励主食以全谷物为主，至少占谷物的一半，适当增加粗粮并减少精白米面摄入[1]；",
+      "editorial_status": "rejected",
+      "machine_bucket": "unsupported",
+      "machine_codes": [
+        "claim_population_scope_not_retained"
+      ],
+      "priority": false,
+      "disposition": "rewrite",
+      "proposed_text": "（一）主食：安排不同谷物，可搭配全谷物和杂豆。",
+      "source": {
+        "reference": "1",
+        "title": "成人肥胖食养指南（2024年版）",
+        "physical_page": 8,
+        "printed_page": 6,
+        "paragraph": "鼓励主食以全谷物为主，至少占谷物的一半，适当增加粗粮并减少精白米面摄入。",
+        "locator": "local-pdf:成人肥胖食养指南（2024年版）.pdf#p8",
+        "page_anchor_state": "resolved",
+        "open_upper_bound": false
+      },
+      "population": "成人肥胖人群（减重期，控制总能量前提下）",
+      "usage": {
+        "requested": [
+          "public_citation"
+        ],
+        "allowed_usages": [],
+        "status": "pending_review",
+        "note": "用途未批；现行策略关闭公开引用"
+      },
+      "medical_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "publication_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "review_note": "肥胖指南物理8页/印刷6页的口径，通用行动清单遗漏人群与总能量前提；原比例留在退审记录。",
+      "checks": {}
+    },
+    {
+      "index": 8,
+      "claim_id": "cb-2a9e168ae55bcc95",
+      "section": "COMMON",
+      "original_text": "（二）蔬果：保障足量的新鲜蔬果摄入，品种多样化，但减少高糖水果及高淀粉含量蔬菜的摄入[1]；",
+      "editorial_status": "rejected",
+      "machine_bucket": "unsupported",
+      "machine_codes": [
+        "claim_population_scope_not_retained"
+      ],
+      "priority": false,
+      "disposition": "rewrite",
+      "proposed_text": "（二）三餐搭配：从增加食物种类入手。",
+      "source": {
+        "reference": "1",
+        "title": "成人肥胖食养指南（2024年版）",
+        "physical_page": 8,
+        "printed_page": 6,
+        "paragraph": "鼓励主食以全谷物为主，至少占谷物的一半，适当增加粗粮并减少精白米面摄入。",
+        "locator": "local-pdf:成人肥胖食养指南（2024年版）.pdf#p8",
+        "page_anchor_state": "resolved",
+        "open_upper_bound": false
+      },
+      "population": "成人肥胖人群（减重期，控制总能量前提下）",
+      "usage": {
+        "requested": [
+          "public_citation"
+        ],
+        "allowed_usages": [],
+        "status": "pending_review",
+        "note": "用途未批；现行策略关闭公开引用"
+      },
+      "medical_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "publication_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "review_note": "同上；每餐蔬菜和果汁选择需要独立的普通成人证据。",
+      "checks": {}
+    },
+    {
+      "index": 9,
+      "claim_id": "cb-fd958a8136aa8c19",
+      "section": "COMMON",
+      "original_text": "（四）看标签：即食谷物、面包、饼干、糕点等粮谷类制品，其膳食纤维含量达到≥3g/100g时符合相应标示要求[7]，选购时可据此对比同类产品。",
+      "editorial_status": "rejected",
+      "machine_bucket": "unsupported",
+      "machine_codes": [
+        "claim_source_page_span_not_unique",
+        "claim_sentence_support_undetermined"
+      ],
+      "priority": true,
+      "disposition": "pending_evidence_or_delete",
+      "proposed_text": null,
+      "source": {
+        "reference": "7",
+        "title": "预包装食品血糖生成指数标示规范（T/CNSS 018—2023）",
+        "physical_page": "7-8",
+        "printed_page": "3-4",
+        "paragraph": "表3 营养素含量要求：粮谷类制品中即食谷物、面包、饼干（物理页7）与糕点（物理页8续表）。",
+        "locator": "local-pdf:预包装食品血糖生成指数标示规范（TCNSS+018-2023）.pdf#p7-p8",
+        "page_anchor_state": "requires_two_anchors",
+        "open_upper_bound": false
+      },
+      "population": "预包装食品 GI 标示场景（营养条件，不是功效保证）",
+      "usage": {
+        "requested": [
+          "public_citation"
+        ],
+        "allowed_usages": [],
+        "status": "pending_review",
+        "note": "用途未批；现行策略关闭公开引用"
+      },
+      "medical_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "publication_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "review_note": "[7] 物理8页为续表，只含糕点；即食谷物、面包和饼干在物理7页。若补不到两个页锚点则删除该条。",
+      "checks": {
+        "citation_missing": false,
+        "source_page_span": {
+          "pages": [
+            7,
+            8
+          ],
+          "single_page_locator": 8,
+          "items_before_break": [
+            "即食谷物",
+            "面包",
+            "饼干"
+          ],
+          "items_after_break": [
+            "糕点"
+          ]
+        }
+      }
+    },
+    {
+      "index": 10,
+      "claim_id": "cb-9df817e444d0c5be",
+      "section": "DEEP_PLUS",
+      "original_text": "成人糖尿病人群的食养强调规律进餐、合理加餐以促进餐后血糖稳定，并把定时定量作为维持血糖平稳的基础[3]。",
+      "editorial_status": "pending",
+      "machine_bucket": "insufficient",
+      "machine_codes": [
+        "claim_sentence_support_undetermined"
+      ],
+      "priority": false,
+      "disposition": "keep",
+      "proposed_text": null,
+      "source": {
+        "reference": "3",
+        "title": "成人糖尿病食养指南",
+        "physical_page": 12,
+        "printed_page": 10,
+        "paragraph": "规律进餐、合理加餐，促进餐后血糖稳定；定时定量是维持血糖平稳的基础。",
+        "locator": "local-pdf:成人糖尿病食养指南.pdf#p12",
+        "page_anchor_state": "resolved",
+        "open_upper_bound": false
+      },
+      "population": "成人糖尿病人群",
+      "usage": {
+        "requested": [
+          "public_citation"
+        ],
+        "allowed_usages": [],
+        "status": "pending_review",
+        "note": "用途未批；现行策略关闭公开引用"
+      },
+      "medical_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "publication_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "review_note": "待审；该句自带糖尿病人群与血糖条件，但不得外推到普通成人。",
+      "checks": {}
+    },
+    {
+      "index": 11,
+      "claim_id": "cb-487063ac6ad68041",
+      "section": "DEEP_PLUS",
+      "original_text": "**食堂就餐**：健康食堂按不同供餐形式设定食物量目标，并宜按相关标准为糖尿病患者、高血压患者、高尿酸血症和痛风患者等特殊人群配餐[6]。",
+      "editorial_status": "pending",
+      "machine_bucket": "insufficient",
+      "machine_codes": [
+        "claim_sentence_support_undetermined"
+      ],
+      "priority": false,
+      "disposition": "keep",
+      "proposed_text": null,
+      "source": {
+        "reference": "6",
+        "title": "健康食堂建设管理规范（T/CNSS 012—2021）",
+        "physical_page": 8,
+        "printed_page": 4,
+        "paragraph": "表2 能量及营养素为基础的营养配餐目标；4 以膳食食物量为基础的营养配餐目标。",
+        "locator": "local-pdf:健康食堂建设管理规范（TCNSS+012-2021）.pdf#p8",
+        "page_anchor_state": "resolved",
+        "open_upper_bound": false
+      },
+      "population": "食堂配餐场景（非个人摄入目标）",
+      "usage": {
+        "requested": [
+          "public_citation"
+        ],
+        "allowed_usages": [],
+        "status": "pending_review",
+        "note": "用途未批；现行策略关闭公开引用"
+      },
+      "medical_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "publication_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "review_note": "待审；保留食堂供餐场景与特殊人群配餐口径。",
+      "checks": {}
+    },
+    {
+      "index": 12,
+      "claim_id": "cb-13c5b1868528c486",
+      "section": "DEEP_PLUS",
+      "original_text": "**外食与预包装食品**：预包装食品的膳食纤维标示有明确的含量门槛，粮谷类制品中亚类不同，门槛也不同，例如即食谷物、面包、饼干、糕点均为≥3g/100g[7]。",
+      "editorial_status": "rejected",
+      "machine_bucket": "unsupported",
+      "machine_codes": [
+        "claim_source_page_span_not_unique",
+        "claim_sentence_support_undetermined"
+      ],
+      "priority": true,
+      "disposition": "delete_from_article",
+      "proposed_text": null,
+      "source": {
+        "reference": "7",
+        "title": "预包装食品血糖生成指数标示规范（T/CNSS 018—2023）",
+        "physical_page": "7-8",
+        "printed_page": "3-4",
+        "paragraph": "表3 营养素含量要求：粮谷类制品中即食谷物、面包、饼干（物理页7）与糕点（物理页8续表）。",
+        "locator": "local-pdf:预包装食品血糖生成指数标示规范（TCNSS+018-2023）.pdf#p7-p8",
+        "page_anchor_state": "requires_two_anchors",
+        "open_upper_bound": false
+      },
+      "population": "预包装食品 GI 标示场景（营养条件，不是功效保证）",
+      "usage": {
+        "requested": [
+          "public_citation"
+        ],
+        "allowed_usages": [],
+        "status": "pending_review",
+        "note": "用途未批；现行策略关闭公开引用"
+      },
+      "medical_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "publication_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "review_note": "与第9条同一证据动作：需补物理7–8页并说明GI标示语境，当前先移除具体门槛。",
+      "checks": {
+        "citation_missing": false,
+        "source_page_span": {
+          "pages": [
+            7,
+            8
+          ],
+          "single_page_locator": 8,
+          "items_before_break": [
+            "即食谷物",
+            "面包",
+            "饼干"
+          ],
+          "items_after_break": [
+            "糕点"
+          ]
+        }
+      }
+    },
+    {
+      "index": 13,
+      "claim_id": "cb-2ff557c7da228085",
+      "section": "DEEP_PLUS",
+      "original_text": "**能量分配**：成人肥胖人群的一日三餐推荐早中晚供能比为3∶4∶3，三大宏量营养素供能比为脂肪20%～30%、蛋白质15%～20%、碳水化合物50%～60%[1]。",
+      "editorial_status": "pending",
+      "machine_bucket": "insufficient",
+      "machine_codes": [
+        "claim_sentence_support_undetermined"
+      ],
+      "priority": false,
+      "disposition": "keep",
+      "proposed_text": null,
+      "source": {
+        "reference": "1",
+        "title": "成人肥胖食养指南（2024年版）",
+        "physical_page": 8,
+        "printed_page": 6,
+        "paragraph": "鼓励主食以全谷物为主，至少占谷物的一半，适当增加粗粮并减少精白米面摄入。",
+        "locator": "local-pdf:成人肥胖食养指南（2024年版）.pdf#p8",
+        "page_anchor_state": "resolved",
+        "open_upper_bound": false
+      },
+      "population": "成人肥胖人群（减重期，控制总能量前提下）",
+      "usage": {
+        "requested": [
+          "public_citation"
+        ],
+        "allowed_usages": [],
+        "status": "pending_review",
+        "note": "用途未批；现行策略关闭公开引用"
+      },
+      "medical_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "publication_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "review_note": "待审；句子自带成人肥胖人群口径，不得移入普通成人主线。",
+      "checks": {}
+    },
+    {
+      "index": 14,
+      "claim_id": "cb-5062317c3a51a1bf",
+      "section": "DEEP_PLUS",
+      "original_text": "图中四行区间均出自成人肥胖人群的食养建议，蔬菜一行原文为“300～500g（生重）甚至更多”，图中取下限与300～500g区间[2]。",
+      "editorial_status": "rejected",
+      "machine_bucket": "unsupported",
+      "machine_codes": [
+        "chart_range_closes_open_bound",
+        "claim_numbers_only_no_sentence_support"
+      ],
+      "priority": true,
+      "disposition": "delete_chart",
+      "proposed_text": null,
+      "source": {
+        "reference": "2",
+        "title": "成人肥胖食养指南（2024年版）",
+        "physical_page": 13,
+        "printed_page": null,
+        "paragraph": "减重人群应增加每日新鲜蔬菜摄入量，要保证300～500g（生重）甚至更多，其中深色蔬菜的摄入量应占1/2以上。",
+        "locator": "local-pdf:成人肥胖食养指南（2024年版）.pdf#p13",
+        "page_anchor_state": "resolved",
+        "open_upper_bound": true
+      },
+      "population": "成人肥胖人群（减重期，控制总能量前提下）",
+      "usage": {
+        "requested": [
+          "public_citation"
+        ],
+        "allowed_usages": [],
+        "status": "pending_review",
+        "note": "用途未批；现行策略关闭公开引用"
+      },
+      "medical_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "publication_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "review_note": "图表把蔬菜原句的开放上限画成闭区间，标题又写成“蔬果”；当前主题先删除图表与图注。",
+      "checks": {
+        "chart": {
+          "title": "成人肥胖人群每日谷薯类与蔬果摄入区间",
+          "rows": [
+            "谷薯总量",
+            "全谷物",
+            "薯类",
+            "新鲜蔬菜"
+          ],
+          "open_upper_bound_source": "300～500g（生重）甚至更多",
+          "rendered_upper_bound": 500,
+          "source_mentions_fruit": false
+        }
+      }
+    },
+    {
+      "index": 15,
+      "claim_id": "cb-38f8e56b1677ddb0",
+      "section": "DEBATE_ZONE",
+      "original_text": "本文引用的克数区间来自成人肥胖、成人糖尿病食养指南与食堂配餐规范，属于人群食养指导，其结局指向体重管理、血糖稳定与配餐达标，而非针对膳食纤维摄入本身的长期干预试验[1][2][3][6]。",
+      "editorial_status": "pending",
+      "machine_bucket": "unsupported",
+      "machine_codes": [
+        "claim_sentence_support_insufficient"
+      ],
+      "priority": false,
+      "disposition": "keep",
+      "proposed_text": null,
+      "source": {
+        "reference": "2",
+        "title": "成人肥胖食养指南（2024年版）",
+        "physical_page": 13,
+        "printed_page": null,
+        "paragraph": "减重人群应增加每日新鲜蔬菜摄入量，要保证300～500g（生重）甚至更多，其中深色蔬菜的摄入量应占1/2以上。",
+        "locator": "local-pdf:成人肥胖食养指南（2024年版）.pdf#p13",
+        "page_anchor_state": "resolved",
+        "open_upper_bound": true
+      },
+      "population": "成人肥胖人群（减重期，控制总能量前提下）",
+      "usage": {
+        "requested": [
+          "public_citation"
+        ],
+        "allowed_usages": [],
+        "status": "pending_review",
+        "note": "用途未批；现行策略关闭公开引用"
+      },
+      "medical_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "publication_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "review_note": "人工停在待审，但机器已判整句不被支持；机器标记不等于人工结论，维持原待审状态。",
+      "checks": {
+        "machine_early_flag": "insufficient_before_human"
+      }
+    },
+    {
+      "index": 16,
+      "claim_id": "cb-d37cb3e33283673c",
+      "section": "DEBATE_ZONE",
+      "original_text": "膳食纤维摄入量与全因死亡、2型糖尿病、心血管疾病、结直肠癌等风险的关系在指南中被提及[2]，但具体剂量反应不在本文覆盖范围。",
+      "editorial_status": "pending",
+      "machine_bucket": "insufficient",
+      "machine_codes": [
+        "claim_sentence_support_undetermined"
+      ],
+      "priority": false,
+      "disposition": "keep",
+      "proposed_text": null,
+      "source": {
+        "reference": "2",
+        "title": "成人肥胖食养指南（2024年版）",
+        "physical_page": 13,
+        "printed_page": null,
+        "paragraph": "减重人群应增加每日新鲜蔬菜摄入量，要保证300～500g（生重）甚至更多，其中深色蔬菜的摄入量应占1/2以上。",
+        "locator": "local-pdf:成人肥胖食养指南（2024年版）.pdf#p13",
+        "page_anchor_state": "resolved",
+        "open_upper_bound": true
+      },
+      "population": "成人肥胖人群（减重期，控制总能量前提下）",
+      "usage": {
+        "requested": [
+          "public_citation"
+        ],
+        "allowed_usages": [],
+        "status": "pending_review",
+        "note": "用途未批；现行策略关闭公开引用"
+      },
+      "medical_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "publication_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "review_note": "待审；保留“具体剂量反应不在本文覆盖范围”的边界。",
+      "checks": {}
+    },
+    {
+      "index": 17,
+      "claim_id": "cb-01702dcd7a54e2e3",
+      "section": "CONCLUDE_DEEP",
+      "original_text": "提高膳食纤维不必另起炉灶：主食粗细搭配、全谷物至少占谷物一半，蔬果品种多样化并减少高糖水果与高淀粉蔬菜，规律进餐、合理加餐，同时把全谷物替换计入总能量[1][2][3]。",
+      "editorial_status": "rejected",
+      "machine_bucket": "unsupported",
+      "machine_codes": [
+        "claim_sentence_support_insufficient"
+      ],
+      "priority": true,
+      "disposition": "rewrite",
+      "proposed_text": "从三餐食物多样和主食搭配开始，可以先看看自己的餐单里是否已有全谷物和杂豆。",
+      "source": {
+        "reference": "1",
+        "title": "成人肥胖食养指南（2024年版）",
+        "physical_page": 8,
+        "printed_page": 6,
+        "paragraph": "鼓励主食以全谷物为主，至少占谷物的一半，适当增加粗粮并减少精白米面摄入。",
+        "locator": "local-pdf:成人肥胖食养指南（2024年版）.pdf#p8",
+        "page_anchor_state": "resolved",
+        "open_upper_bound": false
+      },
+      "population": "成人肥胖人群（减重期，控制总能量前提下）",
+      "usage": {
+        "requested": [
+          "public_citation"
+        ],
+        "allowed_usages": [],
+        "status": "pending_review",
+        "note": "用途未批；现行策略关闭公开引用"
+      },
+      "medical_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "publication_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "review_note": "深度结论重复混用肥胖和糖尿病建议；糖尿病加餐必须保留“依据血糖波动和低血糖风险”的前提，原句缺该前提。",
+      "checks": {
+        "specialist_practice": {
+          "practice": "规律进餐、合理加餐",
+          "population": "成人糖尿病人群",
+          "required_condition": "依据血糖波动和低血糖风险",
+          "condition_present": false
+        }
+      }
+    },
+    {
+      "index": 18,
+      "claim_id": "cb-49aae69c27e11ec8",
+      "section": "CONCLUDE_ALL",
+      "original_text": "现有食养指南与配餐规范一致把全谷物、杂豆、薯类和蔬果列为膳食纤维的主要来源，并给出分人群的克数区间与配餐目标[2][6]，预包装食品标示规范则为同类产品比较提供了含量门槛[7]。",
+      "editorial_status": "pending",
+      "machine_bucket": "unsupported",
+      "machine_codes": [
+        "claim_sentence_support_insufficient"
+      ],
+      "priority": false,
+      "disposition": "keep",
+      "proposed_text": null,
+      "source": {
+        "reference": "2",
+        "title": "成人肥胖食养指南（2024年版）",
+        "physical_page": 13,
+        "printed_page": null,
+        "paragraph": "减重人群应增加每日新鲜蔬菜摄入量，要保证300～500g（生重）甚至更多，其中深色蔬菜的摄入量应占1/2以上。",
+        "locator": "local-pdf:成人肥胖食养指南（2024年版）.pdf#p13",
+        "page_anchor_state": "resolved",
+        "open_upper_bound": true
+      },
+      "population": "成人肥胖人群（减重期，控制总能量前提下）",
+      "usage": {
+        "requested": [
+          "public_citation"
+        ],
+        "allowed_usages": [],
+        "status": "pending_review",
+        "note": "用途未批；现行策略关闭公开引用"
+      },
+      "medical_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "publication_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "review_note": "人工停在待审，机器先报整句不被支持；维持原待审状态，不据机器结果改判。",
+      "checks": {
+        "machine_early_flag": "insufficient_before_human"
+      }
+    },
+    {
+      "index": 19,
+      "claim_id": "cb-cd2f251a6e58a102",
+      "section": "CONCLUDE_ALL",
+      "original_text": "局限在于这些证据以人群食养指导和规范为主，缺少针对膳食纤维摄入本身的长期干预结局；",
+      "editorial_status": "rejected",
+      "machine_bucket": "unsupported",
+      "machine_codes": [
+        "claim_citation_missing"
+      ],
+      "priority": true,
+      "disposition": "rewrite",
+      "proposed_text": "本稿只讨论普通成人日常三餐的定性食物选择。现有证据包未覆盖膳食纤维摄入与长期健康结局。",
+      "source": {
+        "reference": null,
+        "title": null,
+        "physical_page": null,
+        "printed_page": null,
+        "paragraph": null,
+        "locator": null,
+        "page_anchor_state": "none",
+        "open_upper_bound": false
+      },
+      "population": "无引用（本稿证据覆盖声明）",
+      "usage": {
+        "requested": [
+          "public_citation"
+        ],
+        "allowed_usages": [],
+        "status": "pending_review",
+        "note": "用途未批；现行策略关闭公开引用"
+      },
+      "medical_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "publication_review": {
+        "status": "pending",
+        "reviewer": null,
+        "signed_at": null,
+        "note": "未签字；程序不代签"
+      },
+      "review_note": "该分句无引用；把结局表述缩到本稿已核资料的类型及覆盖范围。",
+      "checks": {
+        "citation_missing": true,
+        "scope_statement": {
+          "text": "缺少针对膳食纤维摄入本身的长期干预结局",
+          "issue": "把证据包缺口写成研究结论",
+          "evidence_coverage_limited": false
+        }
+      }
+    }
+  ],
+  "official_candidates": [
+    {
+      "candidate_id": "fiber-cns-meal-variety",
+      "publisher": "中国营养学会",
+      "document": "2022年全民营养周核心工具包",
+      "source_url": "https://www.cnsoc.org/activitykit2/6522002010.html",
+      "anchor": "准则一｜食物多样 · 第21段",
+      "snapshot_sha256_prefix": "22653f62",
+      "review_status": "pending_review",
+      "public_citation_allowed": false,
+      "allowed_usages": [],
+      "limitations": "仅用于普通成人科普场景定性表述。"
+    },
+    {
+      "candidate_id": "fiber-cns-grain-and-pulses",
+      "publisher": "中国营养学会",
+      "document": "2022年全民营养周核心工具包",
+      "source_url": "https://www.cnsoc.org/activitykit2/6522002010.html",
+      "anchor": "准则一｜核心推荐 · 第10段",
+      "snapshot_sha256_prefix": "22653f62",
+      "review_status": "pending_review",
+      "public_citation_allowed": false,
+      "allowed_usages": [],
+      "limitations": "仅用于普通成人科普场景定性表述。"
+    },
+    {
+      "candidate_id": "who-healthy-diet",
+      "publisher": "WHO",
+      "document": "Healthy diet fact sheet",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet",
+      "anchor": "dietary fibre / 25 g per day",
+      "snapshot_sha256_prefix": null,
+      "review_status": "pending_review",
+      "public_citation_allowed": false,
+      "allowed_usages": [],
+      "limitations": "25 g/d 是 WHO 每日目标值，不得跨成中国成人目标，不得进入食物成分计算。"
+    },
+    {
+      "candidate_id": "nhc-2025-core-info",
+      "publisher": "国家卫生健康委员会",
+      "document": "2025年核心信息",
+      "source_url": "https://www.nhc.gov.cn/sps/c100088/202505/6b7a718abd4848e8a3e98fc561a8858b.shtml",
+      "anchor": "中国成人膳食纤维 25–30 g/d（原页待归档）",
+      "snapshot_sha256_prefix": null,
+      "review_status": "unarchived",
+      "public_citation_allowed": false,
+      "allowed_usages": [],
+      "limitations": "原始页面请求返回 412，尚未取得可归档原页；数值不得引用。"
+    }
+  ],
+  "pending_evidence_actions": [
+    "两条中国营养学会官网证据的公开引用用途审批（当前 pending_review / 不可公开引用）。",
+    "T/CNSS 018—2023 补物理页 7 锚点（第9、12条共用）。",
+    "T/CNSS 012—2021 补两张配餐目标表的表注（第6条）。",
+    "改稿后 19 条论断需重新走人工复核；本配置不代替审核。",
+    "第14条定量图如恢复，需独立提交 numeric_basis 级逐值材料并人工签字。",
+    "未获用途批准前保持单篇待审，不重生成、不冻结新包；获批后只生成一篇待审候选，并做原句/改句对照、原稿变化与回退核对。"
+  ]
+}

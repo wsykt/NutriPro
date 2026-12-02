@@ -175,9 +175,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, nextTick } from 'vue'
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useUserStore, type User } from '@/stores/user'
+import { onIdentityChange } from '@/utils/storage'
 import { useGsapAnim } from '@/composables/useGsapAnim'
 import {
   CircleUser,
@@ -313,6 +314,13 @@ const handleLogout = () => {
     router.push('/login')
   }
 }
+
+// 身份代次变化（另一标签页登录/切号、代管切换）：顶栏用户名与代管选择
+// 都必须跟着刷新，不能继续显示上一个身份。
+const stopIdentityWatch = onIdentityChange(() => {
+  void userStore.refreshIdentity()
+})
+onUnmounted(stopIdentityWatch)
 
 onMounted(() => {
   userStore.init()

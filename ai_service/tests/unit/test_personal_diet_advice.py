@@ -126,7 +126,7 @@ PROFILE_OK = {"crowd_type": "普通人", "allergic_foods": "无",
 
 
 def _build(tmp_path, *, profile=PROFILE_OK, outputs=None, failures=None,
-           db_name="advice.db", reader=None):
+           db_name="advice.db", reader=None, gateway=None):
     store = WorkflowRunStore(db_path=str(tmp_path / db_name))
     dispatcher = FakeDispatcher(
         outputs=outputs or {"context": _context_output(),
@@ -137,6 +137,7 @@ def _build(tmp_path, *, profile=PROFILE_OK, outputs=None, failures=None,
         catalog=WorkflowCatalog.isolated([PERSONAL_DIET_ADVICE_WORKFLOW_ID]),
         dispatcher_factory=lambda: dispatcher,
         profile_reader=reader or (lambda subject: profile),
+        gateway=gateway,
     )
     return coordinator, dispatcher, store
 
@@ -691,4 +692,49 @@ def test_revoked_delegation_old_run_never_reads_new_subject_memory(tmp_path, mon
                                subject_id=ward)
     assert view["status"] in ("succeeded", "partial", "blocked")
     assert calls and set(calls) == {str(ward)}
+
+
+def test_delegated_advice_read_submit_adopt_and_revoke(tmp_path, monkeypatch):
+    """代管建议：读取/提交/采纳都走 actor=监护人、subject=被监护人。
+
+    Python 协调器已支持该组合；桌面是否开放代管入口由 Java 授权决定
+    （当前未接，见验收记录）。这里钉住候选归属与撤权语义。
+    """
+    from agent.team.access_gate import StaticRelationGateway
+    from memory import store as mstore
+    from memory.store import MemoryStore
+    from memory.task_feedback import ERR_ACCESS_DENIED
+
+    caregiver, ward = ACTOR, OTHER
+    mem = MemoryStore(db_path=str(tmp_path / "memory-deleg.db"))
+    monkeypatch.setattr(mstore, "memory_store", mem)
+    gateway = StaticRelationGateway(confirmed={(caregiver, ward)})
+    coordinator, _, _ = _build(tmp_path, gateway=gateway)
+
+    view = coordinator.submit(message="给我一份午餐建议",
+                              actor_id=caregiver, subject_id=ward)
+    assert view["status"] == "succeeded"
+    assert int(view["subject_id"]) == ward
+
+    # 读取：带同一 actor/subject 组合可读回。
+    fetched = coordinator.get(run_id=view["run_id"], actor_id=caregiver,
+                              subject_id=ward)
+    assert fetched["run_id"] == view["run_id"]
+
+    adopted = coordinator.adopt(run_id=view["run_id"], actor_id=caregiver,
+                                subject_id=ward, text="我以后不吃香菜")
+    assert adopted["adopted"] is True
+    cand = mem.list_candidates(ward)[0]
+    assert cand["user_id"] == str(ward), "候选归主体，不归操作人"
+    assert cand["origin_actor_id"] == caregiver
+    assert mem.list_candidates(caregiver) == []
+
+    # 撤权后同一入口立即拒绝，且不新增候选。
+    gateway.confirmed.clear()
+    gateway.revoked.add((caregiver, ward))
+    with pytest.raises(PersonalAdviceError) as exc:
+        coordinator.adopt(run_id=view["run_id"], actor_id=caregiver,
+                          subject_id=ward, text="我不吃葱")
+    assert exc.value.code == ERR_ACCESS_DENIED
+    assert len(mem.list_candidates(ward)) == 1
 
