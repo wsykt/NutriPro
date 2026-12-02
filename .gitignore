@@ -217,7 +217,6 @@ ai_service/data/knowledge_source_watch*.pid
 *.sqlite3-shm
 *.sqlite3-wal
 ai_service/data/
-backend-health/db/
 
 # 知识库生成产物与评测数据（保留 schema/少量评审 JSON）
 ai_service/knowledge/chroma_db_storage*
